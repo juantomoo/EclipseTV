@@ -1608,7 +1608,79 @@ button, input {
   }
 }
 
-/* ---------- Enhanced TV Playback UI (Minimalist Remotes: D-Pad + OK + Back) ---------- */
+/* ---------- Enhanced TV Playback UI (Obsidian Glass Floating Dock) ---------- */
+.pillBtn svg, .ctrlCircle svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ctrlCircle.lg svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ctrlCircle.xl svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pillBtn.glass {
+  background: rgba(24, 21, 17, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.pillBtn.ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(247, 244, 239, 0.88);
+}
+
+.pillBtn.ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.playerGlassDock {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px 20px 12px;
+  border-radius: 26px;
+  background: rgba(16, 14, 11, 0.76);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.65);
+}
+
+.playerBtnsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.playerBtnGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.musicCtrlRow.glassDock {
+  display: inline-flex;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(18, 15, 12, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
 .playerMetaRow {
   display: flex;
   align-items: center;

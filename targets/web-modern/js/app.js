@@ -197,6 +197,22 @@
     }
   }
 
+  const ICON_PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>';
+  const ICON_PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>';
+
+  let logCount = 0;
+  function sendDebugLog(evt, msg, url = "") {
+    try {
+      if (window.EclipseNative && typeof window.EclipseNative.log === "function") {
+        window.EclipseNative.log(`[${evt}] ${msg} ${url ? "| " + url : ""}`);
+      }
+      if (!CFG.enableRemoteLogs || !isConfigured() || logCount > 80) return;
+      logCount++;
+      const q = `/api/log?evt=${encodeURIComponent(evt)}&msg=${encodeURIComponent(String(msg || "").slice(0, 180))}&u=${encodeURIComponent(String(url || "").slice(0, 160))}&dev=${encodeURIComponent(state.deviceId || "web")}`;
+      fetch(apiUrl(q), { method: "GET", keepalive: true }).catch(() => {});
+    } catch { /* ignore */ }
+  }
+
   let toastTimer = null;
   function showToast(msg, ms = 2600) {
     const el = $("#toast");
@@ -559,51 +575,55 @@
   function handleBack() {
     if (!$("#lyricsModal").classList.contains("hidden")) {
       closeModal("#lyricsModal");
-      return;
+      return true;
     }
     if (!$("#detailModal").classList.contains("hidden")) {
       closeModal("#detailModal");
-      return;
+      return true;
     }
     if (state.musicOpen) {
       if (state.musicDrawerOpen) {
         closeMusicDrawer();
-        return;
+        return true;
       }
       closeMusicOverlay();
-      return;
+      return true;
     }
     if (state.arcadeOpen) {
       closeArcade();
-      return;
+      return true;
     }
     if (state.playerOpen) {
       if (state.playerDrawerOpen) {
         closePlayerDrawer();
-        return;
+        return true;
       }
       if (!$("#nextEpBanner").classList.contains("hidden")) {
         dismissNextEpBanner();
-        return;
+        return true;
       }
       if (state.playerHudVisible) {
         hidePlayerHud();
-        return;
+        return true;
       }
       closePlayer();
-      return;
+      return true;
     }
     if (state.searchQuery) {
       state.searchQuery = "";
       $("#searchInput").value = "";
       $("#searchClearBtn").classList.add("hidden");
       renderCurrentView();
-      return;
+      return true;
     }
     if (state.module !== "home") {
       switchModule("home");
+      return true;
     }
+    return false;
   }
+
+  window.__eclipseHandleBack = handleBack;
 
   document.addEventListener("keydown", (e) => {
     const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
@@ -1183,6 +1203,7 @@
       const clone = Object.assign({}, item, { videoType: res.videoType || item.videoType || "mp4" });
       openVideoPlayer(clone, qList, res.subs || [], epList, epIdx);
     } catch (err) {
+      sendDebugLog("RESOLVE_ERR", `${item.src || ""} ${item.title || ""}: ${err.message}`, item.resolveUrl || "");
       showToast("Error: " + err.message, 4500);
     }
   }
@@ -1508,14 +1529,14 @@
   function syncMusicUi() {
     const audio = $("#audioEl");
     const playing = audio && !audio.paused && Boolean(audio.src);
-    const label = playing ? "❚❚" : "▶";
-    $("#mmToggle").textContent = label;
+    const svg = playing ? ICON_PAUSE_SVG : ICON_PLAY_SVG;
+    $("#mmToggle").innerHTML = svg;
     const msPlay = $("#msPlayBtn");
-    if (msPlay) msPlay.textContent = label;
+    if (msPlay) msPlay.innerHTML = svg;
     const sh = $("#msShuffleBtn");
-    if (sh) sh.textContent = state.musicShuffle ? "⇄ Aleatorio" : "⇄ Orden";
+    if (sh) sh.textContent = state.musicShuffle ? "Aleatorio" : "Orden";
     const rp = $("#msRepeatBtn");
-    if (rp) rp.textContent = state.musicRepeat === "one" ? "↻ 1 Pista" : state.musicRepeat === "off" ? "↻ No" : "↻ Lista";
+    if (rp) rp.textContent = state.musicRepeat === "one" ? "Repetir: 1" : state.musicRepeat === "off" ? "Repetir: No" : "Repetir: Lista";
     const mu = $("#msMuteBtn");
     if (mu && audio) mu.textContent = audio.muted ? "Silencio" : "Audio ON";
   }
@@ -1932,21 +1953,21 @@
     if (state.playerIsLive) { b.classList.add("hidden"); return; }
     b.classList.remove("hidden");
     const bi = getBadgeInfo(state.playerItem);
-    b.textContent = bi && bi.cls === "watched" ? "↺ Viendo" : "✓ Visto";
+    b.textContent = bi && bi.cls === "watched" ? "Viendo" : "Visto";
   }
 
   function cycleAspect() {
     const modes = [
-      { id: "contain", label: "▢ Ajustar" },
-      { id: "cover", label: "▢ Llenar" },
-      { id: "fill", label: "▢ Estirar" }
+      { id: "contain", label: "Ajustar" },
+      { id: "cover", label: "Llenar" },
+      { id: "fill", label: "Estirar" }
     ];
     const idx = modes.findIndex((m) => m.id === state.playerAspect);
     const next = modes[(idx + 1) % modes.length];
     state.playerAspect = next.id;
     $("#videoEl").style.objectFit = next.id;
     $("#plAspectBtn").textContent = next.label;
-    flashAction(next.label.replace("▢ ", ""), 800);
+    flashAction(next.label, 800);
   }
 
   function openPlayerDrawer(mode) {
@@ -2138,8 +2159,8 @@
     $("#playerDrawerBtnTop").classList.toggle("hidden", !state.playerIsLive);
     $("#plEpsBtn").classList.toggle("hidden", state.playerIsLive || epList.length <= 1);
     $("#playerHint").textContent = state.playerIsLive
-      ? "↑/↓: cambiar canal · →: Guía · OK: Pausa · Atrás: ocultar / salir"
-      : "OK: Pausa · ←/→: -10s / +10s · ↑/↓: controles · Atrás: ocultar / salir";
+      ? "Arr/Aba: cambiar canal · Der: Guía · OK: Pausa · Atrás: ocultar / salir"
+      : "OK: Pausa · Izq/Der: ±10s · Arr/Aba: controles · Atrás: ocultar / salir";
     updatePlayerWatchedBtn();
     updateClocks();
 
@@ -2164,7 +2185,7 @@
     const isHls = videoType === "hls" || /\.m3u8(\?|$)/i.test(url);
 
     if (isHls && window.Hls && window.Hls.isSupported()) {
-      const hls = new window.Hls({ enableWorker: true, maxBufferLength: 30 });
+      const hls = new window.Hls({ enableWorker: location.protocol !== "file:", maxBufferLength: 30 });
       state.hls = hls;
       hls.loadSource(url);
       hls.attachMedia(video);
@@ -2174,6 +2195,7 @@
       });
       hls.on(window.Hls.Events.ERROR, (_, data) => {
         if (data.fatal) {
+          sendDebugLog("HLS_FATAL", `${data.type}:${data.details}`, url);
           showPlayerStatus(`Error stream (${data.details || "fatal"})`);
           if (state.playerQIdx + 1 < state.playerQueue.length) {
             state.playerQIdx++;
@@ -2191,8 +2213,8 @@
     const v = $("#videoEl");
     if (shouldPlay) v.play().catch(() => {});
     else v.pause();
-    $("#plPlayBtn").textContent = v.paused ? "▶ Reproducir" : "❚❚ Pausa";
-    flashAction(v.paused ? "❚❚" : "▶", 600);
+    $("#plPlayBtn").textContent = v.paused ? "Reproducir" : "Pausa";
+    flashAction(v.paused ? "Pausa" : "Play", 600);
     if (v.paused) showPlayerHud("plPlayBtn");
     else bumpHud();
   }
@@ -2212,7 +2234,7 @@
     $("#playerTimeCur").textContent = fmtTime(next);
     $("#playerSeek").value = String((next / v.duration) * 100);
     showSeekPreview(next);
-    if (flash) flashAction(deltaSec > 0 ? `+${deltaSec}s ⏩` : `⏪ ${deltaSec}s`, 650);
+    if (flash) flashAction(deltaSec > 0 ? `+${deltaSec}s` : `${deltaSec}s`, 650);
   }
 
   function closePlayer(silent = false) {
@@ -2262,7 +2284,7 @@
     const video = $("#videoEl");
     video.addEventListener("playing", () => {
       showPlayerStatus("");
-      $("#plPlayBtn").textContent = "❚❚ Pausa";
+      $("#plPlayBtn").textContent = "Pausa";
       if (state.playerPendingSeek > 0 && isFinite(video.duration) && video.duration > 30) {
         const s = Math.min(state.playerPendingSeek, video.duration - 10);
         video.currentTime = s;
@@ -2272,11 +2294,15 @@
       bumpHud();
     });
     video.addEventListener("pause", () => {
-      $("#plPlayBtn").textContent = "▶ Reproducir";
+      $("#plPlayBtn").textContent = "Reproducir";
       if (state.playerOpen) showPlayerHud();
     });
     video.addEventListener("waiting", () => showPlayerStatus("Buffering..."));
-    video.addEventListener("error", () => showPlayerStatus("Error al reproducir este enlace."));
+    video.addEventListener("error", () => {
+      const code = video.error ? video.error.code : 0;
+      sendDebugLog("VIDEO_ERR", `code=${code} title=${state.playerItem ? state.playerItem.title : ""}`, video.currentSrc || "");
+      showPlayerStatus("Error al reproducir este enlace.");
+    });
     video.addEventListener("timeupdate", () => {
       if (state.playerIsLive) return;
       const cur = video.currentTime || 0;
@@ -2423,10 +2449,18 @@
     ensureDeviceId();
     loadLocalStore();
     updateProfileHeader();
+    syncMusicUi();
     wireEvents();
     renderSubTabs();
     renderCurrentView();
     pullProfileCloud();
+    sendDebugLog("ECLIPSE_BOOT", `${CFG.target} ${CFG.version} ${navigator.userAgent}`);
+    window.addEventListener("error", (ev) => {
+      sendDebugLog("JS_ERR", `${ev.message} @ ${ev.lineno}:${ev.colno}`, ev.filename || "");
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      sendDebugLog("PROMISE_ERR", String(ev.reason || "rejection"));
+    });
   }
 
   document.addEventListener("DOMContentLoaded", init);

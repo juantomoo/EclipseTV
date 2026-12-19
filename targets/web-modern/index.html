@@ -89,12 +89,18 @@
       </div>
     </button>
     <div class="mmControls">
-      <button id="mmPrev" class="ctrlCircle focusable" type="button" title="Anterior">‹</button>
-      <button id="mmToggle" class="ctrlCircle primary focusable" type="button" title="Reproducir/Pausar">❚❚</button>
-      <button id="mmNext" class="ctrlCircle focusable" type="button" title="Siguiente">›</button>
+      <button id="mmPrev" class="ctrlCircle focusable" type="button" title="Anterior">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM18 6l-8.5 6L18 18z"/></svg>
+      </button>
+      <button id="mmToggle" class="ctrlCircle primary focusable" type="button" title="Reproducir/Pausar" aria-label="Pausa"></button>
+      <button id="mmNext" class="ctrlCircle focusable" type="button" title="Siguiente">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
+      </button>
       <button id="mmLyrics" class="pillBtn sm focusable" type="button" title="Letra">Letra</button>
-      <button id="mmExpandIcon" class="pillBtn sm focusable" type="button" title="Expandir">Expandir</button>
-      <button id="mmClose" class="ctrlCircle focusable" type="button" title="Detener y cerrar">×</button>
+      <button id="mmExpandIcon" class="pillBtn sm focusable" type="button" title="Expandir">Abrir</button>
+      <button id="mmClose" class="ctrlCircle focusable" type="button" title="Detener y cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
   </div>
 
@@ -106,8 +112,14 @@
         <span class="badgeTag source" id="msSourceBadge">ECLIPSEMUSIC</span>
         <span class="musicClock" id="msClock"></span>
         <div class="musicTopBtns">
-          <button id="msMinimizeBtn" class="pillBtn sm focusable" type="button">↓ Seguir en segundo plano</button>
-          <button id="msStopBtn" class="pillBtn sm danger focusable" type="button">■ Detener</button>
+          <button id="msMinimizeBtn" class="pillBtn sm glass focusable" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            <span>Minimizar</span>
+          </button>
+          <button id="msStopBtn" class="pillBtn sm danger focusable" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span>Detener</span>
+          </button>
         </div>
       </div>
       <div class="musicBody">
@@ -122,19 +134,29 @@
             <input id="msSeek" class="focusable tvSeekbar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progreso musica">
             <span id="msTimeDur">00:00</span>
           </div>
-          <div class="musicCtrlRow">
-            <button id="msShuffleBtn" class="pillBtn sm focusable" type="button">⇄ Orden</button>
-            <button id="msPrevBtn" class="ctrlCircle lg focusable" type="button" title="Anterior">‹</button>
-            <button id="msPlayBtn" class="ctrlCircle xl primary focusable" type="button" title="Reproducir/Pausar">❚❚</button>
-            <button id="msNextBtn" class="ctrlCircle lg focusable" type="button" title="Siguiente">›</button>
-            <button id="msRepeatBtn" class="pillBtn sm focusable" type="button">↻ Lista</button>
+          <div class="musicCtrlRow glassDock">
+            <button id="msShuffleBtn" class="pillBtn sm ghost focusable" type="button">Orden</button>
+            <button id="msPrevBtn" class="ctrlCircle lg focusable" type="button" title="Anterior">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM18 6l-8.5 6L18 18z"/></svg>
+            </button>
+            <button id="msPlayBtn" class="ctrlCircle xl primary focusable" type="button" title="Reproducir/Pausar" aria-label="Pausa"></button>
+            <button id="msNextBtn" class="ctrlCircle lg focusable" type="button" title="Siguiente">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
+            </button>
+            <button id="msRepeatBtn" class="pillBtn sm ghost focusable" type="button">Repetir: Lista</button>
           </div>
           <div class="musicExtraRow">
-            <button id="msLyricsBtn" class="pillBtn sm focusable" type="button">♪ Letra</button>
-            <button id="msQueueBtn" class="pillBtn sm focusable" type="button">☰ Cola</button>
-            <button id="msMuteBtn" class="pillBtn sm focusable" type="button">Audio ON</button>
+            <button id="msLyricsBtn" class="pillBtn sm glass focusable" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+              <span>Letra</span>
+            </button>
+            <button id="msQueueBtn" class="pillBtn sm glass focusable" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+              <span>Cola</span>
+            </button>
+            <button id="msMuteBtn" class="pillBtn sm glass focusable" type="button">Audio ON</button>
           </div>
-          <div class="playerHint">D-Pad: navegar · ←/→ en barra: ±10s · OK: Pausa/Acción · Atrás: minimizar</div>
+          <div class="playerHint">D-Pad: navegar · Izq/Der en barra: ±10s · OK: Pausa · Atrás: minimizar</div>
         </div>
       </div>
     </div>
@@ -151,11 +173,11 @@
     <div class="modalPanel glassPanel lyricsPanel" id="lyricsPanel"></div>
   </div>
 
-  <!-- Fullscreen Video / IPTV Player Overlay (Netflix / Stremio / TiviMate UX) -->
+  <!-- Fullscreen Video / IPTV Player Overlay (Obsidian Glass HUD) -->
   <div id="playerOverlay" class="playerOverlay hidden" role="dialog" aria-modal="true">
     <video id="videoEl" playsinline crossorigin="anonymous"></video>
 
-    <!-- Instant visual feedback badge (<50ms response for D-Pad / OK) -->
+    <!-- Instant visual feedback badge -->
     <div id="playerActionFlash" class="actionFlash hidden"></div>
 
     <!-- Lightweight Live Zap Banner (TiviMate style) -->
@@ -177,8 +199,14 @@
         <p id="playerSubtitle"></p>
       </div>
       <div class="playerTopActions">
-        <button id="playerDrawerBtnTop" class="pillBtn sm focusable hidden" type="button">☰ Guía</button>
-        <button id="playerCloseBtn" class="pillBtn sm focusable" type="button">← Salir</button>
+        <button id="playerDrawerBtnTop" class="pillBtn sm glass focusable hidden" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          <span>Guía</span>
+        </button>
+        <button id="playerCloseBtn" class="pillBtn sm glass focusable" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+          <span>Salir</span>
+        </button>
       </div>
     </div>
 
@@ -192,33 +220,58 @@
       </div>
       <div class="nextEpBtns">
         <button id="nextEpPlayBtn" class="pillBtn primary sm focusable" type="button">Reproducir (<span id="nextEpCount">10</span>s)</button>
-        <button id="nextEpCancelBtn" class="pillBtn sm focusable" type="button">Cancelar</button>
+        <button id="nextEpCancelBtn" class="pillBtn sm glass focusable" type="button">Cancelar</button>
       </div>
     </div>
 
     <div id="playerBottomHud" class="playerHud bottom">
-      <div id="playerProgressWrap" class="progressWrap">
-        <span id="playerTimeCur">00:00</span>
-        <div class="seekTrackWrap">
-          <div id="seekPreviewPill" class="seekPreviewPill hidden">00:00</div>
-          <div id="seekBufferedBar" class="seekBufferedBar"></div>
-          <input id="playerSeek" class="focusable tvSeekbar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progreso">
+      <div class="playerGlassDock">
+        <div id="playerProgressWrap" class="progressWrap">
+          <span id="playerTimeCur">00:00</span>
+          <div class="seekTrackWrap">
+            <div id="seekPreviewPill" class="seekPreviewPill hidden">00:00</div>
+            <div id="seekBufferedBar" class="seekBufferedBar"></div>
+            <input id="playerSeek" class="focusable tvSeekbar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progreso">
+          </div>
+          <span id="playerTimeDur">00:00</span>
         </div>
-        <span id="playerTimeDur">00:00</span>
+        <div class="playerBtnsBar">
+          <div class="playerBtnGroup">
+            <button id="plPrevBtn" class="ctrlCircle focusable" type="button" title="Anterior">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM18 6l-8.5 6L18 18z"/></svg>
+            </button>
+            <button id="plBackBtn" class="pillBtn sm ghost focusable" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 19l-7-7 7-7M19 19l-7-7 7-7"/></svg>
+              <span>10s</span>
+            </button>
+            <button id="plPlayBtn" class="pillBtn primary focusable" type="button">Pausa</button>
+            <button id="plFwdBtn" class="pillBtn sm ghost focusable" type="button">
+              <span>10s</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+            </button>
+            <button id="plNextBtn" class="ctrlCircle focusable" type="button" title="Siguiente">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
+            </button>
+          </div>
+          <div class="playerBtnGroup">
+            <button id="plGuideBtn" class="pillBtn sm ghost focusable hidden" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+              <span>Guía</span>
+            </button>
+            <button id="plEpsBtn" class="pillBtn sm ghost focusable hidden" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <span>Episodios</span>
+            </button>
+            <button id="plSettingsBtn" class="pillBtn sm ghost focusable" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.66.08 1.2.58 1.51 1.15"/></svg>
+              <span>Audio</span>
+            </button>
+            <button id="plAspectBtn" class="pillBtn sm ghost focusable" type="button">Ajustar</button>
+            <button id="plWatchedBtn" class="pillBtn sm ghost focusable" type="button">Visto</button>
+          </div>
+        </div>
+        <div id="playerHint" class="playerHint">OK: Pausa · Izq/Der: ±10s · Arr/Aba: controles · Atrás: ocultar / salir</div>
       </div>
-      <div class="playerBtns">
-        <button id="plPrevBtn" class="pillBtn sm focusable" type="button">⏮ Ant</button>
-        <button id="plBackBtn" class="pillBtn sm focusable" type="button">⏪ -10s</button>
-        <button id="plPlayBtn" class="pillBtn primary focusable" type="button">❚❚ Pausa</button>
-        <button id="plFwdBtn" class="pillBtn sm focusable" type="button">⏩ +10s</button>
-        <button id="plNextBtn" class="pillBtn sm focusable" type="button">⏭ Sig</button>
-        <button id="plGuideBtn" class="pillBtn sm focusable hidden" type="button">☰ Guía</button>
-        <button id="plEpsBtn" class="pillBtn sm focusable hidden" type="button">☰ Episodios</button>
-        <button id="plSettingsBtn" class="pillBtn sm focusable" type="button">⚙ Audio / Subs</button>
-        <button id="plAspectBtn" class="pillBtn sm focusable" type="button">▢ Ajustar</button>
-        <button id="plWatchedBtn" class="pillBtn sm focusable" type="button">✓ Visto</button>
-      </div>
-      <div id="playerHint" class="playerHint">OK: Pausa · ←/→: -10s / +10s · ↑/↓: controles · Atrás: ocultar HUD / salir</div>
     </div>
 
     <!-- In-Player Side Drawer (Channel Guide / Episodes / Audio, Subs, Quality & Speed) -->
@@ -230,9 +283,9 @@
     <div id="arcadeTopBar" class="arcadeBar">
       <strong id="arcadeTitle">EclipseArcade</strong>
       <div class="arcadeBarBtns">
-        <a id="arcadeExternalLink" class="pillBtn sm focusable" target="_blank" rel="noopener">Abrir externo ↗</a>
-        <button id="arcadeReloadBtn" class="pillBtn sm focusable" type="button">↻ Reiniciar</button>
-        <button id="arcadeCloseBtn" class="pillBtn primary sm focusable" type="button">← Salir (Atrás)</button>
+        <a id="arcadeExternalLink" class="pillBtn sm glass focusable" target="_blank" rel="noopener">Abrir externo</a>
+        <button id="arcadeReloadBtn" class="pillBtn sm glass focusable" type="button">Reiniciar</button>
+        <button id="arcadeCloseBtn" class="pillBtn primary sm focusable" type="button">Salir</button>
       </div>
     </div>
     <iframe id="arcadeFrame" title="EclipseArcade" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups"></iframe>
