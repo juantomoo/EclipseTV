@@ -1,4 +1,4 @@
-# Target: Android TV / Google TV (`co.eclipsetv.app` — v0.2.3)
+# Target: Android TV / Google TV (`co.eclipsetv.app` — v0.2.4)
 
 APK nativo minimalista compilado en local **sin Gradle y sin sudo** (`aapt2 + javac + d8 + zipalign + apksigner`), validado en **TCL `Smart TV Pro` (`G03_4K_GB` / `BeyondTV4`, Android 11, WebView 159)**.
 
@@ -13,8 +13,9 @@ APK nativo minimalista compilado en local **sin Gradle y sin sudo** (`aapt2 + ja
 - **Pantalla completa inmersiva** (`FLAG_KEEP_SCREEN_ON`) y **banner Leanback `320×180`** en el Home de Google TV.
 - **Depuración integrada:** consola JS y errores remitidos a `adb logcat -s EclipseTV` y a Cloudflare KV (`/api/logs`).
 - **Filtros TV en todos los módulos:** barra de filtros *Obsidian Glass* con selector modal D-Pad (género, fuente, año/década, calidad/idioma, artista, región, jugadores, compatibilidad y orden).
-- **EclipseMusic con prioridad MusicMP3 y selector único de `Géneros`:** desplegable unificado (sin cinta duplicada) que privilegia *Bolero, Rock, Chillout, Folk, Salsa, Darkwave* y luego *Metal, Tropical, World*; carga limpia de pista `[0]` con reintento único en cliente y 3 reintentos + caché en Worker; letras idempotentes sin caché de vacíos.
-- **EclipseArcade para controles minimalistas:** captura real en TCL de teclas nativas (`CH-/Rew/Prev/Rojo`: B, `CH+/Play/Verde`: Start, `Info/Guía/Azul`: Select, `FF/Next`: B2, `Amarillo`: Reset) dejando libres **Apagado, Home y Regresar**, más botones rápidos **Start / Select / B** en el menú (`Atrás`). Nota: Android TV en TCL intercepta `Vol+/Vol-/Mute` a nivel de sistema antes de que lleguen a apps.
+- **EclipseMusic con los 18 géneros en `Géneros`:** al entrar a la pestaña se restablece a `Todos` y muestra las **18 listas de géneros de MusicMP3** (prioritarios primero: *Bolero, Rock, Chillout, Folk, Salsa, Darkwave*, luego *Metal, Tropical, World*, y el resto), dejando únicamente el selector desplegable (`Género ▾`, sin cinta duplicada).
+- **EclipseArcade para controles de 1 botón a la vez:** protocolo híbrido `alfaKeyState` (`ACTION_DOWN`/`ACTION_UP` real con piso mínimo de pulso), **salto en arco por inercia** (`OK` tras `Izq`/`Der` mantiene la dirección), **Run-B: ON/OFF** (mantener B) y 3 modos de pulso (`Plataforma` / `Arcade` / `Preciso`) en el menú `Atrás`, además de captura `CH/Media/Info/Colores` dejando libres **Apagado, Home y Regresar**.
+- **EclipseLive (`iptv-catalog.local.js` local):** categoría superior `Cable LAT HD (Verificado)` (no se sube a GitHub público).
 - **100% autónomo:** empaqueta `targets/web-modern/` en `assets/www/` (requiere tu `config.local.js` local antes de compilar; el APK compilado con claves privadas **no** se sube al repo público).
 
 ## Compilar e instalar en local
@@ -23,7 +24,7 @@ APK nativo minimalista compilado en local **sin Gradle y sin sudo** (`aapt2 + ja
 # en ~/.local/share/eclipsetv-toolchain/
 python3 scripts/build-android-apk.py
 adb connect 192.168.20.15:5555
-adb install -r dist/EclipseTV-android-tv-v0.2.3.apk
+adb install -r dist/EclipseTV-android-tv-v0.2.4.apk
 adb shell am start -n co.eclipsetv.app/.MainActivity
 ```
 

@@ -108,8 +108,8 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void emitArcadeKey(final String code) {
-        final String script = "window.__eclipseArcadeKey && window.__eclipseArcadeKey('" + code + "');";
+    private void emitArcadeKeyState(final String code, final boolean down) {
+        final String script = "window.__eclipseArcadeKeyState ? window.__eclipseArcadeKeyState('" + code + "'," + (down ? "true" : "false") + ") : (window.__eclipseArcadeKey && " + (down ? "true" : "false") + " && window.__eclipseArcadeKey('" + code + "'));";
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -179,11 +179,13 @@ public class MainActivity extends Activity {
             }
             String mapped = mapArcadeSystemKey(code);
             if (mapped != null) {
-                if (action == KeyEvent.ACTION_DOWN) {
-                    emitArcadeKey(mapped);
-                    Log.i(TAG, "[ARCADE_KEY] keyCode=" + code + " -> " + mapped);
+                if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                    emitArcadeKeyState(mapped, true);
+                    Log.i(TAG, "[ARCADE_KEY] keyCode=" + code + " DOWN -> " + mapped);
+                } else if (action == KeyEvent.ACTION_UP) {
+                    emitArcadeKeyState(mapped, false);
                 }
-                return true; // Consume DOWN and UP so Android volume HUD does NOT pop up
+                return true; // Consume DOWN and UP so Android HUD does NOT pop up
             }
             if (!arcadeDirectMode) {
                 String dpad = null;
@@ -193,7 +195,11 @@ public class MainActivity extends Activity {
                 else if (code == KeyEvent.KEYCODE_DPAD_RIGHT) dpad = "RIGHT";
                 else if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) dpad = "OK";
                 if (dpad != null) {
-                    if (action == KeyEvent.ACTION_DOWN) emitArcadeKey(dpad);
+                    if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                        emitArcadeKeyState(dpad, true);
+                    } else if (action == KeyEvent.ACTION_UP) {
+                        emitArcadeKeyState(dpad, false);
+                    }
                     return true;
                 }
             }
@@ -274,7 +280,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "0.2.3-android-tv";
+            return "0.2.4-android-tv";
         }
 
         @JavascriptInterface

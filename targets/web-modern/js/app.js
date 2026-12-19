@@ -156,6 +156,8 @@
     arcadeMenuOpen: false,
     arcadeDirectInput: false,
     arcadeCaptureSysKeys: true,
+    arcadeAutoRunB: false,
+    arcadePreset: "platform",
     arcadeCurrentGame: null
   };
 
@@ -1039,7 +1041,8 @@
         const tid = btn.dataset.tab;
         state.subTab = tid;
         if (tid === "genres") {
-          state.activeMusicGenre = state.filters.music.genre || "";
+          state.filters.music.genre = "";
+          state.activeMusicGenre = "";
         } else {
           state.activeMusicGenre = "";
         }
@@ -1118,6 +1121,9 @@
     state.searchQuery = "";
     state.iptvFilter = "";
     state.activeMusicGenre = "";
+    if (mod === "music" && state.filters && state.filters.music) {
+      state.filters.music.genre = "";
+    }
     const inp = $("#searchInput");
     if (inp) inp.value = "";
     updateSearchTriggerUi();
@@ -2806,6 +2812,19 @@
     }
   }
 
+  function syncArcadeConfig() {
+    const f = $("#arcadeFrame");
+    if (f && f.contentWindow) {
+      try {
+        f.contentWindow.postMessage({
+          t: "alfaConfig",
+          autoRunB: Boolean(state.arcadeAutoRunB),
+          preset: state.arcadePreset || "platform"
+        }, "*");
+      } catch { /* ignore */ }
+    }
+  }
+
   function sendArcadeKey(code) {
     const f = $("#arcadeFrame");
     if (f && f.contentWindow) {
@@ -2813,9 +2832,22 @@
     }
   }
 
+  function sendArcadeKeyState(code, down) {
+    const f = $("#arcadeFrame");
+    if (f && f.contentWindow) {
+      try { f.contentWindow.postMessage({ t: "alfaKeyState", code, down: Boolean(down) }, "*"); } catch { /* ignore */ }
+    }
+  }
+
   window.__eclipseArcadeKey = (code) => {
     if (state.arcadeOpen && !state.arcadeMenuOpen && code) {
       sendArcadeKey(String(code));
+    }
+  };
+
+  window.__eclipseArcadeKeyState = (code, down) => {
+    if (state.arcadeOpen && !state.arcadeMenuOpen && code) {
+      sendArcadeKeyState(String(code), Boolean(down));
     }
   };
 
@@ -2831,14 +2863,20 @@
   function updateArcadeModeBtn() {
     const btn = $("#arcadeModeBtn");
     const sysBtn = $("#arcadeSysKeysBtn");
+    const runBtn = $("#arcadeAutoRunBtn");
+    const preBtn = $("#arcadePresetBtn");
     const badge = $("#arcadeHintBadge");
     if (btn) btn.textContent = state.arcadeDirectInput ? "Control: Directo" : "Control: Remoto";
     if (sysBtn) sysBtn.textContent = state.arcadeCaptureSysKeys ? "CH/Media: Juego" : "CH/Media: TV";
+    if (runBtn) runBtn.textContent = state.arcadeAutoRunB ? "Run-B: ON" : "Run-B: OFF";
+    const pLbl = state.arcadePreset === "precise" ? "Preciso" : state.arcadePreset === "arcade" ? "Arcade" : "Plat.";
+    if (preBtn) preBtn.textContent = `Pulso: ${pLbl}`;
     if (badge) {
       if (state.arcadeDirectInput) {
         badge.textContent = "Control directo · Atrás: Menú";
       } else if (state.arcadeCaptureSysKeys) {
-        badge.textContent = "OK: A · CH-/Rew: B · CH+/Play: Start · Info/Azul: Select · Atrás: Menú";
+        const runTag = state.arcadeAutoRunB ? " · Run-B ON" : "";
+        badge.textContent = `OK: A/Salto · CH-/Rew: B · CH+/Play: Start · Atrás: Menú${runTag}`;
       } else {
         badge.textContent = "Flechas/OK: Jugar · Atrás: Menú (Start/Select)";
       }
@@ -3552,6 +3590,26 @@
     $("#arcadeSendStartBtn").addEventListener("click", () => { setArcadeMenuOpen(false); setTimeout(() => sendArcadeKey("NUM3"), 80); });
     $("#arcadeSendSelectBtn").addEventListener("click", () => { setArcadeMenuOpen(false); setTimeout(() => sendArcadeKey("NUM2"), 80); });
     $("#arcadeSendBBtn").addEventListener("click", () => { setArcadeMenuOpen(false); setTimeout(() => sendArcadeKey("NUM1"), 80); });
+    $("#arcadeAutoRunBtn").addEventListener("click", () => {
+      state.arcadeAutoRunB = !state.arcadeAutoRunB;
+      updateArcadeModeBtn();
+      syncArcadeConfig();
+      showToast(state.arcadeAutoRunB ? "Auto-Run (Mantener B) activado" : "Auto-Run (B) desactivado");
+    });
+    $("#arcadePresetBtn").addEventListener("click", () => {
+      const order = ["platform", "arcade", "precise"];
+      state.arcadePreset = order[(order.indexOf(state.arcadePreset) + 1) % order.length];
+      updateArcadeModeBtn();
+      syncArcadeConfig();
+      const desc = state.arcadePreset === "platform" ? "Plataforma (salto en arco + 420ms)" : state.arcadePreset === "arcade" ? "Arcade (240ms + arco)" : "Preciso (Tetris/Puzzle 110ms)";
+      showToast(`Pulso: ${desc}`);
+    });
+    $("#arcadeFrame").addEventListener("load", () => {
+      if (state.arcadeOpen) {
+        setTimeout(syncArcadeConfig, 900);
+        setTimeout(syncArcadeConfig, 2500);
+      }
+    });
     $("#arcadeSysKeysBtn").addEventListener("click", () => {
       state.arcadeCaptureSysKeys = !state.arcadeCaptureSysKeys;
       updateArcadeModeBtn();
