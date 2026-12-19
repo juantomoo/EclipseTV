@@ -22,17 +22,17 @@
       "features": ["unified-shell", "dpad-nav", "history-dedup", "resume", "watching-watched", "cloud-profile", "iptv-live", "music", "arcade"]
     },
     "android-tv": {
-      "version": "0.2.0-planned",
-      "status": "planned",
+      "version": "0.2.0-android-tv",
+      "status": "active-local-apk",
       "path": "targets/android-tv",
-      "artifact": "EclipseTV-android-tv-v0.2.0-armeabi-v7a.apk",
+      "artifact": "EclipseTV-android-tv-v0.2.0.apk",
       "minSdk": 26,
       "targetSdk": 30,
-      "abis": ["armeabi-v7a"],
-      "player": "ExoPlayer/Media3 + WebView híbrido",
+      "abis": ["armeabi-v7a", "universal"],
+      "player": "WebView (Chromium 159) + HLS.js + Native KeyBridge",
       "supportsHttps": true,
       "supportsLeanbackBanner": true,
-      "features": ["unified-shell", "hardware-decode", "subtitles-srt-vtt", "dual-audio", "pip", "cloud-profile", "gamepad-bt"]
+      "features": ["unified-shell", "native-dpad-back-bridge", "remote-kv-logs", "obsidian-glass-hud", "no-browser-ads", "cloud-profile", "gamepad-bt"]
     },
     "samsung-orsay": {
       "version": "2.0.4-legacy",
