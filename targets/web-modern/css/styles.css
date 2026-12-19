@@ -1299,8 +1299,267 @@ button, input {
   font-weight: 600;
 }
 
-/* Responsive tweaks for smaller laptop/mobile screens */
-@media (max-width: 1100px) {
+/* Responsive TV DPR-2x (960x540 CSS px on 1920x1080 Android TV) & Compact Screens */
+@media (max-width: 1280px) {
+  #appRoot {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  #leftDock {
+    width: 54px;
+    padding: 10px 4px;
+    gap: 4px;
+    border-radius: 28px;
+  }
+  .dockBrand {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 2px;
+  }
+  .dockBrand img {
+    width: 28px;
+    height: 28px;
+  }
+  .dockBtn {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    font-size: 8.5px;
+    gap: 2px;
+  }
+  .dockBtn img,
+  .dockBtn svg {
+    width: 16px;
+    height: 16px;
+  }
+  #glassShell {
+    border-radius: 22px;
+  }
+  #topBar {
+    gap: 8px;
+    padding: 10px 14px 8px;
+  }
+  #searchForm {
+    width: 180px;
+    height: 34px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  #searchForm img {
+    width: 13px;
+    height: 13px;
+  }
+  #searchInput {
+    font-size: 11px;
+  }
+  .tabPill {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 11px;
+  }
+  .statusPill {
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+  .profilePill {
+    height: 34px;
+    padding: 3px 10px 3px 4px;
+    gap: 6px;
+  }
+  .avatarDot {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+  .profileMeta strong {
+    font-size: 10.5px;
+  }
+  .profileMeta small {
+    font-size: 8.5px;
+  }
+  #contentArea {
+    padding: 10px 14px 18px;
+  }
+  .homeGrid {
+    grid-template-columns: 235px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .leftCol {
+    gap: 10px;
+  }
+  .glassBox {
+    padding: 10px;
+    border-radius: 16px;
+  }
+  .boxHead {
+    margin-bottom: 8px;
+  }
+  .boxHead h3 {
+    font-size: 12px;
+  }
+  .boxHead span {
+    font-size: 9.5px;
+  }
+  .wideCard {
+    height: 82px;
+    border-radius: 12px;
+    margin-bottom: 7px;
+  }
+  .wideCardContent {
+    padding: 8px 10px;
+  }
+  .wideCardTitle {
+    font-size: 11.5px;
+  }
+  .wideCardMeta {
+    font-size: 9.5px;
+  }
+  .playDot {
+    width: 26px;
+    height: 26px;
+    font-size: 10px;
+  }
+  .cwItem {
+    padding: 5px;
+    gap: 7px;
+    margin-bottom: 6px;
+  }
+  .cwThumb {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+  }
+  .cwTitle {
+    font-size: 10.5px;
+  }
+  .cwSub {
+    font-size: 9px;
+  }
+  .rightCol {
+    gap: 12px;
+  }
+  .heroBanner {
+    height: 222px;
+    border-radius: 18px;
+  }
+  .heroContent {
+    padding: 14px 18px;
+  }
+  .badgeTag {
+    padding: 3px 8px;
+    font-size: 9px;
+  }
+  .heroTitle {
+    font-size: 24px;
+    margin: 4px 0;
+  }
+  .heroDesc {
+    font-size: 10.5px;
+    max-width: 68%;
+  }
+  .heroActions {
+    margin-top: 8px;
+  }
+  .pillBtn {
+    height: 32px;
+    padding: 0 14px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .pillBtn.sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+  .ctrlCircle {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  .shelfHeader {
+    margin-bottom: 8px;
+  }
+  .shelfHeader h2 {
+    font-size: 14px;
+  }
+  .shelfRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .mediaCard.compact {
+    height: 124px;
+    border-radius: 14px;
+  }
+  .mediaCard {
+    height: 175px;
+    border-radius: 14px;
+  }
+  .cardTitle {
+    font-size: 11px;
+  }
+  .cardSub {
+    font-size: 9px;
+  }
+  .cardFooter {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+  }
+  .cardTopBadges {
+    top: 7px;
+    left: 7px;
+    right: 7px;
+  }
+  .moduleStrip {
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .moduleTile {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+  .moduleTileIcon {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+  .moduleTile strong {
+    font-size: 11.5px;
+  }
+  .moduleTile small {
+    font-size: 9.5px;
+  }
+  .iptvLayout {
+    grid-template-columns: 205px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .catItem {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  .channelGrid {
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px;
+  }
+  .channelCard {
+    padding: 10px;
+    gap: 9px;
+  }
+  .chIcon {
+    width: 34px;
+    height: 34px;
+    font-size: 11px;
+  }
+  .chName {
+    font-size: 11.5px;
+  }
+  .mediaGrid {
+    grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 780px) {
   .homeGrid { grid-template-columns: 1fr; }
   .shelfRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .moduleStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
