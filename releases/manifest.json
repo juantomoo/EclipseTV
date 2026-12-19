@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "project": "EclipseTV",
+  "updatedAt": "2026-12-19",
+  "modules": [
+    { "id": "tv", "name": "EclipseTV", "legacyName": "AlfaTV", "role": "Cine, Series, Anime, Documentales" },
+    { "id": "live", "name": "EclipseLive", "legacyName": "IPTV2", "role": "Canales IPTV en vivo" },
+    { "id": "music", "name": "EclipseMusic", "legacyName": "AlfaMusic", "role": "Música, Charts, Radios y Letras" },
+    { "id": "arcade", "name": "EclipseArcade", "legacyName": "AlfaGamer", "role": "Emuladores retro y Archive.org" }
+  ],
+  "targets": {
+    "web-modern": {
+      "version": "0.1.0-web",
+      "status": "active-prototype",
+      "path": "targets/web-modern",
+      "artifact": "EclipseTV-web-modern-v0.1.0.zip",
+      "minWebEngine": "Chromium 90+ / ES2020 / TLS 1.2+",
+      "player": "HTML5 <video> + hls.js + <audio>",
+      "supportsHttps": true,
+      "supportsBackdropBlur": true,
+      "supportsGamepad": true,
+      "features": ["unified-shell", "dpad-nav", "history-dedup", "resume", "watching-watched", "cloud-profile", "iptv-live", "music", "arcade"]
+    },
+    "android-tv": {
+      "version": "0.2.0-planned",
+      "status": "planned",
+      "path": "targets/android-tv",
+      "artifact": "EclipseTV-android-tv-v0.2.0-armeabi-v7a.apk",
+      "minSdk": 26,
+      "targetSdk": 30,
+      "abis": ["armeabi-v7a"],
+      "player": "ExoPlayer/Media3 + WebView híbrido",
+      "supportsHttps": true,
+      "supportsLeanbackBanner": true,
+      "features": ["unified-shell", "hardware-decode", "subtitles-srt-vtt", "dual-audio", "pip", "cloud-profile", "gamepad-bt"]
+    },
+    "samsung-orsay": {
+      "version": "2.0.4-legacy",
+      "status": "legacy-bridge",
+      "path": "targets/samsung-orsay",
+      "artifact": "EclipseTV-orsay-v2.0.4.zip",
+      "jsEngine": "Maple2012 (ES3 strict, pure ASCII)",
+      "packaging": "ZIP_STORED",
+      "player": "Samsung SEF / AVPlay",
+      "supportsHttps": false,
+      "requiresCloudRelay": true,
+      "features": ["split-widgets-legacy", "http-relay", "history-dedup", "resume", "watching-watched", "cloud-profile"]
+    },
+    "tizen-webos": {
+      "version": "0.1.0-planned",
+      "status": "planned",
+      "path": "targets/tizen-webos",
+      "artifact": "EclipseTV-tizen-webos-v0.1.0",
+      "player": "WebView + AVPlay/HTML5",
+      "supportsHttps": true,
+      "features": ["unified-shell", "cloud-profile"]
+    }
+  },
+  "devices": [
+    {
+      "id": "tcl-beyondtv4-g03",
+      "manufacturer": "TCL",
+      "model": "Smart TV Pro (G03_4K_GB / BeyondTV4)",
+      "clientType": "TCL-LA-RTD51M-S1",
+      "os": "Android TV / Google TV 11 (SDK 30)",
+      "abi": "armeabi-v7a",
+      "resolution": "1920x1080 (panel 4K, Dolby Vision)",
+      "ramMB": 2048,
+      "freeStorageGB": 3.6,
+      "webView": "com.google.android.webview 159.0.8154.107",
+      "browser": "com.tcl.browser",
+      "recommendedTarget": "web-modern",
+      "futureTarget": "android-tv"
+    },
+    {
+      "id": "samsung-un32j4300",
+      "manufacturer": "Samsung",
+      "model": "UN32J4300",
+      "os": "Orsay (Maple2012, v1080)",
+      "resolution": "1280x720",
+      "ramMB": 1024,
+      "supportsHttps": false,
+      "recommendedTarget": "samsung-orsay",
+      "futureTarget": "samsung-orsay"
+    }
+  ]
+}

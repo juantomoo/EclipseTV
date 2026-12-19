@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eclipse-iptv-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "RELAY_KEY": "REPLACE_WITH_SECRET_OR_USE_WRANGLER_SECRET"
+  }
+}

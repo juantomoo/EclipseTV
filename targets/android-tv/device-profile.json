@@ -1,0 +1,19 @@
+{
+  "target": "android-tv",
+  "version": "0.2.0-planned",
+  "packageId": "co.eclipsetv.app",
+  "minSdk": 26,
+  "targetSdk": 30,
+  "abis": ["armeabi-v7a"],
+  "primaryDevice": {
+    "model": "TCL Smart TV Pro (G03_4K_GB / BeyondTV4)",
+    "android": "11",
+    "webView": "159.0.8154.107",
+    "ramMB": 2048
+  },
+  "architecture": {
+    "ui": "WebView cargando targets/web-modern (remoto o assets locales)",
+    "videoBridge": "JS -> ExoPlayer/Media3 para codecs HDR/Dolby/HEVC, subtitulos y audio dual",
+    "launcher": "Leanback HOME banner 320x180 + teclado nativo IME"
+  }
+}

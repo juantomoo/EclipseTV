@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eclipse-hub",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "RELAY_KEY": "REPLACE_WITH_SECRET_OR_USE_WRANGLER_SECRET"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ECLIPSE_LOGS",
+      "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+    }
+  ]
+}

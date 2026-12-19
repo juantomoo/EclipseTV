@@ -1,0 +1,6 @@
+{
+  "target": "tizen-webos",
+  "version": "0.1.0-planned",
+  "status": "planned",
+  "notes": "Reutilizara targets/web-modern empaquetado como .wgt (Samsung Tizen) y .ipk (LG webOS)."
+}

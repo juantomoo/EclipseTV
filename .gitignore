@@ -1,0 +1,28 @@
+# Secrets & local runtime configuration
+.env
+.env.local
+.env.*.local
+config.local.js
+*.local.js
+wrangler.jsonc
+wrangler.toml
+.wrangler/
+
+# Build artifacts & releases
+dist/
+build/
+*.apk
+*.aab
+*.wgt
+*.ipk
+*.zip
+*.log
+
+# OS & editor
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+node_modules/
+.idea/
+.vscode/

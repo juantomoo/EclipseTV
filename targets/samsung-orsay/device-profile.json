@@ -1,0 +1,13 @@
+{
+  "target": "samsung-orsay",
+  "version": "2.0.4-legacy",
+  "engine": "Maple2012",
+  "constraints": {
+    "js": "ES3 strict (no let/const/arrow, no trailing commas)",
+    "encoding": "pure ASCII in html/css/js",
+    "archive": "ZIP_STORED (uncompressed)",
+    "tls": "deprecated (HTTP via Cloudflare Worker relay required)",
+    "player": "Samsung SEF / AVPlay"
+  },
+  "testedDevices": ["Samsung UN32J4300 (fw 1080)"]
+}

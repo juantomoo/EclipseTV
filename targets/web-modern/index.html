@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d0c0a">
+  <title>EclipseTV v0.1.0-web</title>
+  <link rel="icon" type="image/svg+xml" href="assets/eclipse-logo.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="appRoot">
+    <!-- Floating Obsidian Glass Left Dock -->
+    <nav id="leftDock" aria-label="Modulos EclipseTV">
+      <div class="dockBrand" title="EclipseTV">
+        <img src="assets/eclipse-logo.svg" alt="EclipseTV">
+      </div>
+      <button class="dockBtn focusable active" data-module="home" data-label="Inicio" title="Inicio">
+        <img src="assets/ic_home.png" alt="">
+        <span>Inicio</span>
+      </button>
+      <button class="dockBtn focusable" data-module="tv" data-label="Cine y Series" title="EclipseTV: Cine y Series">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5l5 2.5-5 2.5v-5z"/></svg>
+        <span>Cine</span>
+      </button>
+      <button class="dockBtn focusable" data-module="live" data-label="TV en Vivo" title="EclipseLive: IPTV">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="2.2"/><path d="M7.5 16.5a6.4 6.4 0 0 1 0-9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 19.5a10.6 10.6 0 0 1 0-15M19.5 4.5a10.6 10.6 0 0 1 0 15"/></svg>
+        <span>Live</span>
+      </button>
+      <button class="dockBtn focusable" data-module="music" data-label="Musica" title="EclipseMusic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+        <span>Music</span>
+      </button>
+      <button class="dockBtn focusable" data-module="arcade" data-label="Arcade" title="EclipseArcade">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M7.5 12.5h3M9 11v3M15.5 11.5h.01M17.5 13.5h.01"/></svg>
+        <span>Arcade</span>
+      </button>
+      <div class="dockSpacer"></div>
+      <button class="dockBtn focusable" data-module="library" data-label="Mi Lista" title="Mi Lista e Historial">
+        <img src="assets/ic_bookmark.png" alt="">
+        <span>Lista</span>
+      </button>
+      <button class="dockBtn focusable" data-module="settings" data-label="Perfil" title="Perfil y Ajustes">
+        <img src="assets/ic_info.png" alt="">
+        <span>Perfil</span>
+      </button>
+    </nav>
+
+    <!-- Main Obsidian Glass Shell -->
+    <div id="glassShell">
+      <header id="topBar">
+        <form id="searchForm" autocomplete="off">
+          <img src="assets/ic_search.png" alt="">
+          <input id="searchInput" class="focusable" type="search" placeholder="Buscar peliculas, series, canales, musica..." aria-label="Buscar">
+          <button id="searchClearBtn" class="iconPillBtn focusable hidden" type="button" title="Limpiar">×</button>
+        </form>
+
+        <div id="subTabs" class="pillTabs" role="tablist"></div>
+
+        <div id="topRight">
+          <span id="syncBadge" class="statusPill" title="Estado de sincronizacion">LISTO</span>
+          <button id="profilePill" class="profilePill focusable" type="button" title="Perfil y ajustes">
+            <span class="avatarDot">E</span>
+            <span class="profileMeta">
+              <strong id="profileName">EclipseTV</strong>
+              <small id="profileSub">v0.1.0-web</small>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main id="contentArea" tabindex="-1">
+        <div class="loadingState">
+          <div class="spinner"></div>
+          <span>Cargando EclipseTV...</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Persistent Mini Music Player -->
+  <div id="miniMusic" class="hidden">
+    <img id="mmPoster" src="assets/bg_obsidian.jpg" alt="">
+    <div class="mmMeta">
+      <div id="mmTitle">Sin pista</div>
+      <div id="mmArtist">EclipseMusic</div>
+      <div class="mmBar"><div id="mmBarFill"></div></div>
+    </div>
+    <div class="mmControls">
+      <button id="mmPrev" class="ctrlCircle focusable" type="button" title="Anterior">‹</button>
+      <button id="mmToggle" class="ctrlCircle primary focusable" type="button" title="Reproducir/Pausar">❚❚</button>
+      <button id="mmNext" class="ctrlCircle focusable" type="button" title="Siguiente">›</button>
+      <button id="mmLyrics" class="pillBtn sm focusable" type="button" title="Letra">Letra</button>
+      <button id="mmClose" class="ctrlCircle focusable" type="button" title="Cerrar">×</button>
+    </div>
+  </div>
+
+  <!-- Detail Modal (Series / Movies / Info) -->
+  <div id="detailModal" class="modalOverlay hidden" role="dialog" aria-modal="true">
+    <div class="modalPanel glassPanel" id="detailPanel"></div>
+  </div>
+
+  <!-- Lyrics Modal -->
+  <div id="lyricsModal" class="modalOverlay hidden" role="dialog" aria-modal="true">
+    <div class="modalPanel glassPanel lyricsPanel" id="lyricsPanel"></div>
+  </div>
+
+  <!-- Fullscreen Video / IPTV Player Overlay -->
+  <div id="playerOverlay" class="playerOverlay hidden" role="dialog" aria-modal="true">
+    <video id="videoEl" playsinline crossorigin="anonymous"></video>
+    <div id="playerTopHud" class="playerHud top">
+      <div class="playerTitleWrap">
+        <span id="playerBadge" class="badgeTag">ECLIPSETV</span>
+        <h2 id="playerTitle">Reproduciendo...</h2>
+        <p id="playerSubtitle"></p>
+      </div>
+      <button id="playerCloseBtn" class="pillBtn focusable" type="button">← Salir (Atrás)</button>
+    </div>
+    <div id="playerStatusBanner" class="playerStatus hidden"></div>
+    <div id="playerBottomHud" class="playerHud bottom">
+      <div id="playerProgressWrap" class="progressWrap">
+        <span id="playerTimeCur">00:00</span>
+        <input id="playerSeek" class="focusable" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progreso">
+        <span id="playerTimeDur">00:00</span>
+      </div>
+      <div class="playerBtns">
+        <button id="plPrevBtn" class="pillBtn sm focusable" type="button">‹ Ant</button>
+        <button id="plBackBtn" class="pillBtn sm focusable" type="button">-15s</button>
+        <button id="plPlayBtn" class="pillBtn primary focusable" type="button">Pausa</button>
+        <button id="plFwdBtn" class="pillBtn sm focusable" type="button">+15s</button>
+        <button id="plNextBtn" class="pillBtn sm focusable" type="button">Sig ›</button>
+        <button id="plQualityBtn" class="pillBtn sm focusable hidden" type="button">Calidad</button>
+        <button id="plSubBtn" class="pillBtn sm focusable hidden" type="button">Subs</button>
+        <button id="plWatchedBtn" class="pillBtn sm focusable" type="button">Marcar Visto</button>
+        <button id="plMuteBtn" class="pillBtn sm focusable" type="button">Audio</button>
+      </div>
+      <div class="playerHint">Flechas: navegar/seek · OK: pausa · ↑/↓ en Live: cambiar canal · V: Visto · Atrás: salir</div>
+    </div>
+  </div>
+
+  <!-- Embedded Arcade Overlay -->
+  <div id="arcadeOverlay" class="playerOverlay hidden" role="dialog" aria-modal="true">
+    <div class="arcadeBar">
+      <strong id="arcadeTitle">EclipseArcade</strong>
+      <div class="arcadeBarBtns">
+        <a id="arcadeExternalLink" class="pillBtn sm focusable" target="_blank" rel="noopener">Abrir externo ↗</a>
+        <button id="arcadeCloseBtn" class="pillBtn primary sm focusable" type="button">← Salir (Atrás)</button>
+      </div>
+    </div>
+    <iframe id="arcadeFrame" title="EclipseArcade" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups"></iframe>
+  </div>
+
+  <!-- Hidden persistent audio element for EclipseMusic -->
+  <audio id="audioEl" preload="none"></audio>
+
+  <!-- Toast notifications -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Config: tracked example -> gitignored local override -> optional local IPTV catalog -->
+  <script src="config.example.js"></script>
+  <script src="config.local.js" onerror="window.__NO_LOCAL_CFG=true"></script>
+  <script src="data/iptv-catalog.local.js" onerror="window.__NO_LOCAL_IPTV=true"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

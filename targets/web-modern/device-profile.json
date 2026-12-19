@@ -1,0 +1,12 @@
+{
+  "target": "web-modern",
+  "version": "0.1.0-web",
+  "appName": "EclipseTV",
+  "requirements": {
+    "esVersion": "ES2020",
+    "tls": "1.2+",
+    "css": ["grid", "flexbox", "backdrop-filter", "css-variables"],
+    "media": ["html5-video", "hls.js", "html5-audio"]
+  },
+  "testedDevices": ["tcl-beyondtv4-g03"]
+}
