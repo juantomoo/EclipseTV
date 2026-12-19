@@ -74,6 +74,9 @@
         </div>
       </header>
 
+      <!-- Compact Obsidian Glass Filter Bar (collapsible per module, never auto-pops keyboard) -->
+      <div id="filterBar" class="filterBar hidden" aria-label="Filtros"></div>
+
       <main id="contentArea" tabindex="-1">
         <div class="loadingState">
           <div class="spinner"></div>
@@ -308,14 +311,28 @@
     <div class="modalPanel glassPanel lyricsPanel" id="lyricsPanel"></div>
   </div>
 
+  <!-- Filter Picker Modal (TV-friendly D-Pad option grid, replaces native select) -->
+  <div id="filterModal" class="modalOverlay filterOverlay hidden" role="dialog" aria-modal="true" aria-label="Filtros">
+    <div class="modalPanel glassPanel filterPanel">
+      <div class="drawerHead">
+        <h3 id="filterModalTitle">Filtrar</h3>
+        <button id="filterCloseBtn" class="pillBtn sm glass focusable" type="button">Cerrar</button>
+      </div>
+      <div id="filterOptionsGrid" class="filterOptionsGrid"></div>
+    </div>
+  </div>
+
   <!-- Embedded Arcade Overlay -->
   <div id="arcadeOverlay" class="playerOverlay hidden" role="dialog" aria-modal="true">
-    <div id="arcadeTopBar" class="arcadeBar">
+    <div id="arcadeHintBadge" class="arcadeHintBadge hidden">Atrás: Menú · Flechas/OK: Jugar</div>
+    <div id="arcadeTopBar" class="arcadeBar hidden">
       <strong id="arcadeTitle">EclipseArcade</strong>
       <div class="arcadeBarBtns">
-        <a id="arcadeExternalLink" class="pillBtn sm glass focusable" target="_blank" rel="noopener">Abrir externo</a>
+        <button id="arcadeResumeBtn" class="pillBtn primary sm focusable" type="button">Reanudar</button>
+        <button id="arcadeModeBtn" class="pillBtn sm glass focusable" type="button">Control: Remoto</button>
+        <a id="arcadeExternalLink" class="pillBtn sm glass focusable" target="_blank" rel="noopener">Externo</a>
         <button id="arcadeReloadBtn" class="pillBtn sm glass focusable" type="button">Reiniciar</button>
-        <button id="arcadeCloseBtn" class="pillBtn primary sm focusable" type="button">Salir</button>
+        <button id="arcadeCloseBtn" class="pillBtn sm danger focusable" type="button">Salir</button>
       </div>
     </div>
     <iframe id="arcadeFrame" title="EclipseArcade" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups"></iframe>

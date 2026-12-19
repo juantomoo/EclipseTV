@@ -1,4 +1,4 @@
-# Target: Android TV / Google TV (`co.eclipsetv.app` — v0.2.1)
+# Target: Android TV / Google TV (`co.eclipsetv.app` — v0.2.2)
 
 APK nativo minimalista compilado en local **sin Gradle y sin sudo** (`aapt2 + javac + d8 + zipalign + apksigner`), validado en **TCL `Smart TV Pro` (`G03_4K_GB` / `BeyondTV4`, Android 11, WebView 159)**.
 
@@ -12,6 +12,9 @@ APK nativo minimalista compilado en local **sin Gradle y sin sudo** (`aapt2 + ja
 - **Series con temporadas (`data.seasons`)** y subtítulos JSON personalizados (`/api/subs`).
 - **Pantalla completa inmersiva** (`FLAG_KEEP_SCREEN_ON`) y **banner Leanback `320×180`** en el Home de Google TV.
 - **Depuración integrada:** consola JS y errores remitidos a `adb logcat -s EclipseTV` y a Cloudflare KV (`/api/logs`).
+- **Filtros TV en todos los módulos:** barra de filtros *Obsidian Glass* con selector modal D-Pad (género, fuente, año/década, calidad/idioma, artista, región, jugadores, compatibilidad y orden).
+- **EclipseMusic con prioridad MusicMP3 y pestaña `Géneros`:** orden algorítmico que privilegia *Bolero, Rock, Chillout, Folk, Salsa, Darkwave* y luego *Metal, Tropical, World*; reproducción fiable de pista 0 con reintento y letras idempotentes sin caché de vacíos.
+- **EclipseArcade sin bloqueo del foco:** barra superior oculta (menú con `Atrás`), puente D-Pad/OK hacia emuladores (`alfaKey`), Atari 2600 sin pantalla bloqueante `GO!` ni errores de `getGamepads`, y MS-DOS en modo `embed` directo de Archive.org.
 - **100% autónomo:** empaqueta `targets/web-modern/` en `assets/www/` (requiere tu `config.local.js` local antes de compilar; el APK compilado con claves privadas **no** se sube al repo público).
 
 ## Compilar e instalar en local
@@ -20,7 +23,7 @@ APK nativo minimalista compilado en local **sin Gradle y sin sudo** (`aapt2 + ja
 # en ~/.local/share/eclipsetv-toolchain/
 python3 scripts/build-android-apk.py
 adb connect 192.168.20.15:5555
-adb install -r dist/EclipseTV-android-tv-v0.2.1.apk
+adb install -r dist/EclipseTV-android-tv-v0.2.2.apk
 adb shell am start -n co.eclipsetv.app/.MainActivity
 ```
 

@@ -22,17 +22,17 @@
       "features": ["unified-shell", "dpad-nav", "history-dedup", "resume", "watching-watched", "cloud-profile", "iptv-live", "music", "arcade"]
     },
     "android-tv": {
-      "version": "0.2.1-android-tv",
+      "version": "0.2.2-android-tv",
       "status": "active-local-apk",
       "path": "targets/android-tv",
-      "artifact": "EclipseTV-android-tv-v0.2.1.apk",
+      "artifact": "EclipseTV-android-tv-v0.2.2.apk",
       "minSdk": 26,
       "targetSdk": 30,
       "abis": ["armeabi-v7a", "universal"],
       "player": "WebView (Chromium 159) + HLS.js + Native KeyBridge",
       "supportsHttps": true,
       "supportsLeanbackBanner": true,
-      "features": ["unified-shell", "row-matrix-dpad", "search-modal-after-nav", "series-seasons-tabs", "instant-music-stage", "synced-lyrics-top-layer", "custom-subs-overlay", "remote-kv-logs", "cloud-profile"]
+      "features": ["unified-shell", "row-matrix-dpad", "unified-filters", "music-genres-priority", "musicmp3-album-artist-fix", "idempotent-lyrics", "arcade-dpad-bridge", "msdos-embed", "atari-javatari-fix", "search-modal-after-nav", "series-seasons-tabs", "instant-music-stage", "synced-lyrics-top-layer", "custom-subs-overlay", "remote-kv-logs", "cloud-profile"]
     },
     "samsung-orsay": {
       "version": "2.0.4-legacy",

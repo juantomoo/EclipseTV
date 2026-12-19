@@ -47,6 +47,7 @@
     live: [],
     music: [
       { id: "home", label: "Inicio" },
+      { id: "genres", label: "Géneros" },
       { id: "charts", label: "Charts" },
       { id: "albums", label: "Álbumes" },
       { id: "explore", label: "Explorar" },
@@ -127,13 +128,31 @@
     musicLyricCues: [],
     musicLyricSynced: false,
     musicReqSeq: 0,
+    lyricsReqSeq: 0,
     lyricsReturnFocusId: "",
+    audioRetryKey: "",
+    activeMusicGenre: "",
+    musicGenreCache: {},
+    // Filters per module
+    filters: {
+      home: { genre: "", source: "", year: "", quality: "", sort: "default" },
+      tv: { genre: "", source: "", year: "", quality: "", sort: "default" },
+      live: { region: "", access: "", sort: "default" },
+      music: { genre: "", source: "", type: "", artist: "", year: "", sort: "priority" },
+      arcade: { system: "", compat: "", decade: "", players: "", sort: "default" },
+      library: { status: "", type: "", source: "", sort: "recent" }
+    },
+    filterModalOpen: false,
+    filterReturnFocusEl: null,
     // Series detail cache
     seriesItem: null,
     seriesSeasons: [],
     seriesSeasonIdx: 0,
     // Arcade
-    arcadeOpen: false
+    arcadeOpen: false,
+    arcadeMenuOpen: false,
+    arcadeDirectInput: false,
+    arcadeCurrentGame: null
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -530,6 +549,7 @@
 
   function getActiveScope() {
     if (!$("#lyricsModal").classList.contains("hidden")) return $("#lyricsModal");
+    if (state.filterModalOpen) return $("#filterModal");
     if (state.searchModalOpen) return $("#searchModal");
     if (state.playerOpen) {
       if (state.playerDrawerOpen) return $("#playerDrawer");
@@ -665,6 +685,10 @@
       closeLyricsModal();
       return true;
     }
+    if (state.filterModalOpen) {
+      closeFilterModal();
+      return true;
+    }
     if (state.searchModalOpen) {
       closeSearchModal();
       return true;
@@ -682,6 +706,10 @@
       return true;
     }
     if (state.arcadeOpen) {
+      if (!state.arcadeMenuOpen) {
+        setArcadeMenuOpen(true);
+        return true;
+      }
       closeArcade();
       return true;
     }
@@ -750,6 +778,74 @@
       const box = $("#lyrScrollBox");
       if (box && key === "ArrowDown") { e.preventDefault(); box.scrollTop += 70; return; }
       if (box && key === "ArrowUp") { e.preventDefault(); box.scrollTop -= 70; return; }
+      return;
+    }
+
+    // Filter modal takes priority when open
+    if (state.filterModalOpen) {
+      if (isBack) { e.preventDefault(); closeFilterModal(); return; }
+      if (key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
+      else if (key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
+      else if (key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
+      else if (key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
+      return;
+    }
+
+    // Embedded Arcade overlay: trap focus away from top bar & forward D-Pad/OK/nums to emulator iframe!
+    if (state.arcadeOpen) {
+      if (isBack) { e.preventDefault(); handleBack(); return; }
+      if (key === "ContextMenu" || key === "m" || key === "M") {
+        e.preventDefault();
+        setArcadeMenuOpen(!state.arcadeMenuOpen);
+        return;
+      }
+      if (state.arcadeMenuOpen) {
+        const barBtns = $$("#arcadeTopBar .focusable").filter(isVisible);
+        if (key === "ArrowLeft") { e.preventDefault(); moveRowFocus([barBtns], "left"); }
+        else if (key === "ArrowRight") { e.preventDefault(); moveRowFocus([barBtns], "right"); }
+        else if (key === "ArrowDown") { e.preventDefault(); setArcadeMenuOpen(false); }
+        return;
+      }
+      if (!state.arcadeDirectInput) {
+        const codeMap = {
+          ArrowUp: "UP",
+          ArrowDown: "DOWN",
+          ArrowLeft: "LEFT",
+          ArrowRight: "RIGHT",
+          Enter: "OK",
+          " ": "OK",
+          "0": "NUM0",
+          "1": "NUM1",
+          "2": "NUM2",
+          "3": "NUM3",
+          "4": "NUM4",
+          "5": "NUM5",
+          "6": "NUM6",
+          "7": "NUM7",
+          "8": "NUM8",
+          "9": "NUM9",
+          z: "NUM1",
+          Z: "NUM1",
+          a: "NUM1",
+          A: "NUM1",
+          x: "OK",
+          X: "OK",
+          s: "OK",
+          S: "OK",
+          p: "NUM3",
+          P: "NUM3",
+          Tab: "NUM2",
+          r: "NUM7",
+          R: "NUM7",
+          MediaPlayPause: "NUM3"
+        };
+        const emuCode = codeMap[key];
+        if (emuCode) {
+          e.preventDefault();
+          sendArcadeKey(emuCode);
+          return;
+        }
+      }
       return;
     }
 
@@ -938,6 +1034,7 @@
       btn.addEventListener("click", () => {
         const tid = btn.dataset.tab;
         state.subTab = tid;
+        if (tid !== "genres") state.activeMusicGenre = "";
         state.heroIdx = 0;
         renderSubTabs(tid);
         renderCurrentView();
@@ -1012,13 +1109,375 @@
     state.subTab = tab || (tabs[0] ? tabs[0].id : "");
     state.searchQuery = "";
     state.iptvFilter = "";
+    state.activeMusicGenre = "";
     const inp = $("#searchInput");
     if (inp) inp.value = "";
     updateSearchTriggerUi();
     state.heroIdx = 0;
     $$(".dockBtn").forEach((b) => b.classList.toggle("active", b.dataset.module === mod));
     renderSubTabs();
+    renderFilterBar([]);
     renderCurrentView();
+  }
+
+  // ---------- Unified Filter Engine (TV-Friendly Obsidian Glass Picker) ----------
+  const MUSIC_GENRE_CHIPS = [
+    { id: "", label: "Todos", priority: false },
+    { id: "bolero", label: "Bolero", priority: true },
+    { id: "rock", label: "Rock", priority: true },
+    { id: "chillout", label: "Chillout", priority: true },
+    { id: "folk", label: "Folk", priority: true },
+    { id: "salsa", label: "Salsa", priority: true },
+    { id: "darkwave", label: "Darkwave", priority: true },
+    { id: "metal", label: "Metal", priority: false },
+    { id: "tropical", label: "Tropical", priority: false },
+    { id: "world", label: "World", priority: false },
+    { id: "cumbia", label: "Cumbia", priority: false },
+    { id: "bossa-nova", label: "Bossa Nova", priority: false },
+    { id: "jazz", label: "Jazz", priority: false },
+    { id: "classical", label: "Clásica", priority: false },
+    { id: "electronic", label: "Electrónica", priority: false },
+    { id: "alternative", label: "Alternativo", priority: false },
+    { id: "blues", label: "Blues", priority: false },
+    { id: "pop", label: "Pop", priority: false },
+    { id: "soundtracks", label: "Bandas Sonoras", priority: false }
+  ];
+
+  const MUSIC_PRIORITY_T1 = /\b(bolero|rock|chillout|chill|ambient|downtempo|folk|salsa|darkwave|post[\s-]?punk|coldwave|goth)\b/i;
+  const MUSIC_PRIORITY_T2 = /\b(metal|tropical|cumbia|merengue|bachata|caribbean|latin|world)\b/i;
+
+  function itemYearNum(it) {
+    const m = /\b(19[5-9]\d|20[0-3]\d)\b/.exec(`${it?.year || ""} ${it?.meta || ""} ${it?.sub || ""} ${it?.title || ""}`);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+
+  function itemRatingNum(it) {
+    const m = /(?:imdb|rating|★)\s*[:=]?\s*(\d(?:\.\d)?)/i.exec(`${it?.rating || ""} ${it?.meta || ""} ${it?.desc || ""}`);
+    return m ? parseFloat(m[1]) : 0;
+  }
+
+  function itemSrcLabel(it) {
+    return String(it?.srcLabel || it?.src || "").trim();
+  }
+
+  function itemHaystack(it) {
+    return normText(`${it?.title || ""} ${it?.artist || ""} ${it?.album || ""} ${it?.genre || ""} ${it?.meta || ""} ${it?.sub || ""} ${it?.desc || ""} ${it?.srcLabel || ""} ${it?.src || ""} ${it?.category || ""} ${it?.badge || ""}`);
+  }
+
+  function musicItemPriorityScore(it) {
+    let s = 0;
+    const src = String(it?.src || it?.srcLabel || "").toLowerCase();
+    if (src.includes("musicmp3")) s += 100;
+    else if (src.includes("goldenmp3")) s += 60;
+    else if (src.includes("chart")) s += 45;
+    else if (src.includes("soundcloud") || src === "sc") s += 35;
+    else if (src.includes("audius")) s += 30;
+    const h = `${it?.genre || ""} ${it?.meta || ""} ${it?.title || ""} ${it?.artist || ""}`;
+    if (MUSIC_PRIORITY_T1.test(h)) s += 40;
+    else if (MUSIC_PRIORITY_T2.test(h)) s += 20;
+    return s;
+  }
+
+  function matchYearBucket(yr, bucket) {
+    if (!bucket) return true;
+    if (!yr) return false;
+    if (bucket === "2025+") return yr >= 2025;
+    if (bucket === "2020-2024") return yr >= 2020 && yr <= 2024;
+    if (bucket === "2010s") return yr >= 2010 && yr <= 2019;
+    if (bucket === "2000s") return yr >= 2000 && yr <= 2009;
+    if (bucket === "classic") return yr < 2000;
+    if (bucket === "1970s") return yr >= 1970 && yr <= 1979;
+    if (bucket === "1980s") return yr >= 1980 && yr <= 1989;
+    if (bucket === "1990s") return yr >= 1990 && yr <= 1999;
+    if (bucket === "2000s+") return yr >= 2000;
+    return String(yr) === String(bucket);
+  }
+
+  function uniqueSortedValues(items, fn, limit = 18) {
+    const map = new Map();
+    (items || []).forEach((it) => {
+      const v = String(fn(it) || "").trim();
+      if (!v) return;
+      const k = v.toLowerCase();
+      if (!map.has(k)) map.set(k, v);
+    });
+    return Array.from(map.values()).sort((a, b) => a.localeCompare(b, "es")).slice(0, limit);
+  }
+
+  function getModFilters(mod = state.module) {
+    if (!state.filters[mod]) state.filters[mod] = {};
+    return state.filters[mod];
+  }
+
+  function isDefaultFilterVal(k, v) {
+    if (!v) return true;
+    if (k === "sort" && (v === "default" || v === "priority" || v === "recent")) return true;
+    return false;
+  }
+
+  function hasActiveFilters(mod = state.module) {
+    const f = getModFilters(mod);
+    return Object.keys(f).some((k) => !isDefaultFilterVal(k, f[k]));
+  }
+
+  function clearModuleFilters(mod = state.module) {
+    if (mod === "music") state.filters.music = { genre: "", source: "", type: "", artist: "", year: "", sort: "priority" };
+    else if (mod === "live") state.filters.live = { region: "", access: "", sort: "default" };
+    else if (mod === "arcade") state.filters.arcade = { system: "", compat: "", decade: "", players: "", sort: "default" };
+    else if (mod === "library") state.filters.library = { status: "", type: "", source: "", sort: "recent" };
+    else state.filters[mod] = { genre: "", source: "", year: "", quality: "", sort: "default" };
+    renderCurrentView();
+  }
+
+  function getFilterDefs(mod, sampleItems = []) {
+    const dynSources = uniqueSortedValues(sampleItems, (it) => itemSrcLabel(it), 18);
+    const dynArtists = uniqueSortedValues(sampleItems, (it) => (it.artist && it.artist !== "Artista" ? String(it.artist).split("|")[0].trim() : ""), 20);
+    if (mod === "home" || mod === "tv") {
+      return [
+        { key: "genre", label: "Género", options: [
+          ["", "Todos"], ["accion", "Acción"], ["drama", "Drama"], ["sci-fi", "Sci-Fi"],
+          ["comedia", "Comedia"], ["thriller", "Thriller"], ["terror", "Terror"],
+          ["fantasia", "Fantasía"], ["aventura", "Aventura"], ["animacion", "Animación"],
+          ["crimen", "Crimen"], ["misterio", "Misterio"], ["documental", "Documental"], ["romance", "Romance"]
+        ]},
+        { key: "source", label: "Fuente", options: [["", "Todas"], ...dynSources.map((s) => [s.toLowerCase(), s])] },
+        { key: "year", label: "Año", options: [
+          ["", "Todos"], ["2025+", "2025–2026"], ["2020-2024", "2020–2024"],
+          ["2010s", "2010s"], ["2000s", "2000s"], ["classic", "Clásicos (<2000)"]
+        ]},
+        { key: "quality", label: "Calidad / Audio", options: [
+          ["", "Todas"], ["hd", "HD / 1080p"], ["latino", "Latino"], ["dual", "Dual"], ["sub", "Sub / VOSE"], ["castellano", "Castellano"]
+        ]},
+        { key: "sort", label: "Orden", options: [
+          ["default", "Destacado"], ["year_desc", "Año ↓"], ["year_asc", "Año ↑"],
+          ["rating", "Rating ↓"], ["az", "A–Z"], ["za", "Z–A"]
+        ]}
+      ];
+    }
+    if (mod === "live") {
+      return [
+        { key: "region", label: "Región", options: [
+          ["", "Todas"], ["colombia", "Colombia"], ["latam", "Latinoamérica"],
+          ["mexico", "México"], ["argentina", "Argentina"], ["espana", "España"], ["usa", "USA / Inglés"]
+        ]},
+        { key: "access", label: "Acceso", options: [
+          ["", "Todos"], ["relay", "Nube CF"], ["http", "HTTP Directo"], ["hd", "HD / FHD"]
+        ]},
+        { key: "sort", label: "Orden", options: [["default", "Original"], ["az", "A–Z"], ["za", "Z–A"]] }
+      ];
+    }
+    if (mod === "music") {
+      const mSources = [["", "Todas"], ["musicmp3", "MusicMP3 ★"], ["goldenmp3", "GoldenMP3"], ["charts", "Charts"], ["soundcloud", "SoundCloud"], ["audius", "Audius"], ["hearthis", "HearThis"], ["radio", "Radios"], ["somafm", "SomaFM"], ["archaud", "Archive"]];
+      return [
+        { key: "genre", label: "Género", options: MUSIC_GENRE_CHIPS.map((c) => [c.id, c.priority ? `★ ${c.label}` : c.label]) },
+        { key: "source", label: "Fuente", options: mSources },
+        { key: "type", label: "Tipo", options: [["", "Todos"], ["album", "Álbumes"], ["track", "Canciones"], ["artist", "Artistas"], ["radio", "Radios"]] },
+        { key: "artist", label: "Autor / Artista", options: [["", "Todos"], ...dynArtists.map((a) => [a.toLowerCase(), a])] },
+        { key: "year", label: "Año", options: [["", "Todos"], ["2025+", "2025–2026"], ["2020-2024", "2020–2024"], ["2010s", "2010s"], ["2000s", "2000s"], ["classic", "Clásicos (<2000)"]] },
+        { key: "sort", label: "Orden", options: [["priority", "Prioridad + MusicMP3"], ["musicmp3", "MusicMP3 Primero"], ["az", "A–Z"], ["year_desc", "Año ↓"]] }
+      ];
+    }
+    if (mod === "arcade") {
+      return [
+        { key: "system", label: "Sistema", options: [
+          ["", "Todos"], ["atari", "Atari 2600"], ["nes", "NES"], ["gb", "Game Boy"],
+          ["sms", "Sega SMS"], ["originales", "Ports HTML5"], ["ligeros", "Ligeros TV"], ["dos", "MS-DOS / Arcade"]
+        ]},
+        { key: "compat", label: "Compatibilidad", options: [
+          ["", "Todos"], ["tv", "Jugables TV (Emu/Port)"], ["emu", "Emuladores Reales"], ["embed", "MS-DOS Embed"]
+        ]},
+        { key: "decade", label: "Década", options: [
+          ["", "Todas"], ["1970s", "1970s"], ["1980s", "1980s"], ["1990s", "1990s"], ["2000s+", "2000s+"]
+        ]},
+        { key: "players", label: "Jugadores", options: [["", "Todos"], ["1p", "1 Jugador"], ["2p", "1–2P / MP"]] },
+        { key: "sort", label: "Orden", options: [["default", "Destacado"], ["year_asc", "Año ↑"], ["year_desc", "Año ↓"], ["az", "A–Z"]] }
+      ];
+    }
+    if (mod === "library") {
+      return [
+        { key: "status", label: "Estado", options: [["", "Todos"], ["watching", "Viendo"], ["watched", "Visto"]] },
+        { key: "type", label: "Tipo", options: [["", "Todos"], ["movie", "Películas"], ["series", "Series"], ["music", "Música"]] },
+        { key: "source", label: "Fuente", options: [["", "Todas"], ...dynSources.map((s) => [s.toLowerCase(), s])] },
+        { key: "sort", label: "Orden", options: [["recent", "Reciente"], ["progress", "Progreso ↓"], ["az", "A–Z"]] }
+      ];
+    }
+    return [];
+  }
+
+  function filterAndSortItems(items, mod = state.module) {
+    const f = getModFilters(mod);
+    let out = (items || []).filter((it) => {
+      if (!it) return false;
+      const hay = itemHaystack(it);
+      if (mod === "home" || mod === "tv") {
+        if (f.genre && !hay.includes(normText(f.genre))) return false;
+        if (f.source && !itemSrcLabel(it).toLowerCase().includes(f.source) && String(it.src || "").toLowerCase() !== f.source) return false;
+        if (f.year && !matchYearBucket(itemYearNum(it), f.year)) return false;
+        if (f.quality) {
+          if (f.quality === "hd" && !/\b(hd|720|1080|4k|fhd|bluray)\b/i.test(hay)) return false;
+          else if (f.quality !== "hd" && !hay.includes(f.quality)) return false;
+        }
+      } else if (mod === "music") {
+        if (f.genre) {
+          const g = normText(f.genre).replace(/-/g, " ");
+          if (g === "chillout") {
+            if (!/\b(chillout|chill|ambient|downtempo|lo fi|lofi)\b/.test(hay)) return false;
+          } else if (g === "darkwave") {
+            if (!/\b(darkwave|post punk|coldwave|goth|synthwave|cure|joy division|bauhaus|depeche)\b/.test(hay)) return false;
+          } else if (g === "tropical") {
+            if (!/\b(tropical|cumbia|merengue|bachata|caribbean|vallenato|son)\b/.test(hay)) return false;
+          } else if (!hay.includes(g)) return false;
+        }
+        if (f.source) {
+          const s = `${it.src || ""} ${it.srcLabel || ""}`.toLowerCase();
+          if (f.source === "soundcloud") { if (!s.includes("sc") && !s.includes("soundcloud")) return false; }
+          else if (!s.includes(f.source)) return false;
+        }
+        if (f.type) {
+          if (f.type === "album" && it.kind !== "album" && it.type !== "playlist" && it.kind !== "compilation") return false;
+          if (f.type === "track" && it.type !== "track") return false;
+          if (f.type === "artist" && it.kind !== "artist") return false;
+          if (f.type === "radio" && !it.isLive && it.src !== "radio" && it.src !== "somafm") return false;
+        }
+        if (f.artist && !normText(it.artist || "").includes(f.artist)) return false;
+        if (f.year && !matchYearBucket(itemYearNum(it), f.year)) return false;
+      } else if (mod === "arcade") {
+        if (f.system) {
+          const sys = `${it.emu || ""} ${it.cat || ""} ${it.src || ""}`.toLowerCase();
+          if (!sys.includes(f.system)) return false;
+        }
+        if (f.compat) {
+          if (f.compat === "tv" && it.kind !== "emu" && it.kind !== "webapp") return false;
+          if (f.compat === "emu" && it.kind !== "emu") return false;
+          if (f.compat === "embed" && !it.embedUrl && it.kind !== "portal") return false;
+        }
+        if (f.decade && !matchYearBucket(itemYearNum(it), f.decade)) return false;
+        if (f.players) {
+          const pl = String(it.players || "").toLowerCase();
+          if (f.players === "1p" && pl && pl !== "1p") return false;
+          if (f.players === "2p" && !/2|mp/.test(pl)) return false;
+        }
+      } else if (mod === "library") {
+        if (f.status === "watched" && !isEntryWatched(it)) return false;
+        if (f.status === "watching" && isEntryWatched(it)) return false;
+        if (f.type && !normText(it.type || "").includes(f.type)) return false;
+        if (f.source && !itemSrcLabel(it).toLowerCase().includes(f.source)) return false;
+      }
+      return true;
+    });
+    const sort = f.sort || "default";
+    if (sort === "az") out.sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "es"));
+    else if (sort === "za") out.sort((a, b) => String(b.title || "").localeCompare(String(a.title || ""), "es"));
+    else if (sort === "year_desc") out.sort((a, b) => itemYearNum(b) - itemYearNum(a));
+    else if (sort === "year_asc") out.sort((a, b) => (itemYearNum(a) || 9999) - (itemYearNum(b) || 9999));
+    else if (sort === "rating") out.sort((a, b) => itemRatingNum(b) - itemRatingNum(a));
+    else if (sort === "priority" && mod === "music") out.sort((a, b) => musicItemPriorityScore(b) - musicItemPriorityScore(a));
+    else if (sort === "musicmp3" && mod === "music") out.sort((a, b) => ((b.src === "musicmp3" ? 1 : 0) - (a.src === "musicmp3" ? 1 : 0)) || (musicItemPriorityScore(b) - musicItemPriorityScore(a)));
+    else if (sort === "progress" && mod === "library") out.sort((a, b) => ((b.durSec ? b.posSec / b.durSec : 0) - (a.durSec ? a.posSec / a.durSec : 0)));
+    else if (sort === "recent" && mod === "library") out.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    return out;
+  }
+
+  function filterAndSortLiveChannels(channels) {
+    const f = getModFilters("live");
+    let out = (channels || []).filter((ch) => {
+      const hay = normText(`${ch.name || ""} ${ch.category || ""}`);
+      if (f.region) {
+        if (f.region === "colombia" && !/\b(colombia|caracol|rcn|señal|canal 1|citytv|teleantioquia|telecaribe|telepacifico|win sports|co\b)/.test(hay)) return false;
+        else if (f.region === "latam" && !/\b(latino|latam|directv|espn|hbo|fox|axn|history|nat geo|tnt|space|cartoon|discovery|pluto|univision|telemundo)/.test(hay)) return false;
+        else if (f.region === "mexico" && !/\b(mexico|televisa|azteca|las estrellas|multimedios|imagen)/.test(hay)) return false;
+        else if (f.region === "argentina" && !/\b(argentina|telefe|tyc|tn\b|el trece|america tv)/.test(hay)) return false;
+        else if (f.region === "espana" && !/\b(espana|spain|rtve|antena 3|la sexta|telecinco|movistar)/.test(hay)) return false;
+        else if (f.region === "usa" && !/\b(usa|us\b|cnn|cbs|nbc|abc|fox news|english|bloomberg)/.test(hay)) return false;
+      }
+      if (f.access) {
+        const u = String(ch.u || "").toLowerCase();
+        if (f.access === "relay" && !u.includes("workers.dev")) return false;
+        if (f.access === "http" && !u.startsWith("http://")) return false;
+        if (f.access === "hd" && !/\b(hd|fhd|1080|720|4k)\b/.test(hay)) return false;
+      }
+      return true;
+    });
+    if (f.sort === "az") out.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es"));
+    else if (f.sort === "za") out.sort((a, b) => String(b.name || "").localeCompare(String(a.name || ""), "es"));
+    return out;
+  }
+
+  function renderFilterBar(sampleItems = [], resultCount = null) {
+    const bar = $("#filterBar");
+    if (!bar) return;
+    if (state.module === "settings" || (state.module === "home" && state.subTab === "home" && !state.searchQuery)) {
+      bar.classList.add("hidden");
+      bar.innerHTML = "";
+      return;
+    }
+    const defs = getFilterDefs(state.module, sampleItems);
+    if (!defs.length) {
+      bar.classList.add("hidden");
+      bar.innerHTML = "";
+      return;
+    }
+    const f = getModFilters(state.module);
+    bar.innerHTML = "";
+    defs.forEach((def) => {
+      const cur = f[def.key] || "";
+      const active = !isDefaultFilterVal(def.key, cur);
+      const matchOpt = def.options.find(([val]) => val === cur);
+      const valLabel = matchOpt ? matchOpt[1] : cur;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `filterPill focusable ${active ? "active" : ""}`;
+      btn.dataset.fkey = def.key;
+      btn.innerHTML = `${esc(def.label)}${active ? `: <strong>${esc(valLabel)}</strong>` : " ▾"}`;
+      btn.addEventListener("click", () => openFilterPicker(def, cur));
+      bar.appendChild(btn);
+    });
+    if (hasActiveFilters(state.module)) {
+      const clr = document.createElement("button");
+      clr.type = "button";
+      clr.className = "filterPill clear focusable";
+      clr.textContent = "Limpiar filtros";
+      clr.addEventListener("click", () => clearModuleFilters(state.module));
+      bar.appendChild(clr);
+    }
+    if (typeof resultCount === "number") {
+      const cnt = document.createElement("span");
+      cnt.className = "filterCount";
+      cnt.textContent = `${resultCount} resultados`;
+      bar.appendChild(cnt);
+    }
+    bar.classList.remove("hidden");
+  }
+
+  function openFilterPicker(def, curVal) {
+    state.filterReturnFocusEl = document.activeElement;
+    state.filterModalOpen = true;
+    $("#filterModalTitle").textContent = `Filtrar por ${def.label}`;
+    const grid = $("#filterOptionsGrid");
+    grid.innerHTML = "";
+    def.options.forEach(([val, lbl]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `filterOptBtn focusable ${val === curVal ? "active" : ""}`;
+      b.textContent = lbl;
+      b.addEventListener("click", () => {
+        getModFilters(state.module)[def.key] = val;
+        closeFilterModal();
+        renderCurrentView();
+      });
+      grid.appendChild(b);
+    });
+    $("#filterModal").classList.remove("hidden");
+    const target = grid.querySelector(".filterOptBtn.active") || grid.querySelector(".focusable");
+    if (target) focusEl(target);
+  }
+
+  function closeFilterModal() {
+    state.filterModalOpen = false;
+    $("#filterModal").classList.add("hidden");
+    const prev = state.filterReturnFocusEl;
+    state.filterReturnFocusEl = null;
+    if (prev && document.contains(prev) && isVisible(prev)) focusEl(prev);
   }
 
   // ---------- Card Builders ----------
@@ -1100,6 +1559,7 @@
       if (state.heroIdx >= state.heroItems.length) state.heroIdx = 0;
 
       if (state.module === "home" && tab === "home") {
+        renderFilterBar([]);
         // Obsidian Glass Bento Layout
         const grid = document.createElement("div");
         grid.className = "homeGrid";
@@ -1214,19 +1674,28 @@
           area.appendChild(sec);
         });
       } else {
-        // Dedicated Hero + Full Shelves View
-        if (state.heroItems.length) area.appendChild(buildHeroBanner());
+        // Dedicated Hero + Full Shelves View with Filters
+        const allItems = shelves.flatMap((sh) => sh.items || []);
+        const filtering = hasActiveFilters(state.module);
+        if (!filtering && state.heroItems.length) area.appendChild(buildHeroBanner());
+        let totalShown = 0;
         shelves.forEach((sh) => {
-          if (!sh.items || !sh.items.length) return;
+          const filtered = filterAndSortItems(sh.items || [], state.module);
+          if (!filtered.length) return;
+          totalShown += filtered.length;
           const sec = document.createElement("section");
           sec.className = "shelfSection";
-          sec.innerHTML = `<div class="shelfHeader"><h2>${esc(sh.title || "")}</h2><span>${sh.items.length} títulos</span></div>`;
+          sec.innerHTML = `<div class="shelfHeader"><h2>${esc(sh.title || "")}</h2><span>${filtered.length} títulos</span></div>`;
           const mg = document.createElement("div");
           mg.className = "mediaGrid";
-          sh.items.forEach((it) => mg.appendChild(buildMediaCard(it)));
+          filtered.forEach((it) => mg.appendChild(buildMediaCard(it)));
           sec.appendChild(mg);
           area.appendChild(sec);
         });
+        if (!totalShown) {
+          area.innerHTML += `<div class="emptyState"><strong>Sin coincidencias con los filtros</strong><span>Pulsa "Limpiar filtros" para volver a ver todo.</span></div>`;
+        }
+        renderFilterBar(allItems, totalShown);
       }
     } catch (err) {
       renderError(err.message);
@@ -1293,6 +1762,7 @@
   }
 
   async function renderSourcesView() {
+    renderFilterBar([]);
     renderLoading("Cargando fuentes...");
     try {
       const data = await apiJson("/api/sources");
@@ -1352,11 +1822,13 @@
     renderLoading(`Buscando "${query}" en todas las fuentes...`);
     try {
       const data = await apiJson(`/api/search?src=all&q=${encodeURIComponent(query)}`, { timeout: 22000 });
-      const items = data.items || [];
+      const rawItems = data.items || [];
+      const items = filterAndSortItems(rawItems, state.module);
+      renderFilterBar(rawItems, items.length);
       const area = $("#contentArea");
-      area.innerHTML = `<div class="shelfHeader"><h2>Resultados para "${esc(query)}"</h2><span>${items.length} encontrados</span></div>`;
+      area.innerHTML = `<div class="shelfHeader"><h2>Resultados para "${esc(query)}"</h2><span>${items.length} de ${rawItems.length}</span></div>`;
       if (!items.length) {
-        area.innerHTML += `<div class="emptyState">Sin resultados. Prueba con otro término.</div>`;
+        area.innerHTML += `<div class="emptyState">Sin resultados${hasActiveFilters(state.module) ? " con los filtros actuales" : ". Prueba con otro término"}.</div>`;
         return;
       }
       const grid = document.createElement("div");
@@ -1689,13 +2161,16 @@
       channels = (cur.channels || []).map((ch) => Object.assign({}, ch, { category: cur.category }));
     }
 
-    chCol.innerHTML = `<div class="shelfHeader"><h2>${esc(heading)}</h2><span>${channels.length} canales</span></div>`;
-    if (!channels.length) {
-      chCol.innerHTML += `<div class="emptyState" style="min-height:180px;"><strong>Sin canales coincidentes</strong><span>Usa Buscar para probar otro nombre o elige una categoría a la izquierda.</span></div>`;
+    const filteredChannels = filterAndSortLiveChannels(channels);
+    renderFilterBar(filteredChannels, filteredChannels.length);
+
+    chCol.innerHTML = `<div class="shelfHeader"><h2>${esc(heading)}</h2><span>${filteredChannels.length} canales</span></div>`;
+    if (!filteredChannels.length) {
+      chCol.innerHTML += `<div class="emptyState" style="min-height:180px;"><strong>Sin canales coincidentes</strong><span>Usa Buscar o limpia los filtros para ver todos los canales.</span></div>`;
     } else {
       const grid = document.createElement("div");
       grid.className = "channelGrid";
-      channels.slice(0, 240).forEach((ch, idx) => {
+      filteredChannels.slice(0, 240).forEach((ch, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "channelCard focusable";
@@ -1707,7 +2182,7 @@
             <div class="chCat">${esc(ch.category || "EN VIVO")}</div>
           </div>
         `;
-        btn.addEventListener("click", () => openLiveChannel(channels, idx));
+        btn.addEventListener("click", () => openLiveChannel(filteredChannels, idx));
         grid.appendChild(btn);
       });
       chCol.appendChild(grid);
@@ -1760,37 +2235,84 @@
       return;
     }
     const tab = state.subTab || "home";
+    const area = $("#contentArea");
+
+    // Direct MusicMP3 Genre chip browsing when user selects a chip inside Géneros tab
+    if (tab === "genres" && state.activeMusicGenre) {
+      const gSlug = state.activeMusicGenre;
+      const gChip = MUSIC_GENRE_CHIPS.find((c) => c.id === gSlug) || { label: gSlug };
+      renderLoading(`Cargando género ${gChip.label} (MusicMP3)...`);
+      try {
+        let items = state.musicGenreCache[gSlug];
+        if (!items) {
+          const data = await apiJson(`/music/source?src=musicmp3&cat=${encodeURIComponent(gSlug)}`, { timeout: 18000 });
+          items = (data.items || []).map((it) => Object.assign({}, it, { genre: it.genre || gChip.label }));
+          if (items.length) state.musicGenreCache[gSlug] = items;
+        }
+        const filtered = filterAndSortItems(items, "music");
+        area.innerHTML = "";
+        area.appendChild(buildMusicGenreStrip());
+        const hdr = document.createElement("div");
+        hdr.className = "shelfHeader";
+        hdr.innerHTML = `<h2>${esc(gChip.label)} · MusicMP3</h2><span>${filtered.length} álbumes</span>`;
+        area.appendChild(hdr);
+        if (!filtered.length) {
+          area.innerHTML += `<div class="emptyState"><strong>Sin álbumes con esos filtros</strong><span>Prueba otro género o limpia los filtros.</span></div>`;
+        } else {
+          const grid = document.createElement("div");
+          grid.className = "mediaGrid";
+          filtered.forEach((it, idx) => {
+            grid.appendChild(buildMediaCard(it, {
+              square: true,
+              onClick: () => it.type === "playlist" ? openPlaylist(it) : playMusicItem(it, filtered, idx, true)
+            }));
+          });
+          area.appendChild(grid);
+        }
+        renderFilterBar(items, filtered.length);
+      } catch (err) {
+        renderError(err.message);
+      }
+      return;
+    }
+
     renderLoading(`Cargando EclipseMusic (${tab})...`);
     try {
-      const data = await apiJson(`/music/hub?tab=${encodeURIComponent(tab)}`);
-      const area = $("#contentArea");
+      const data = await apiJson(`/music/hub?tab=${encodeURIComponent(tab)}`, { timeout: 20000 });
       area.innerHTML = "";
+      if (tab === "genres") {
+        area.appendChild(buildMusicGenreStrip());
+      }
       const shelves = data.shelves || [];
-      if (Array.isArray(data.hero) && data.hero.length) {
+      const allItems = shelves.flatMap((sh) => sh.items || []);
+      const filtering = hasActiveFilters("music");
+      if (!filtering && Array.isArray(data.hero) && data.hero.length) {
         const h = data.hero[0];
         const banner = document.createElement("div");
         banner.className = "heroBanner";
-        banner.style.height = "230px";
+        banner.style.height = "215px";
         banner.style.marginBottom = "18px";
         banner.innerHTML = `
           ${h.poster ? `<img class="heroBg" src="${esc(h.poster)}" alt="" onerror="this.remove()">` : ""}
           <div class="heroContent">
-            <div class="heroTop"><span class="badgeTag source">${esc(h.srcLabel || "ECLIPSEMUSIC")}</span></div>
+            <div class="heroTop"><span class="badgeTag source">${esc(h.srcLabel || "MUSICMP3")}</span></div>
             <div>
-              <h1 class="heroTitle" style="font-size:30px;">${esc(h.title || "EclipseMusic")}</h1>
+              <h1 class="heroTitle" style="font-size:28px;">${esc(h.title || "EclipseMusic")}</h1>
               <p class="heroDesc">${esc(h.artist || h.meta || "")}</p>
             </div>
             <div class="heroActions">
-              <button class="pillBtn primary focusable" id="musHeroPlay">▶ Reproducir</button>
+              <button class="pillBtn primary focusable" id="musHeroPlay">${h.type === "playlist" ? "▶ Abrir álbum" : "▶ Reproducir"}</button>
             </div>
           </div>
         `;
-        banner.querySelector("#musHeroPlay").addEventListener("click", () => playMusicItem(h, data.hero, 0, true));
+        banner.querySelector("#musHeroPlay").addEventListener("click", () => h.type === "playlist" ? openPlaylist(h) : playMusicItem(h, data.hero, 0, true));
         area.appendChild(banner);
       }
+      let totalShown = 0;
       shelves.forEach((sh) => {
-        const items = sh.items || [];
+        const items = filterAndSortItems(sh.items || [], "music");
         if (!items.length) return;
+        totalShown += items.length;
         const sec = document.createElement("section");
         sec.className = "shelfSection";
         sec.innerHTML = `<div class="shelfHeader"><h2>${esc(sh.title || "")}</h2><span>${items.length}</span></div>`;
@@ -1805,18 +2327,45 @@
         sec.appendChild(grid);
         area.appendChild(sec);
       });
+      if (!totalShown) {
+        area.innerHTML += `<div class="emptyState"><strong>Sin resultados con los filtros</strong><span>Pulsa "Limpiar filtros" para mostrar todo el catálogo.</span></div>`;
+      }
+      renderFilterBar(allItems, totalShown);
     } catch (err) {
       renderError(err.message);
     }
   }
 
+  function buildMusicGenreStrip() {
+    const strip = document.createElement("div");
+    strip.className = "genreChipStrip";
+    MUSIC_GENRE_CHIPS.forEach((g) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `genreChip focusable ${g.priority ? "priority" : ""} ${state.activeMusicGenre === g.id ? "active" : ""}`;
+      b.textContent = g.priority ? `★ ${g.label}` : g.label;
+      b.addEventListener("click", () => {
+        state.activeMusicGenre = g.id;
+        renderMusicView();
+      });
+      strip.appendChild(b);
+    });
+    return strip;
+  }
+
   async function renderMusicSearch(q) {
     renderLoading(`Buscando música "${q}"...`);
     try {
-      const data = await apiJson(`/music/search?q=${encodeURIComponent(q)}`);
-      const items = data.items || [];
+      const data = await apiJson(`/music/search?q=${encodeURIComponent(q)}`, { timeout: 20000 });
+      const rawItems = data.items || [];
+      const items = filterAndSortItems(rawItems, "music");
+      renderFilterBar(rawItems, items.length);
       const area = $("#contentArea");
-      area.innerHTML = `<div class="shelfHeader"><h2>Música: "${esc(q)}"</h2><span>${items.length}</span></div>`;
+      area.innerHTML = `<div class="shelfHeader"><h2>Música: "${esc(q)}"</h2><span>${items.length} de ${rawItems.length}</span></div>`;
+      if (!items.length) {
+        area.innerHTML += `<div class="emptyState"><strong>Sin resultados</strong><span>Prueba otro artista o limpia los filtros.</span></div>`;
+        return;
+      }
       const grid = document.createElement("div");
       grid.className = "mediaGrid";
       items.forEach((it, idx) => grid.appendChild(buildMediaCard(it, {
@@ -1829,14 +2378,61 @@
     }
   }
 
+  function openArtistDiscographyModal(title, albums) {
+    const modal = $("#detailModal");
+    const body = $("#detailPanel");
+    state.lastFocusEl = document.activeElement;
+    body.innerHTML = `
+      <div class="drawerHead">
+        <h3>${esc(title || "Discografía")} (${albums.length} álbumes)</h3>
+        <button class="pillBtn sm glass focusable" id="discogClose" type="button">Cerrar</button>
+      </div>
+      <div class="discogList" id="discogList"></div>
+    `;
+    const list = body.querySelector("#discogList");
+    albums.forEach((alb) => {
+      list.appendChild(buildMediaCard(alb, {
+        square: true,
+        onClick: () => {
+          closeDetailModal();
+          openPlaylist(alb);
+        }
+      }));
+    });
+    body.querySelector("#discogClose").addEventListener("click", closeDetailModal);
+    modal.classList.remove("hidden");
+    const first = list.querySelector(".focusable") || body.querySelector("#discogClose");
+    if (first) focusEl(first);
+  }
+
   async function openPlaylist(pl) {
-    showToast("Cargando playlist...");
+    showToast(`Cargando ${pl.kind === "artist" ? "discografía" : "álbum"}...`);
+    sendDebugLog("ALBUM_OPEN", `${pl.src || ""} | ${pl.title || ""} | ${pl.id || ""}`);
     try {
-      const data = await apiJson(`/music/playlist?src=${encodeURIComponent(pl.src || "")}&id=${encodeURIComponent(pl.id || "")}`);
-      const tracks = data.items || data.tracks || [];
-      if (!tracks.length) throw new Error("Playlist vacía");
-      playMusicItem(tracks[0], tracks, 0, true);
+      const data = await apiJson(`/music/playlist?src=${encodeURIComponent(pl.src || "")}&id=${encodeURIComponent(pl.id || "")}`, { timeout: 20000 });
+      const rawTracks = data.items || data.tracks || [];
+      if (!rawTracks.length) throw new Error("Álbum o playlist vacía");
+      // Artist discography returns album entries (type:"playlist"), NOT audio tracks!
+      if (data.isArtist || rawTracks.every((x) => x && x.type === "playlist")) {
+        openArtistDiscographyModal(data.title || pl.title, rawTracks);
+        return;
+      }
+      const fallbackArtist = (data.artist && data.artist !== "Artista") ? data.artist : (pl.artist && pl.artist !== "Artista" ? pl.artist : "");
+      const fallbackPoster = pl.poster || "";
+      const tracks = rawTracks.filter((x) => x && x.type !== "playlist").map((tr) => {
+        const cleanArt = (tr.artist && tr.artist !== "Artista") ? tr.artist : (fallbackArtist || tr.artist || "Artista");
+        return Object.assign({}, tr, {
+          artist: cleanArt,
+          album: tr.album || data.title || pl.title || "",
+          poster: tr.poster || fallbackPoster
+        });
+      });
+      if (!tracks.length) throw new Error("No se encontraron pistas reproducibles");
+      state.audioRetryKey = "";
+      sendDebugLog("ALBUM_READY", `tracks=${tracks.length} first=${tracks[0].title} artist=${tracks[0].artist}`, tracks[0].playUrl || "");
+      await playMusicItem(tracks[0], tracks, 0, true);
     } catch (err) {
+      sendDebugLog("ALBUM_ERR", `${pl.title || ""}: ${err.message}`);
       showToast("Error: " + err.message);
     }
   }
@@ -1994,8 +2590,33 @@
     state.musicLyricCues = [];
     state.musicLyricSynced = false;
     const audio = $("#audioEl");
+    audio.preload = "auto";
+    audio.pause();
     audio.src = url;
-    audio.play().catch(() => showToast("Pulsa OK en Reproducir para iniciar audio"));
+    try { audio.load(); } catch { /* ignore */ }
+    sendDebugLog("AUDIO_PLAY_TRY", `idx=${state.musicIdx}/${state.musicQueue.length} src=${item.src || ""} artist=${item.artist || ""} title=${item.title || ""}`, url);
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch((err) => {
+        const ename = err && err.name || "ERR";
+        sendDebugLog("AUDIO_PLAY_CATCH", `${ename} idx=${state.musicIdx} title=${item.title || ""}: ${err && err.message || err}`);
+        if (ename === "AbortError") return;
+        // One graceful retry on initial transient failure (common on cold track 0)
+        const rk = `${state.musicIdx}:${url}`;
+        if (state.audioRetryKey !== rk) {
+          state.audioRetryKey = rk;
+          setTimeout(() => {
+            if (reqSeq !== state.musicReqSeq || !state.musicTrack) return;
+            const sep = url.includes("?") ? "&" : "?";
+            audio.src = `${url}${sep}_rt=1`;
+            try { audio.load(); } catch { /* ignore */ }
+            audio.play().catch(() => showToast("Pulsa OK en Reproducir para iniciar audio"));
+          }, 650);
+        } else {
+          showToast("Pulsa OK en Reproducir para iniciar audio");
+        }
+      });
+    }
     const poster = item.poster || "assets/bg_obsidian.jpg";
     $("#mmPoster").src = poster;
     $("#mmTitle").textContent = item.title || "Sin título";
@@ -2043,22 +2664,42 @@
     });
   }
 
-  async function openLyricsModal() {
+  async function openLyricsModal(forceRefresh = false) {
     if (!state.musicTrack) return;
-    state.lyricsReturnFocusId = (document.activeElement && document.activeElement.id) || (state.musicOpen ? "msLyricsBtn" : "mmLyrics");
+    if (!forceRefresh) {
+      state.lyricsReturnFocusId = (document.activeElement && document.activeElement.id) || (state.musicOpen ? "msLyricsBtn" : "mmLyrics");
+    }
+    const reqId = ++state.lyricsReqSeq;
     const modal = $("#lyricsModal");
     const panel = $("#lyricsPanel");
-    panel.innerHTML = `<div class="drawerHead"><h3>${esc(state.musicTrack.title)}</h3><button class="pillBtn sm glass focusable" id="lyrClose" type="button">Cerrar</button></div><div class="loadingState" style="min-height:140px;"><div class="spinner"></div><span>Buscando letra...</span></div>`;
+    const track = state.musicTrack;
+    panel.innerHTML = `<div class="drawerHead"><h3>${esc(track.title)}</h3><div style="display:flex;gap:8px;"><button class="pillBtn sm glass focusable" id="lyrClose" type="button">Cerrar</button></div></div><div class="loadingState" style="min-height:140px;"><div class="spinner"></div><span>Buscando letra para ${esc(track.artist || "")}...</span></div>`;
     modal.classList.remove("hidden");
     panel.querySelector("#lyrClose").addEventListener("click", closeLyricsModal);
     focusEl(panel.querySelector("#lyrClose"));
+
+    const rawTitle = track.rawTitle || track.title || "";
+    const artist = String(track.artist || "").split("|")[0].trim();
+    const t0 = Date.now();
+    const fetchLyricsOnce = async (rf) => {
+      const q = `/music/lyrics?t=${encodeURIComponent(rawTitle)}&a=${encodeURIComponent(artist)}${rf ? "&refresh=1" : ""}`;
+      return apiJson(q, { timeout: 22000 });
+    };
+
     try {
-      const rawTitle = state.musicTrack.rawTitle || state.musicTrack.title || "";
-      const artist = String(state.musicTrack.artist || "").split("|")[0].trim();
-      const q = `/music/lyrics?t=${encodeURIComponent(rawTitle)}&a=${encodeURIComponent(artist)}`;
-      const data = await apiJson(q);
-      const cues = Array.isArray(data.cues) ? data.cues : [];
-      const plain = Array.isArray(data.plain) ? data.plain : [];
+      let data = await fetchLyricsOnce(forceRefresh);
+      let cues = Array.isArray(data.cues) ? data.cues : [];
+      let plain = Array.isArray(data.plain) ? data.plain : [];
+      // Idempotent auto-retry once if upstream returned transient error or empty
+      if (reqId !== state.lyricsReqSeq) return;
+      if (!cues.length && !plain.length && !data.ok) {
+        data = await fetchLyricsOnce(true);
+        cues = Array.isArray(data.cues) ? data.cues : [];
+        plain = Array.isArray(data.plain) ? data.plain : [];
+      }
+      if (reqId !== state.lyricsReqSeq) return;
+      const ms = Date.now() - t0;
+      sendDebugLog("LYRICS_RES", `${ms}ms ok=${data.ok} found=${Boolean(cues.length || plain.length)} synced=${Boolean(data.synced)} cues=${cues.length} plain=${plain.length} a=${artist} t=${rawTitle} tried=${(data.tried || []).join(",")}`);
       state.musicLyricCues = cues;
       state.musicLyricSynced = Boolean(data.synced && cues.length);
       let bodyHtml = "";
@@ -2069,15 +2710,22 @@
       } else if (data.lyrics || data.text) {
         bodyHtml = `<div id="lyrScrollBox" class="lyricLines">${esc(data.lyrics || data.text).split("\n").map((ln) => `<div class="lyricLine">${ln}</div>`).join("")}</div>`;
       } else {
-        bodyHtml = `<div class="emptyState" style="min-height:140px;"><strong>Letra no disponible</strong><span>No encontramos letra para "${esc(rawTitle)}".</span></div>`;
+        bodyHtml = `<div class="emptyState" style="min-height:140px;"><strong>Letra no disponible</strong><span>No encontramos letra para "${esc(rawTitle)}"${artist && artist !== "Artista" ? ` — ${esc(artist)}` : ""}.</span></div>`;
       }
-      panel.innerHTML = `<div class="drawerHead"><h3>${esc(state.musicTrack.title)}${state.musicLyricSynced ? ' <span class="badgeTag source">SYNC</span>' : ""}</h3><button class="pillBtn sm glass focusable" id="lyrClose" type="button">Cerrar</button></div>${bodyHtml}`;
+      const matchSub = data.matchedArtist || data.matchedTitle
+        ? `<div style="font-size:11px;color:var(--text-muted);margin:-4px 0 10px;">Coincidencia: ${esc(data.matchedArtist || "")} — ${esc(data.matchedTitle || "")}</div>`
+        : "";
+      panel.innerHTML = `<div class="drawerHead"><h3>${esc(track.title)}${state.musicLyricSynced ? ' <span class="badgeTag source">SYNC</span>' : ""}</h3><div style="display:flex;gap:8px;"><button class="pillBtn sm ghost focusable" id="lyrRetry" type="button">Reintentar</button><button class="pillBtn sm glass focusable" id="lyrClose" type="button">Cerrar</button></div></div>${matchSub}${bodyHtml}`;
+      panel.querySelector("#lyrRetry").addEventListener("click", () => openLyricsModal(true));
       panel.querySelector("#lyrClose").addEventListener("click", closeLyricsModal);
-      focusEl(panel.querySelector("#lyrClose"));
+      focusEl(panel.querySelector(cues.length || plain.length ? "#lyrClose" : "#lyrRetry"));
     } catch (err) {
-      panel.innerHTML = `<div class="drawerHead"><h3>${esc(state.musicTrack.title)}</h3><button class="pillBtn sm glass focusable" id="lyrClose" type="button">Cerrar</button></div><div class="emptyState" style="min-height:120px;"><span>${esc(err.message)}</span></div>`;
+      if (reqId !== state.lyricsReqSeq) return;
+      sendDebugLog("LYRICS_ERR", `${Date.now() - t0}ms a=${artist} t=${rawTitle}: ${err.message}`);
+      panel.innerHTML = `<div class="drawerHead"><h3>${esc(track.title)}</h3><div style="display:flex;gap:8px;"><button class="pillBtn sm primary focusable" id="lyrRetry" type="button">Reintentar</button><button class="pillBtn sm glass focusable" id="lyrClose" type="button">Cerrar</button></div></div><div class="emptyState" style="min-height:120px;"><strong>Tiempo de espera o error de red</strong><span>${esc(err.message)}</span></div>`;
+      panel.querySelector("#lyrRetry").addEventListener("click", () => openLyricsModal(true));
       panel.querySelector("#lyrClose").addEventListener("click", closeLyricsModal);
-      focusEl(panel.querySelector("#lyrClose"));
+      focusEl(panel.querySelector("#lyrRetry"));
     }
   }
 
@@ -2090,12 +2738,16 @@
     const tab = state.subTab || "home";
     renderLoading(`Cargando EclipseArcade (${tab})...`);
     try {
-      const data = await apiJson(`/gamer/hub?v=2&tab=${encodeURIComponent(tab)}`);
+      const data = await apiJson(`/gamer/hub?v=2&tab=${encodeURIComponent(tab)}`, { timeout: 20000 });
       const area = $("#contentArea");
       area.innerHTML = "";
-      (data.shelves || []).forEach((sh) => {
-        const items = sh.items || [];
+      const shelves = data.shelves || [];
+      const allGames = shelves.flatMap((sh) => sh.items || []);
+      let totalShown = 0;
+      shelves.forEach((sh) => {
+        const items = filterAndSortItems(sh.items || [], "arcade");
         if (!items.length) return;
+        totalShown += items.length;
         const sec = document.createElement("section");
         sec.className = "shelfSection";
         sec.innerHTML = `<div class="shelfHeader"><h2>${esc(sh.title || "")}</h2><span>${items.length}</span></div>`;
@@ -2108,6 +2760,10 @@
         sec.appendChild(grid);
         area.appendChild(sec);
       });
+      if (!totalShown) {
+        area.innerHTML += `<div class="emptyState"><strong>Sin juegos con esos filtros</strong><span>Pulsa "Limpiar filtros" para ver todo.</span></div>`;
+      }
+      renderFilterBar(allGames, totalShown);
     } catch (err) {
       renderError(err.message);
     }
@@ -2116,10 +2772,16 @@
   async function renderArcadeSearch(q) {
     renderLoading(`Buscando juegos "${q}"...`);
     try {
-      const data = await apiJson(`/gamer/search?q=${encodeURIComponent(q)}`);
-      const items = data.items || data.results || [];
+      const data = await apiJson(`/gamer/search?q=${encodeURIComponent(q)}`, { timeout: 20000 });
+      const rawItems = data.items || data.results || [];
+      const items = filterAndSortItems(rawItems, "arcade");
+      renderFilterBar(rawItems, items.length);
       const area = $("#contentArea");
-      area.innerHTML = `<div class="shelfHeader"><h2>Arcade: "${esc(q)}"</h2><span>${items.length}</span></div>`;
+      area.innerHTML = `<div class="shelfHeader"><h2>Arcade: "${esc(q)}"</h2><span>${items.length} de ${rawItems.length}</span></div>`;
+      if (!items.length) {
+        area.innerHTML += `<div class="emptyState"><strong>Sin resultados</strong><span>Prueba otra búsqueda o limpia los filtros.</span></div>`;
+        return;
+      }
       const grid = document.createElement("div");
       grid.className = "mediaGrid";
       items.forEach((g) => grid.appendChild(buildMediaCard(g, {
@@ -2132,8 +2794,52 @@
     }
   }
 
+  function sendArcadeKey(code) {
+    const f = $("#arcadeFrame");
+    if (f && f.contentWindow) {
+      try { f.contentWindow.postMessage({ t: "alfaKey", code }, "*"); } catch { /* ignore */ }
+    }
+  }
+
+  function updateArcadeModeBtn() {
+    const btn = $("#arcadeModeBtn");
+    const badge = $("#arcadeHintBadge");
+    if (btn) btn.textContent = state.arcadeDirectInput ? "Control: Directo" : "Control: Remoto";
+    if (badge) {
+      badge.textContent = state.arcadeDirectInput
+        ? "Atrás: Menú · Control directo activo"
+        : "Atrás: Menú · Flechas/OK: Jugar · 1/4: B · 3/9: Start";
+    }
+  }
+
+  function setArcadeMenuOpen(open) {
+    state.arcadeMenuOpen = Boolean(open);
+    const bar = $("#arcadeTopBar");
+    const badge = $("#arcadeHintBadge");
+    if (bar) bar.classList.toggle("hidden", !state.arcadeMenuOpen);
+    if (badge) badge.classList.toggle("hidden", state.arcadeMenuOpen);
+    if (state.arcadeMenuOpen) {
+      focusEl($("#arcadeResumeBtn") || $("#arcadeCloseBtn"));
+    } else if (state.arcadeDirectInput) {
+      const f = $("#arcadeFrame");
+      if (f) try { f.focus(); } catch { /* ignore */ }
+    } else {
+      try { if (document.activeElement) document.activeElement.blur(); } catch { /* ignore */ }
+    }
+  }
+
+  function resolveArcadeLaunchUrl(g) {
+    if (!g) return "";
+    if (g.playUrl) return g.playUrl;
+    if (g.embedUrl) return g.embedUrl;
+    const raw = g.portalUrl || g.url || "";
+    const archMatch = /https?:\/\/archive\.org\/details\/([^/?#]+)/i.exec(raw);
+    if (archMatch) return `https://archive.org/embed/${archMatch[1]}`;
+    return raw;
+  }
+
   function openArcadeGame(g) {
-    const url = g.playUrl || g.portalUrl || g.url || "";
+    const url = resolveArcadeLaunchUrl(g);
     if (!url) {
       if (g.kind === "cloud" && g.js) {
         showToast("Juego Canvas exclusivo del perfil Samsung Orsay (usa NES/Atari/GB o Port ES5).");
@@ -2145,16 +2851,26 @@
     state.lastFocusEl = document.activeElement;
     stopAllMediaExcept("arcade");
     state.arcadeOpen = true;
+    state.arcadeCurrentGame = g;
+    // Emulators & ES5 ports receive remote alfaKey bridge; Archive.org embeds take direct focus
+    state.arcadeDirectInput = Boolean(g.kind === "portal" || /archive\.org\/embed\//i.test(url));
     $("#arcadeTitle").textContent = g.title || "EclipseArcade";
-    $("#arcadeExternalLink").href = url;
+    $("#arcadeExternalLink").href = g.portalUrl || url;
     $("#arcadeFrame").src = url;
     $("#arcadeOverlay").classList.remove("hidden");
-    focusEl($("#arcadeCloseBtn"));
+    updateArcadeModeBtn();
+    setArcadeMenuOpen(false);
+    sendDebugLog("ARCADE_OPEN", `${g.kind || ""} ${g.emu || ""} ${g.title || ""} direct=${state.arcadeDirectInput}`, url);
   }
 
   function closeArcade() {
     state.arcadeOpen = false;
+    state.arcadeMenuOpen = false;
+    state.arcadeDirectInput = false;
+    state.arcadeCurrentGame = null;
     $("#arcadeFrame").src = "about:blank";
+    $("#arcadeTopBar").classList.add("hidden");
+    $("#arcadeHintBadge").classList.add("hidden");
     $("#arcadeOverlay").classList.add("hidden");
     const prev = state.lastFocusEl;
     state.lastFocusEl = null;
@@ -2165,10 +2881,12 @@
   function renderLibraryView() {
     const area = $("#contentArea");
     const isFav = state.subTab === "favorites";
-    const items = isFav ? state.store.favorites : state.store.history;
-    area.innerHTML = `<div class="shelfHeader"><h2>${isFav ? "Favoritos" : "Historial (sin duplicados)"}</h2><span>${items.length}</span></div>`;
+    const rawItems = isFav ? state.store.favorites : state.store.history;
+    const items = filterAndSortItems(rawItems, "library");
+    renderFilterBar(rawItems, items.length);
+    area.innerHTML = `<div class="shelfHeader"><h2>${isFav ? "Favoritos" : "Historial (sin duplicados)"}</h2><span>${items.length} de ${rawItems.length}</span></div>`;
     if (!items.length) {
-      area.innerHTML += `<div class="emptyState">${isFav ? "Tu lista de favoritos está vacía." : "Aún no hay títulos vistos."}</div>`;
+      area.innerHTML += `<div class="emptyState">${isFav ? "Tu lista de favoritos está vacía." : hasActiveFilters("library") ? "Sin títulos con los filtros actuales." : "Aún no hay títulos vistos."}</div>`;
       return;
     }
     const grid = document.createElement("div");
@@ -2204,6 +2922,7 @@
   }
 
   function renderSettingsView() {
+    renderFilterBar([]);
     const area = $("#contentArea");
     const hlsOk = Boolean(window.Hls && window.Hls.isSupported());
     area.innerHTML = `
@@ -2794,23 +3513,53 @@
     $("#playerOverlay").addEventListener("mousemove", bumpHud);
 
     // Arcade controls
+    $("#arcadeResumeBtn").addEventListener("click", () => setArcadeMenuOpen(false));
+    $("#arcadeModeBtn").addEventListener("click", () => {
+      state.arcadeDirectInput = !state.arcadeDirectInput;
+      updateArcadeModeBtn();
+      setArcadeMenuOpen(false);
+    });
     $("#arcadeCloseBtn").addEventListener("click", closeArcade);
     $("#arcadeReloadBtn").addEventListener("click", () => {
       const f = $("#arcadeFrame");
       if (f && f.src && f.src !== "about:blank") {
         const u = f.src;
         f.src = "about:blank";
-        setTimeout(() => { f.src = u; }, 80);
+        setTimeout(() => { f.src = u; setArcadeMenuOpen(false); }, 80);
       }
     });
+
+    // Filter modal close
+    $("#filterCloseBtn").addEventListener("click", closeFilterModal);
+    $("#filterModal").addEventListener("click", (e) => { if (e.target === $("#filterModal")) closeFilterModal(); });
 
     // Mini & Fullscreen EclipseMusic events
     const audio = $("#audioEl");
     audio.addEventListener("play", syncMusicUi);
+    audio.addEventListener("playing", () => {
+      if (state.musicTrack) {
+        sendDebugLog("AUDIO_PLAYING", `idx=${state.musicIdx} title=${state.musicTrack.title || ""}`);
+      }
+      syncMusicUi();
+    });
     audio.addEventListener("pause", syncMusicUi);
     audio.addEventListener("error", () => {
       const code = audio.error ? audio.error.code : 0;
-      sendDebugLog("AUDIO_ERR", `code=${code} title=${state.musicTrack ? state.musicTrack.title : ""}`, audio.currentSrc || "");
+      const curSrc = audio.currentSrc || audio.src || "";
+      sendDebugLog("AUDIO_ERR", `code=${code} idx=${state.musicIdx} title=${state.musicTrack ? state.musicTrack.title : ""}`, curSrc);
+      const rk = `${state.musicIdx}:${curSrc}`;
+      if (state.musicTrack && curSrc && !curSrc.includes("_rt=1") && state.audioRetryKey !== rk) {
+        state.audioRetryKey = rk;
+        const retryUrl = curSrc + (curSrc.includes("?") ? "&" : "?") + "_rt=1";
+        showToast("Reintentando audio...");
+        setTimeout(() => {
+          if (!state.musicTrack) return;
+          audio.src = retryUrl;
+          try { audio.load(); } catch { /* ignore */ }
+          audio.play().catch(() => {});
+        }, 700);
+        return;
+      }
       showToast("Error al reproducir esta pista o emisora");
       syncMusicUi();
     });
@@ -2841,7 +3590,7 @@
     $("#mmToggle").addEventListener("click", toggleMusicPlay);
     $("#mmPrev").addEventListener("click", () => playMusicDelta(-1));
     $("#mmNext").addEventListener("click", () => playMusicDelta(1));
-    $("#mmLyrics").addEventListener("click", openLyricsModal);
+    $("#mmLyrics").addEventListener("click", () => openLyricsModal(false));
     $("#mmClose").addEventListener("click", () => stopMusicPlayback(true));
 
     $("#msMinimizeBtn").addEventListener("click", closeMusicOverlay);
@@ -2855,7 +3604,7 @@
       state.musicRepeat = order[(order.indexOf(state.musicRepeat) + 1) % order.length];
       syncMusicUi();
     });
-    $("#msLyricsBtn").addEventListener("click", openLyricsModal);
+    $("#msLyricsBtn").addEventListener("click", () => openLyricsModal(false));
     $("#msQueueBtn").addEventListener("click", openMusicDrawer);
     $("#msMuteBtn").addEventListener("click", () => { audio.muted = !audio.muted; syncMusicUi(); });
     $("#msSeek").addEventListener("input", (e) => {
