@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0d0c0a">
-  <title>EclipseTV v0.1.0-web</title>
+  <title>EclipseTV</title>
   <link rel="icon" type="image/svg+xml" href="assets/eclipse-logo.svg">
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -48,14 +48,19 @@
 
     <!-- Main Obsidian Glass Shell -->
     <div id="glassShell">
+      <!-- Top Bar: nav pills FIRST, Search button AFTER nav (never auto-pops TV keyboard), then Now Playing + Sync + Profile -->
       <header id="topBar">
-        <form id="searchForm" autocomplete="off">
-          <img src="assets/ic_search.png" alt="">
-          <input id="searchInput" class="focusable" type="search" placeholder="Buscar peliculas, series, canales, musica..." aria-label="Buscar">
-          <button id="searchClearBtn" class="iconPillBtn focusable hidden" type="button" title="Limpiar">×</button>
-        </form>
-
         <div id="subTabs" class="pillTabs" role="tablist"></div>
+
+        <button id="searchOpenBtn" class="searchTrigger focusable" type="button" title="Buscar (OK para abrir teclado)">
+          <img src="assets/ic_search.png" alt="">
+          <span id="searchBtnLabel">Buscar</span>
+        </button>
+
+        <button id="nowPlayingPill" class="nowPlayingPill focusable hidden" type="button" title="Abrir reproductor de musica">
+          <span class="npDot"></span>
+          <span id="npTitle">Música</span>
+        </button>
 
         <div id="topRight">
           <span id="syncBadge" class="statusPill" title="Estado de sincronizacion">LISTO</span>
@@ -78,7 +83,7 @@
     </div>
   </div>
 
-  <!-- Persistent Mini Music Player -->
+  <!-- Persistent Mini Music Player (also mirrored by #nowPlayingPill in top bar) -->
   <div id="miniMusic" class="hidden">
     <button id="mmExpandBtn" class="mmExpandArea focusable" type="button" title="Abrir reproductor completo">
       <img id="mmPoster" src="assets/bg_obsidian.jpg" alt="">
@@ -96,11 +101,29 @@
       <button id="mmNext" class="ctrlCircle focusable" type="button" title="Siguiente">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
       </button>
-      <button id="mmLyrics" class="pillBtn sm focusable" type="button" title="Letra">Letra</button>
-      <button id="mmExpandIcon" class="pillBtn sm focusable" type="button" title="Expandir">Abrir</button>
+      <button id="mmLyrics" class="pillBtn sm ghost focusable" type="button" title="Letra">Letra</button>
+      <button id="mmExpandIcon" class="pillBtn sm glass focusable" type="button" title="Expandir">Abrir</button>
       <button id="mmClose" class="ctrlCircle focusable" type="button" title="Detener y cerrar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
+    </div>
+  </div>
+
+  <!-- Search Modal (opens ONLY on explicit OK click on #searchOpenBtn, never disrupts D-Pad nav) -->
+  <div id="searchModal" class="modalOverlay searchOverlay hidden" role="dialog" aria-modal="true" aria-label="Buscar">
+    <div class="modalPanel glassPanel searchPanel">
+      <div class="drawerHead">
+        <h3 id="searchModalTitle">Buscar</h3>
+        <button id="searchCloseBtn" class="pillBtn sm glass focusable" type="button">Cerrar</button>
+      </div>
+      <form id="searchForm" class="searchModalForm" autocomplete="off">
+        <img src="assets/ic_search.png" alt="">
+        <input id="searchInput" class="focusable" type="search" placeholder="Escribe lo que quieres buscar..." aria-label="Texto de búsqueda">
+        <button id="searchSubmitBtn" class="pillBtn primary sm focusable" type="submit">Buscar</button>
+        <button id="searchClearBtn" class="pillBtn sm ghost focusable" type="button">Limpiar</button>
+      </form>
+      <div id="searchChipsWrap" class="searchChips"></div>
+      <div class="playerHint" style="margin-top:12px;">OK: escribir o buscar · Atrás: cerrar sin perder tu vista actual</div>
     </div>
   </div>
 
@@ -129,10 +152,14 @@
         <div class="musicInfoCol">
           <h1 id="msTitle">Sin pista</h1>
           <p id="msArtist">EclipseMusic</p>
-          <div class="progressWrap musicProgWrap">
+          <div id="msProgressWrap" class="progressWrap musicProgWrap">
             <span id="msTimeCur">00:00</span>
             <input id="msSeek" class="focusable tvSeekbar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progreso musica">
             <span id="msTimeDur">00:00</span>
+          </div>
+          <div id="msLiveTag" class="liveRadioTag hidden">
+            <span class="zapDot"></span>
+            <span>Transmisión en vivo</span>
           </div>
           <div class="musicCtrlRow glassDock">
             <button id="msShuffleBtn" class="pillBtn sm ghost focusable" type="button">Orden</button>
@@ -163,19 +190,17 @@
     <aside id="musicQueueDrawer" class="sideDrawer hidden"></aside>
   </div>
 
-  <!-- Detail Modal (Series / Movies / Info) -->
-  <div id="detailModal" class="modalOverlay hidden" role="dialog" aria-modal="true">
+  <!-- Detail Modal (Series / Movies / Info / Archive multi-part) -->
+  <div id="detailModal" class="modalOverlay detailOverlay hidden" role="dialog" aria-modal="true">
     <div class="modalPanel glassPanel" id="detailPanel"></div>
-  </div>
-
-  <!-- Lyrics Modal -->
-  <div id="lyricsModal" class="modalOverlay hidden" role="dialog" aria-modal="true">
-    <div class="modalPanel glassPanel lyricsPanel" id="lyricsPanel"></div>
   </div>
 
   <!-- Fullscreen Video / IPTV Player Overlay (Obsidian Glass HUD) -->
   <div id="playerOverlay" class="playerOverlay hidden" role="dialog" aria-modal="true">
     <video id="videoEl" playsinline crossorigin="anonymous"></video>
+
+    <!-- Custom Obsidian Glass Subtitle Overlay (JSON cues from /api/subs) -->
+    <div id="playerSubOverlay" class="playerSubOverlay hidden"></div>
 
     <!-- Instant visual feedback badge -->
     <div id="playerActionFlash" class="actionFlash hidden"></div>
@@ -270,12 +295,17 @@
             <button id="plWatchedBtn" class="pillBtn sm ghost focusable" type="button">Visto</button>
           </div>
         </div>
-        <div id="playerHint" class="playerHint">OK: Pausa · Izq/Der: ±10s · Arr/Aba: controles · Atrás: ocultar / salir</div>
+        <div id="playerHint" class="playerHint">OK: Pausa · Izq/Der: mover botones · Arr: barra de tiempo · Aba: ocultar HUD</div>
       </div>
     </div>
 
     <!-- In-Player Side Drawer (Channel Guide / Episodes / Audio, Subs, Quality & Speed) -->
     <aside id="playerDrawer" class="sideDrawer hidden" role="dialog" aria-label="Panel del reproductor"></aside>
+  </div>
+
+  <!-- Lyrics Modal (placed AFTER player overlays AND z-index:160 so it ALWAYS opens on top!) -->
+  <div id="lyricsModal" class="modalOverlay lyricsOverlay hidden" role="dialog" aria-modal="true">
+    <div class="modalPanel glassPanel lyricsPanel" id="lyricsPanel"></div>
   </div>
 
   <!-- Embedded Arcade Overlay -->

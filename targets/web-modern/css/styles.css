@@ -67,8 +67,8 @@ button, input {
 
 .focusable:focus,
 .focusable.tv-focus {
-  transform: scale(1.03);
-  box-shadow: var(--shadow-focus);
+  transform: scale(1.035);
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.96), 0 0 0 6px rgba(245, 158, 11, 0.55), 0 12px 32px rgba(0, 0, 0, 0.6);
   border-color: var(--glass-border-strong) !important;
   z-index: 20;
 }
@@ -185,47 +185,192 @@ button, input {
   flex-shrink: 0;
 }
 
-#searchForm {
-  position: relative;
+.searchTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 15px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 190px;
+}
+
+.searchTrigger img {
+  width: 15px;
+  height: 15px;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.searchTrigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchTrigger.hasQuery {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #fde68a;
+}
+
+.nowPlayingPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  flex-shrink: 0;
+  max-width: 185px;
+  border-radius: var(--radius-pill);
+  background: rgba(168, 85, 247, 0.24);
+  border: 1px solid rgba(192, 132, 252, 0.6);
+  color: #f3e8ff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nowPlayingPill span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.npDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e879f9;
+  box-shadow: 0 0 8px #e879f9;
+  flex-shrink: 0;
+}
+
+.modalOverlay.searchOverlay {
+  z-index: 155;
+}
+
+.searchPanel {
+  width: min(760px, 92vw);
+}
+
+.searchModalForm {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 290px;
-  flex-shrink: 0;
-  height: 44px;
-  padding: 0 14px;
+  margin-top: 14px;
+  padding: 8px 12px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-#searchForm img {
-  width: 17px;
-  height: 17px;
-  opacity: 0.72;
+.searchModalForm img {
+  width: 18px;
+  height: 18px;
+  opacity: 0.8;
+  flex-shrink: 0;
 }
 
-#searchInput {
+.searchModalForm #searchInput {
   flex: 1;
   min-width: 0;
   border: none;
   background: transparent;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--text-main);
+  padding: 6px 4px;
 }
 
-#searchInput:focus {
+.searchModalForm #searchInput:focus {
   box-shadow: none;
   transform: none;
 }
 
-#searchForm:focus-within {
-  box-shadow: var(--shadow-focus);
-  border-color: var(--glass-border-strong);
+.searchChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
 }
 
-#searchInput::placeholder {
-  color: rgba(242, 236, 226, 0.48);
+.modalOverlay.detailOverlay {
+  z-index: 140;
+}
+
+.modalOverlay.lyricsOverlay {
+  z-index: 160;
+}
+
+.seasonTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 6px;
+}
+
+.liveRadioTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fecaca;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.playerSubOverlay {
+  position: absolute;
+  left: 50%;
+  bottom: 110px;
+  transform: translateX(-50%);
+  max-width: 82%;
+  z-index: 7;
+  padding: 7px 16px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+.lyricLines {
+  max-height: 62vh;
+  overflow-y: auto;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  white-space: normal;
+}
+
+.lyricLine {
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(242, 236, 226, 0.65);
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.lyricLine.active {
+  color: #fde68a;
+  font-size: 19px;
+  font-weight: 800;
+  transform: translateX(6px);
 }
 
 .iconPillBtn {
@@ -1289,7 +1434,7 @@ button, input {
   left: 50%;
   bottom: 28px;
   transform: translateX(-50%);
-  z-index: 200;
+  z-index: 220;
   padding: 11px 20px;
   border-radius: 999px;
   background: rgba(18, 16, 13, 0.94);
@@ -1336,26 +1481,33 @@ button, input {
     border-radius: 22px;
   }
   #topBar {
-    gap: 8px;
-    padding: 10px 14px 8px;
+    gap: 7px;
+    padding: 9px 12px 7px;
   }
-  #searchForm {
-    width: 180px;
-    height: 34px;
-    padding: 0 10px;
-    gap: 6px;
+  .searchTrigger {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 11px;
+    max-width: 130px;
   }
-  #searchForm img {
+  .searchTrigger img {
     width: 13px;
     height: 13px;
   }
-  #searchInput {
-    font-size: 11px;
+  .nowPlayingPill {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 10.5px;
+    max-width: 130px;
   }
   .tabPill {
     height: 30px;
     padding: 0 11px;
     font-size: 11px;
+  }
+  .playerSubOverlay {
+    font-size: 14px;
+    bottom: 92px;
   }
   .statusPill {
     padding: 4px 8px;
@@ -1559,13 +1711,27 @@ button, input {
   }
   /* Player & Music Stage DPR-2x TV scaling */
   .playerHud {
-    padding: 14px 18px;
+    padding: 10px 14px;
+  }
+  .playerGlassDock {
+    padding: 10px 14px 9px;
+    border-radius: 20px;
+  }
+  .playerBtnsBar {
+    gap: 8px;
+  }
+  .playerBtnGroup {
+    gap: 6px;
+  }
+  .playerHint {
+    margin-top: 6px;
+    font-size: 9.5px;
   }
   .playerTitleWrap h2 {
-    font-size: 18px;
+    font-size: 16px;
   }
   .playerTitleWrap p {
-    font-size: 11px;
+    font-size: 10.5px;
   }
   .sideDrawer {
     width: 310px;

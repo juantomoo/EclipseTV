@@ -18,6 +18,12 @@
     },
     window.ECLIPSE_CONFIG || {}
   );
+  if (window.EclipseNative && typeof window.EclipseNative.getAppVersion === "function") {
+    try {
+      CFG.version = window.EclipseNative.getAppVersion() || CFG.version;
+      CFG.target = "android-tv";
+    } catch { /* ignore */ }
+  }
 
   const STORE_KEY = "eclipsetv_store_v1";
   const DEV_ID_KEY = "eclipsetv_device_id";
@@ -75,7 +81,10 @@
     deviceId: "",
     profileMode: CFG.profileModeDefault || "auto",
     profileIp: "",
+    profileScope: "",
     syncStatus: "LISTO",
+    searchModalOpen: false,
+    lastFocusEl: null,
     // Video player
     hls: null,
     playerOpen: false,
@@ -89,6 +98,7 @@
     playerLiveIdx: -1,
     playerSubs: [],
     playerSubIdx: -1,
+    playerSubCues: [],
     playerAudioIdx: -1,
     playerAspect: "contain",
     playerSpeed: 1,
@@ -97,6 +107,7 @@
     playerHudVisible: false,
     playerDrawerOpen: false,
     playerDrawerMode: "",
+    playerDrawerOpenerId: "",
     hudTimer: null,
     flashTimer: null,
     zapTimer: null,
@@ -108,11 +119,19 @@
     musicQueue: [],
     musicIdx: -1,
     musicTrack: null,
+    musicIsLive: false,
     musicOpen: false,
     musicShuffle: false,
     musicRepeat: "list",
     musicDrawerOpen: false,
+    musicLyricCues: [],
+    musicLyricSynced: false,
     musicReqSeq: 0,
+    lyricsReturnFocusId: "",
+    // Series detail cache
+    seriesItem: null,
+    seriesSeasons: [],
+    seriesSeasonIdx: 0,
     // Arcade
     arcadeOpen: false
   };
@@ -447,14 +466,15 @@
       const res = await apiJson(q, { timeout: 10000 });
       if (res && res.ok) {
         state.profileIp = res.ip || res.clientIp || "";
-        const cloud = res.profile || res.data || res;
+        state.profileScope = res.scopeUsed || "";
+        const cloud = res.store || res.profile || res.data || {};
         const cHist = Array.isArray(cloud.history) ? cloud.history : [];
         const cFav = Array.isArray(cloud.favorites) ? cloud.favorites : [];
         state.store.history = dedupeHistory([...state.store.history, ...cHist]);
         state.store.favorites = dedupeFavs([...state.store.favorites, ...cFav]);
         saveLocalStore();
         setSyncBadge("SYNC OK", "ok");
-        if (state.module === "home" && !state.playerOpen) renderCurrentView();
+        if (state.module === "home" && !state.playerOpen && !state.musicOpen) renderCurrentView();
       } else {
         setSyncBadge("LOCAL", "busy");
       }
@@ -509,6 +529,8 @@
   }
 
   function getActiveScope() {
+    if (!$("#lyricsModal").classList.contains("hidden")) return $("#lyricsModal");
+    if (state.searchModalOpen) return $("#searchModal");
     if (state.playerOpen) {
       if (state.playerDrawerOpen) return $("#playerDrawer");
       if (!$("#nextEpBanner").classList.contains("hidden") && !state.playerHudVisible) return $("#nextEpBanner");
@@ -520,7 +542,6 @@
     }
     if (state.arcadeOpen) return $("#arcadeOverlay");
     if (!$("#detailModal").classList.contains("hidden")) return $("#detailModal");
-    if (!$("#lyricsModal").classList.contains("hidden")) return $("#lyricsModal");
     return document;
   }
 
@@ -530,23 +551,86 @@
     return r.width > 0 && r.height > 0;
   }
 
+  function focusEl(el) {
+    if (!el || !isVisible(el)) return false;
+    el.focus({ preventScroll: true });
+    try { el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); } catch { /* ignore */ }
+    return true;
+  }
+
+  // Deterministic row-matrix D-Pad helper (no geometric traps between seekbars and button groups)
+  function moveRowFocus(rows, dir) {
+    const cleanRows = rows.map((r) => r.filter(isVisible)).filter((r) => r.length > 0);
+    if (!cleanRows.length) return false;
+    const cur = document.activeElement;
+    let ri = -1;
+    let ci = -1;
+    for (let r = 0; r < cleanRows.length; r++) {
+      const idx = cleanRows[r].indexOf(cur);
+      if (idx !== -1) { ri = r; ci = idx; break; }
+    }
+    if (ri === -1) {
+      focusEl(cleanRows[0][0]);
+      return true;
+    }
+    if (dir === "left") {
+      focusEl(cleanRows[ri][Math.max(0, ci - 1)]);
+      return true;
+    }
+    if (dir === "right") {
+      focusEl(cleanRows[ri][Math.min(cleanRows[ri].length - 1, ci + 1)]);
+      return true;
+    }
+    if (dir === "up") {
+      if (ri > 0) {
+        const targetRow = cleanRows[ri - 1];
+        const nextIdx = Math.min(targetRow.length - 1, Math.round((ci / Math.max(1, cleanRows[ri].length - 1)) * (targetRow.length - 1)));
+        focusEl(targetRow[nextIdx]);
+        return true;
+      }
+      return false;
+    }
+    if (dir === "down") {
+      if (ri < cleanRows.length - 1) {
+        const targetRow = cleanRows[ri + 1];
+        const nextIdx = Math.min(targetRow.length - 1, Math.round((ci / Math.max(1, cleanRows[ri].length - 1)) * (targetRow.length - 1)));
+        focusEl(targetRow[nextIdx]);
+        return true;
+      }
+      return false;
+    }
+    return false;
+  }
+
+  function moveDrawerFocus(container, dir) {
+    const items = $$(".focusable", container).filter(isVisible);
+    if (!items.length) return;
+    const idx = items.indexOf(document.activeElement);
+    if (idx === -1) { focusEl(items[0]); return; }
+    if (dir === "up") focusEl(items[Math.max(0, idx - 1)]);
+    else if (dir === "down") focusEl(items[Math.min(items.length - 1, idx + 1)]);
+  }
+
   function moveFocus(dir) {
     const scope = getActiveScope();
     const candidates = $$(".focusable", scope).filter(isVisible);
     if (!candidates.length) return;
     const cur = document.activeElement;
     if (!cur || !candidates.includes(cur)) {
-      candidates[0].focus();
+      focusEl(candidates[0]);
       return;
     }
+    // When on a content card and pressing Down with no lower content card, jump to miniMusic if visible
     const cr = cur.getBoundingClientRect();
     const cx = cr.left + cr.width / 2;
     const cy = cr.top + cr.height / 2;
+    const inContent = scope === document && $("#contentArea").contains(cur);
     let best = null;
     let bestScore = Infinity;
 
     for (const el of candidates) {
       if (el === cur) continue;
+      if (inContent && $("#miniMusic").contains(el)) continue;
       const r = el.getBoundingClientRect();
       const ex = r.left + r.width / 2;
       const ey = r.top + r.height / 2;
@@ -567,18 +651,26 @@
       }
     }
     if (best) {
-      best.focus({ preventScroll: true });
-      best.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+      focusEl(best);
+    } else if (dir === "down" && inContent && !$("#miniMusic").classList.contains("hidden")) {
+      focusEl($("#mmExpandBtn"));
+    } else if (dir === "up" && scope === document && $("#miniMusic").contains(cur)) {
+      const firstContent = $$("#contentArea .focusable").filter(isVisible).pop();
+      if (firstContent) focusEl(firstContent);
     }
   }
 
   function handleBack() {
     if (!$("#lyricsModal").classList.contains("hidden")) {
-      closeModal("#lyricsModal");
+      closeLyricsModal();
+      return true;
+    }
+    if (state.searchModalOpen) {
+      closeSearchModal();
       return true;
     }
     if (!$("#detailModal").classList.contains("hidden")) {
-      closeModal("#detailModal");
+      closeDetailModal();
       return true;
     }
     if (state.musicOpen) {
@@ -611,8 +703,8 @@
     }
     if (state.searchQuery) {
       state.searchQuery = "";
-      $("#searchInput").value = "";
-      $("#searchClearBtn").classList.add("hidden");
+      state.iptvFilter = "";
+      updateSearchTriggerUi();
       renderCurrentView();
       return true;
     }
@@ -624,6 +716,27 @@
   }
 
   window.__eclipseHandleBack = handleBack;
+  window.__eclipseOnPause = () => {
+    if (state.playerOpen) {
+      const v = $("#videoEl");
+      if (v && !v.paused) v.pause();
+    }
+  };
+
+  function getPlayerRows() {
+    const topRow = $$("#playerTopHud .focusable").filter(isVisible);
+    const seekRow = state.playerIsLive ? [] : [$("#playerSeek")].filter(isVisible);
+    const btnRow = $$(".playerBtnsBar .focusable").filter(isVisible);
+    return { topRow, seekRow, btnRow, rows: [topRow, seekRow, btnRow] };
+  }
+
+  function getMusicRows() {
+    const topRow = $$("#musicOverlay .musicTopBtns .focusable").filter(isVisible);
+    const seekRow = state.musicIsLive ? [] : [$("#msSeek")].filter(isVisible);
+    const ctrlRow = $$("#musicOverlay .musicCtrlRow .focusable").filter(isVisible);
+    const extraRow = $$("#musicOverlay .musicExtraRow .focusable").filter(isVisible);
+    return [topRow, seekRow, ctrlRow, extraRow];
+  }
 
   document.addEventListener("keydown", (e) => {
     const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
@@ -631,11 +744,20 @@
     const key = e.key;
     const isBack = key === "Escape" || key === "BrowserBack" || (key === "Backspace" && !inInput);
 
-    // Lyrics modal takes priority over music/video overlays
+    // Lyrics modal takes top priority (above musicOverlay & playerOverlay)
     if (!$("#lyricsModal").classList.contains("hidden")) {
-      if (isBack) {
-        e.preventDefault();
-        closeModal("#lyricsModal");
+      if (isBack) { e.preventDefault(); closeLyricsModal(); return; }
+      const box = $("#lyrScrollBox");
+      if (box && key === "ArrowDown") { e.preventDefault(); box.scrollTop += 70; return; }
+      if (box && key === "ArrowUp") { e.preventDefault(); box.scrollTop -= 70; return; }
+      return;
+    }
+
+    // Search modal takes priority when open
+    if (state.searchModalOpen) {
+      if (isBack) { e.preventDefault(); closeSearchModal(); return; }
+      if (inInput) {
+        if (key === "ArrowDown") { e.preventDefault(); const chip = $("#searchChipsWrap .focusable"); if (chip) focusEl(chip); else focusEl($("#searchSubmitBtn")); }
         return;
       }
       if (key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
@@ -645,13 +767,9 @@
       return;
     }
 
-    // Minimalist remote UX inside fullscreen Video / Live Player
+    // Deterministic row-matrix D-Pad inside fullscreen Video / Live Player
     if (state.playerOpen) {
-      if (isBack) {
-        e.preventDefault();
-        handleBack();
-        return;
-      }
+      if (isBack) { e.preventDefault(); handleBack(); return; }
       if (key === " " || key === "k" || key === "MediaPlayPause") {
         e.preventDefault();
         toggleVideoPlay(true);
@@ -673,7 +791,7 @@
       if (key === "MediaTrackPrevious") {
         e.preventDefault();
         if (state.playerIsLive) zapLive(-1);
-        else if (state.playerEpIdx > 0) resolveAndPlay(state.playerEps[state.playerEpIdx - 1], state.playerEps, state.playerEpIdx - 1);
+        else if (state.playerEpIdx > 0) playEpisodeItem(state.playerEps[state.playerEpIdx - 1], state.playerEps, state.playerEpIdx - 1);
         return;
       }
       if (key === "v" || key === "V") {
@@ -685,30 +803,25 @@
       }
       if (key === "ContextMenu" || key === "m" || key === "M") {
         e.preventDefault();
-        openPlayerDrawer(state.playerIsLive ? "guide" : "settings");
+        openPlayerDrawer(state.playerIsLive ? "guide" : "settings", "plSettingsBtn");
         return;
       }
 
-      // If side drawer is open, keep D-Pad strictly inside it
+      // Side drawer traps focus strictly vertically
       if (state.playerDrawerOpen) {
         if (key === "ArrowLeft") { e.preventDefault(); closePlayerDrawer(); }
-        else if (key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
-        else if (key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
-        else if (key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
+        else if (key === "ArrowUp") { e.preventDefault(); moveDrawerFocus($("#playerDrawer"), "up"); }
+        else if (key === "ArrowDown") { e.preventDefault(); moveDrawerFocus($("#playerDrawer"), "down"); }
         return;
       }
 
-      // If HUD is HIDDEN -> Minimalist TCL RC902V / RC813 direct remote actions
+      // HUD hidden -> Minimalist TCL RC902V / RC813 direct actions
       if (!state.playerHudVisible) {
-        if (key === "Enter") {
-          e.preventDefault();
-          toggleVideoPlay(true);
-          return;
-        }
+        if (key === "Enter") { e.preventDefault(); toggleVideoPlay(true); return; }
         if (state.playerIsLive) {
           if (key === "ArrowUp") { e.preventDefault(); zapLive(-1); return; }
           if (key === "ArrowDown") { e.preventDefault(); zapLive(1); return; }
-          if (key === "ArrowRight") { e.preventDefault(); openPlayerDrawer("guide"); return; }
+          if (key === "ArrowRight") { e.preventDefault(); openPlayerDrawer("guide", "plGuideBtn"); return; }
           if (key === "ArrowLeft") { e.preventDefault(); showPlayerHud("plGuideBtn"); return; }
         } else {
           if (key === "ArrowLeft") { e.preventDefault(); seekVideoBy(e.repeat ? -30 : -10, true); return; }
@@ -719,45 +832,56 @@
         return;
       }
 
-      // If HUD is VISIBLE
+      // HUD visible -> STRICT ROW MATRIX (timeline NEVER fights buttons!)
       bumpHud();
       const active = document.activeElement;
       if (active && active.id === "playerSeek") {
         if (key === "ArrowLeft") { e.preventDefault(); seekVideoBy(e.repeat ? -30 : -10, false); return; }
         if (key === "ArrowRight") { e.preventDefault(); seekVideoBy(e.repeat ? 30 : 10, false); return; }
         if (key === "Enter") { e.preventDefault(); toggleVideoPlay(true); return; }
-        if (key === "ArrowUp") { e.preventDefault(); $("#playerCloseBtn").focus(); return; }
-        if (key === "ArrowDown") { e.preventDefault(); $("#plPlayBtn").focus(); return; }
+        if (key === "ArrowUp") { e.preventDefault(); focusEl($("#playerCloseBtn")); return; }
+        if (key === "ArrowDown") { e.preventDefault(); focusEl($("#plPlayBtn")); return; }
+        return;
       }
-      if (key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
-      else if (key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
-      else if (key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
-      else if (key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
+      const { rows } = getPlayerRows();
+      if (key === "ArrowLeft") { e.preventDefault(); moveRowFocus(rows, "left"); }
+      else if (key === "ArrowRight") { e.preventDefault(); moveRowFocus(rows, "right"); }
+      else if (key === "ArrowUp") { e.preventDefault(); moveRowFocus(rows, "up"); }
+      else if (key === "ArrowDown") {
+        e.preventDefault();
+        const moved = moveRowFocus(rows, "down");
+        if (!moved) hidePlayerHud();
+      }
       return;
     }
 
-    // Fullscreen EclipseMusic Stage
+    // Fullscreen EclipseMusic Stage (deterministic row matrix)
     if (state.musicOpen) {
       if (isBack) { e.preventDefault(); handleBack(); return; }
       if (key === " " || key === "k" || key === "MediaPlayPause") { e.preventDefault(); toggleMusicPlay(); return; }
       if (key === "MediaStop") { e.preventDefault(); stopMusicPlayback(true); closeMusicOverlay(); return; }
       if (key === "MediaTrackNext") { e.preventDefault(); playMusicDelta(1); return; }
       if (key === "MediaTrackPrevious") { e.preventDefault(); playMusicDelta(-1); return; }
+      if (state.musicDrawerOpen) {
+        if (key === "ArrowLeft") { e.preventDefault(); closeMusicDrawer(); }
+        else if (key === "ArrowUp") { e.preventDefault(); moveDrawerFocus($("#musicQueueDrawer"), "up"); }
+        else if (key === "ArrowDown") { e.preventDefault(); moveDrawerFocus($("#musicQueueDrawer"), "down"); }
+        return;
+      }
       const active = document.activeElement;
       if (active && active.id === "msSeek") {
         if (key === "ArrowLeft") { e.preventDefault(); seekMusicBy(-10); return; }
         if (key === "ArrowRight") { e.preventDefault(); seekMusicBy(10); return; }
         if (key === "Enter") { e.preventDefault(); toggleMusicPlay(); return; }
-      }
-      if (state.musicDrawerOpen && key === "ArrowLeft") {
-        e.preventDefault();
-        closeMusicDrawer();
+        if (key === "ArrowUp") { e.preventDefault(); focusEl($("#msMinimizeBtn")); return; }
+        if (key === "ArrowDown") { e.preventDefault(); focusEl($("#msPlayBtn")); return; }
         return;
       }
-      if (key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
-      else if (key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
-      else if (key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
-      else if (key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
+      const rows = getMusicRows();
+      if (key === "ArrowLeft") { e.preventDefault(); moveRowFocus(rows, "left"); }
+      else if (key === "ArrowRight") { e.preventDefault(); moveRowFocus(rows, "right"); }
+      else if (key === "ArrowUp") { e.preventDefault(); moveRowFocus(rows, "up"); }
+      else if (key === "ArrowDown") { e.preventDefault(); moveRowFocus(rows, "down"); }
       return;
     }
 
@@ -775,7 +899,7 @@
 
     if (key === "/" && !inInput) {
       e.preventDefault();
-      $("#searchInput").focus();
+      openSearchModal();
       return;
     }
 
@@ -788,7 +912,19 @@
   });
 
   // ---------- Navigation & Sub-tabs ----------
-  function renderSubTabs() {
+  function cleanMetaText(item) {
+    const raw = String(item.artist || item.meta || item.year || item.sub || item.type || "");
+    if (!raw) return "";
+    // Remove numeric taxonomy/genre IDs from LaMovie meta strings like "74006 | 58651,58652 | 496 | IMDB 7.2"
+    const parts = raw
+      .split("|")
+      .map((s) => s.trim())
+      .filter((p) => p && !/^[0-9,\s]+$/.test(p));
+    if (parts.length) return parts.join(" · ");
+    return item.year || item.srcLabel || "";
+  }
+
+  function renderSubTabs(focusTabId = "") {
     const wrap = $("#subTabs");
     const tabs = MODULE_TABS[state.module] || [];
     if (!tabs.length) {
@@ -800,12 +936,74 @@
     ).join("");
     $$(".tabPill", wrap).forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.subTab = btn.dataset.tab;
+        const tid = btn.dataset.tab;
+        state.subTab = tid;
         state.heroIdx = 0;
-        renderSubTabs();
+        renderSubTabs(tid);
         renderCurrentView();
       });
     });
+    if (focusTabId) {
+      const target = wrap.querySelector(`[data-tab="${focusTabId}"]`);
+      if (target) focusEl(target);
+    }
+  }
+
+  const SEARCH_CHIPS = {
+    home: ["Fundación", "Dune", "Silo", "Matrix", "Severance", "Cosmos"],
+    tv: ["Fundación", "Batman", "Interstellar", "Breaking Bad", "Dragon Ball", "Naturaleza"],
+    live: ["Daria", "CSI", "Caracol", "Noticias", "HBO", "Deportes", "South Park"],
+    music: ["Soda Stereo", "Queen", "Daft Punk", "Pink Floyd", "Salsa", "Lo-Fi", "Jazz"],
+    arcade: ["Mario", "Pac-Man", "Space Invaders", "Pitfall", "Tetris", "Doom"]
+  };
+
+  function updateSearchTriggerUi() {
+    const btn = $("#searchOpenBtn");
+    const lbl = $("#searchBtnLabel");
+    if (!btn || !lbl) return;
+    const q = state.searchQuery || (state.module === "live" ? state.iptvFilter : "");
+    lbl.textContent = q ? q : "Buscar";
+    btn.classList.toggle("hasQuery", Boolean(q));
+  }
+
+  function openSearchModal() {
+    state.lastFocusEl = document.activeElement;
+    state.searchModalOpen = true;
+    const modal = $("#searchModal");
+    const inp = $("#searchInput");
+    const modNames = { home: "Cine y Series", tv: "Cine y Series", live: "Canales IPTV", music: "Música y Radios", arcade: "Arcade" };
+    $("#searchModalTitle").textContent = `Buscar en ${modNames[state.module] || "EclipseTV"}`;
+    inp.placeholder = state.module === "live" ? "Ej: Daria, CSI, Caracol, Deportes..." : state.module === "music" ? "Ej: Soda Stereo, Queen, Lo-Fi..." : state.module === "arcade" ? "Ej: Mario, Atari, Pac-Man..." : "Ej: Fundación, Dune, Silo, Matrix...";
+    inp.value = state.searchQuery || (state.module === "live" ? state.iptvFilter : "");
+    const chips = SEARCH_CHIPS[state.module] || SEARCH_CHIPS.home;
+    const wrap = $("#searchChipsWrap");
+    wrap.innerHTML = chips.map((c) => `<button type="button" class="pillBtn sm ghost focusable" data-chip="${esc(c)}">${esc(c)}</button>`).join("");
+    $$("[data-chip]", wrap).forEach((b) => {
+      b.addEventListener("click", () => {
+        inp.value = b.dataset.chip;
+        submitSearchQuery(b.dataset.chip);
+      });
+    });
+    modal.classList.remove("hidden");
+    setTimeout(() => focusEl(inp), 60);
+  }
+
+  function closeSearchModal() {
+    state.searchModalOpen = false;
+    $("#searchModal").classList.add("hidden");
+    const prev = state.lastFocusEl;
+    state.lastFocusEl = null;
+    if (prev && document.contains(prev)) focusEl(prev);
+    else focusEl($("#searchOpenBtn"));
+  }
+
+  function submitSearchQuery(raw) {
+    const q = String(raw || "").trim();
+    state.searchQuery = q;
+    if (state.module === "live") state.iptvFilter = q;
+    updateSearchTriggerUi();
+    closeSearchModal();
+    renderCurrentView();
   }
 
   function switchModule(mod, tab = null) {
@@ -813,8 +1011,10 @@
     const tabs = MODULE_TABS[mod] || [];
     state.subTab = tab || (tabs[0] ? tabs[0].id : "");
     state.searchQuery = "";
-    $("#searchInput").value = "";
-    $("#searchClearBtn").classList.add("hidden");
+    state.iptvFilter = "";
+    const inp = $("#searchInput");
+    if (inp) inp.value = "";
+    updateSearchTriggerUi();
     state.heroIdx = 0;
     $$(".dockBtn").forEach((b) => b.classList.toggle("active", b.dataset.module === mod));
     renderSubTabs();
@@ -824,7 +1024,7 @@
   // ---------- Card Builders ----------
   function buildMediaCard(item, opts = {}) {
     const badge = getBadgeInfo(item);
-    const poster = safeUrl(item.poster);
+    const poster = safeUrl(item.poster || item.cover);
     const cls = opts.compact ? "mediaCard compact focusable" : opts.square ? "mediaCard square focusable" : "mediaCard focusable";
     const srcTag = item.srcLabel || item.src || (item.badge || "");
     const btn = document.createElement("button");
@@ -840,7 +1040,7 @@
       <div class="cardFooter">
         <div class="cardText">
           <div class="cardTitle">${esc(item.title || "Sin título")}</div>
-          <div class="cardSub">${esc(item.artist || item.meta || item.year || item.sub || item.type || "")}</div>
+          <div class="cardSub">${esc(cleanMetaText(item))}</div>
           ${badge && badge.pct > 0 ? `<div class="miniProg ${badge.cls}"><div style="width:${badge.pct}%"></div></div>` : ""}
         </div>
         <div class="playDot">▶</div>
@@ -1073,13 +1273,21 @@
       if (!state.heroItems.length) return;
       state.heroIdx = (state.heroIdx - 1 + state.heroItems.length) % state.heroItems.length;
       const old = $(".heroBanner");
-      if (old) old.replaceWith(buildHeroBanner());
+      if (old) {
+        const nextHero = buildHeroBanner();
+        old.replaceWith(nextHero);
+        focusEl(nextHero.querySelector("#heroPrev"));
+      }
     });
     hero.querySelector("#heroNext").addEventListener("click", () => {
       if (!state.heroItems.length) return;
       state.heroIdx = (state.heroIdx + 1) % state.heroItems.length;
       const old = $(".heroBanner");
-      if (old) old.replaceWith(buildHeroBanner());
+      if (old) {
+        const nextHero = buildHeroBanner();
+        old.replaceWith(nextHero);
+        focusEl(nextHero.querySelector("#heroNext"));
+      }
     });
     return hero;
   }
@@ -1163,6 +1371,14 @@
   // ---------- Open Media Detail / Play ----------
   async function openMediaItem(item) {
     if (!item) return;
+    if (item.type === "playlist") {
+      await openPlaylist(item);
+      return;
+    }
+    if (item.type === "track") {
+      await playMusicItem(item, [item], 0, true);
+      return;
+    }
     if (item.playUrl && item.type !== "series") {
       openVideoPlayer(item, [{ url: item.playUrl, q: (item.videoType || "AUTO").toUpperCase() }], item.subs || []);
       return;
@@ -1179,7 +1395,18 @@
       await resolveAndPlay(item);
       return;
     }
-    openDetailModal(item, []);
+    openDetailModal(item, null, []);
+  }
+
+  function playEpisodeItem(ep, epList = [], epIdx = -1) {
+    if (!ep) return;
+    if (ep.playUrl) {
+      openVideoPlayer(ep, [{ url: ep.playUrl, q: (ep.videoType || "HLS").toUpperCase() }], ep.subs || [], epList, epIdx);
+    } else if (ep.resolveUrl) {
+      resolveAndPlay(ep, epList, epIdx);
+    } else {
+      showToast("Episodio sin enlace reproducible");
+    }
   }
 
   async function resolveAndPlay(item, epList = [], epIdx = -1) {
@@ -1189,6 +1416,23 @@
       const res = await fetchJsonDirect(item.resolveUrl, { timeout: 18000 });
       if (!res || res.ok === false) {
         throw new Error((res && res.error) || "No se pudo resolver el enlace");
+      }
+      // Archive.org / multi-part videos
+      if (res.multi && Array.isArray(res.parts) && res.parts.length) {
+        const partEps = res.parts.map((pt, i) => ({
+          id: `${item.id || "part"}_${pt.num || i + 1}`,
+          src: item.src || "archive",
+          srcLabel: item.srcLabel || "Archive",
+          title: item.title || "Archivo",
+          epTitle: pt.title || `Parte ${i + 1}`,
+          poster: item.poster || "",
+          type: "episode",
+          videoType: pt.videoType || "mp4",
+          playUrl: pt.playUrl,
+          subs: pt.subs || res.subs || []
+        }));
+        openDetailModal(item, [{ name: "Partes disponibles", episodes: partEps }], partEps);
+        return;
       }
       const qList = [];
       if (Array.isArray(res.alts)) {
@@ -1209,41 +1453,97 @@
   }
 
   async function openSeriesModal(item) {
-    openDetailModal(item, null);
+    state.lastFocusEl = document.activeElement;
+    state.seriesItem = item;
+    state.seriesSeasons = [];
+    state.seriesSeasonIdx = 0;
+    openDetailModal(item, null, null);
     try {
-      const data = await apiJson(`/api/series?src=${encodeURIComponent(item.src)}&id=${encodeURIComponent(item.id)}`);
-      const eps = data.episodes || [];
+      const data = await apiJson(`/api/series?src=${encodeURIComponent(item.src)}&id=${encodeURIComponent(item.id)}`, { timeout: 22000 });
       const merged = Object.assign({}, item, {
         desc: data.desc || item.desc || "",
         poster: data.poster || item.poster || ""
       });
-      openDetailModal(merged, eps);
+      let seasons = [];
+      if (Array.isArray(data.seasons) && data.seasons.length) {
+        seasons = data.seasons
+          .filter((se) => se && Array.isArray(se.episodes) && se.episodes.length)
+          .map((se, sIdx) => ({
+            name: se.name || `Temporada ${sIdx + 1}`,
+            episodes: se.episodes.map((ep, eIdx) => Object.assign({}, merged, ep, {
+              title: merged.title,
+              epTitle: ep.title || `Episodio ${eIdx + 1}`,
+              seasonName: se.name || `Temporada ${sIdx + 1}`,
+              type: "episode",
+              poster: ep.poster || merged.poster || ""
+            }))
+          }));
+      } else if (Array.isArray(data.episodes) && data.episodes.length) {
+        const flat = data.episodes.map((ep, eIdx) => Object.assign({}, merged, ep, {
+          title: merged.title,
+          epTitle: ep.title || `Episodio ${eIdx + 1}`,
+          type: "episode",
+          poster: ep.poster || merged.poster || ""
+        }));
+        seasons = [{ name: "Episodios", episodes: flat }];
+      }
+      state.seriesItem = merged;
+      state.seriesSeasons = seasons;
+      state.seriesSeasonIdx = 0;
+      const flatEps = seasons.length ? seasons[0].episodes : [];
+      openDetailModal(merged, seasons, flatEps);
     } catch (err) {
-      $("#detailPanel").innerHTML += `<p style="color:var(--accent-red);margin-top:12px;">Error cargando episodios: ${esc(err.message)}</p>`;
+      sendDebugLog("SERIES_ERR", `${item.src || ""} ${item.title || ""}: ${err.message}`);
+      const epWrap = $("#dmEpWrap");
+      if (epWrap) {
+        epWrap.innerHTML = `<div class="emptyState" style="min-height:110px;"><strong>No se pudieron cargar episodios</strong><span>${esc(err.message)}</span></div>`;
+      }
     }
   }
 
-  function openDetailModal(item, episodes) {
+  function closeDetailModal() {
+    $("#detailModal").classList.add("hidden");
+    const prev = state.lastFocusEl;
+    state.lastFocusEl = null;
+    if (prev && document.contains(prev)) focusEl(prev);
+  }
+
+  function openDetailModal(item, seasons, currentEpisodes, focusSeasonIdx = -1) {
+    if (!state.lastFocusEl && $("#detailModal").classList.contains("hidden")) {
+      state.lastFocusEl = document.activeElement;
+    }
     const modal = $("#detailModal");
     const panel = $("#detailPanel");
     const bi = getBadgeInfo(item);
     const fav = isFavorite(item);
+    const allEps = Array.isArray(seasons) ? seasons.reduce((acc, s) => acc.concat(s.episodes || []), []) : (Array.isArray(currentEpisodes) ? currentEpisodes : []);
+    // Pick smart resume episode (most recent watching/unwatched or Ep 1)
+    let resumeEpIdx = -1;
+    if (allEps.length) {
+      const watching = allEps.findIndex((ep) => { const b = getBadgeInfo(ep); return b && b.cls === "watching"; });
+      resumeEpIdx = watching >= 0 ? watching : 0;
+    }
+    const primaryEpLabel = resumeEpIdx > 0
+      ? `Reanudar ${allEps[resumeEpIdx].epTitle || `Ep. ${resumeEpIdx + 1}`}`
+      : (allEps.length ? "Reproducir Ep. 1" : (bi && bi.cls === "watching" ? "Reanudar" : "Reproducir"));
+
     panel.innerHTML = `
       <div class="detailHero">
-        <img class="detailPoster" src="${esc(item.poster || "assets/bg_obsidian.jpg")}" alt="" onerror="this.src='assets/bg_obsidian.jpg'">
+        <img class="detailPoster" src="${esc(item.poster || item.cover || "assets/bg_obsidian.jpg")}" alt="" onerror="this.src='assets/bg_obsidian.jpg'">
         <div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             ${item.srcLabel || item.src ? `<span class="badgeTag source">${esc(item.srcLabel || item.src)}</span>` : ""}
             ${item.year ? `<span class="badgeTag">${esc(item.year)}</span>` : ""}
+            ${allEps.length ? `<span class="badgeTag">${allEps.length} episodios</span>` : ""}
             ${bi ? `<span class="badgeTag ${bi.cls}">${esc(bi.label)}</span>` : ""}
           </div>
           <h2 style="margin:4px 0 10px;font-size:28px;">${esc(item.title || "")}</h2>
           <p style="color:var(--text-muted);font-size:14px;line-height:1.5;margin:0 0 18px;">${esc(item.desc || "Sin sinopsis disponible.")}</p>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            ${episodes && episodes.length ? `<button class="pillBtn primary focusable" id="dmPlayFirst">▶ Reproducir Ep. 1</button>` : item.resolveUrl || item.playUrl ? `<button class="pillBtn primary focusable" id="dmPlayFirst">▶ ${bi && bi.cls === "watching" ? "Reanudar" : "Reproducir"}</button>` : ""}
-            <button class="pillBtn focusable" id="dmFavBtn">${fav ? "✓ En Mi Lista" : "+ Mi Lista"}</button>
-            <button class="pillBtn focusable" id="dmWatchBtn">${bi && bi.cls === "watched" ? "Marcar Viendo" : "Marcar Visto"}</button>
-            <button class="pillBtn focusable" id="dmCloseBtn">Cerrar</button>
+            ${(allEps.length || item.resolveUrl || item.playUrl) ? `<button class="pillBtn primary focusable" id="dmPlayFirst" type="button">▶ ${esc(primaryEpLabel)}</button>` : ""}
+            <button class="pillBtn glass focusable" id="dmFavBtn" type="button">${fav ? "✓ En Mi Lista" : "+ Mi Lista"}</button>
+            <button class="pillBtn glass focusable" id="dmWatchBtn" type="button">${bi && bi.cls === "watched" ? "Marcar Viendo" : "Marcar Visto"}</button>
+            <button class="pillBtn glass focusable" id="dmCloseBtn" type="button">Cerrar</button>
           </div>
         </div>
       </div>
@@ -1251,7 +1551,7 @@
     `;
     modal.classList.remove("hidden");
 
-    panel.querySelector("#dmCloseBtn").addEventListener("click", () => closeModal("#detailModal"));
+    panel.querySelector("#dmCloseBtn").addEventListener("click", closeDetailModal);
     panel.querySelector("#dmFavBtn").addEventListener("click", (e) => {
       toggleFavorite(item);
       e.currentTarget.textContent = isFavorite(item) ? "✓ En Mi Lista" : "+ Mi Lista";
@@ -1262,51 +1562,75 @@
       e.currentTarget.textContent = nb && nb.cls === "watched" ? "Marcar Viendo" : "Marcar Visto";
     });
 
+    const playFirst = panel.querySelector("#dmPlayFirst");
+    if (playFirst) {
+      playFirst.addEventListener("click", () => {
+        closeDetailModal();
+        if (allEps.length) {
+          const targetIdx = resumeEpIdx >= 0 ? resumeEpIdx : 0;
+          playEpisodeItem(allEps[targetIdx], allEps, targetIdx);
+        } else if (item.playUrl) {
+          openVideoPlayer(item, [{ url: item.playUrl, q: "AUTO" }], item.subs || []);
+        } else if (item.resolveUrl) {
+          resolveAndPlay(item);
+        }
+      });
+    }
+
     const epWrap = panel.querySelector("#dmEpWrap");
-    if (episodes === null) {
+    if (seasons === null) {
       epWrap.innerHTML = `<div class="loadingState" style="min-height:120px;"><div class="spinner"></div><span>Cargando episodios...</span></div>`;
-    } else if (Array.isArray(episodes) && episodes.length) {
+    } else if (Array.isArray(seasons) && seasons.length) {
+      if (seasons.length > 1) {
+        const sBar = document.createElement("div");
+        sBar.className = "seasonTabs";
+        seasons.forEach((se, sIdx) => {
+          const sb = document.createElement("button");
+          sb.type = "button";
+          sb.className = `tabPill focusable ${sIdx === state.seriesSeasonIdx ? "active" : ""}`;
+          sb.textContent = se.name || `Temporada ${sIdx + 1}`;
+          sb.addEventListener("click", () => {
+            state.seriesSeasonIdx = sIdx;
+            openDetailModal(item, seasons, se.episodes || [], sIdx);
+          });
+          sBar.appendChild(sb);
+        });
+        epWrap.appendChild(sBar);
+      }
+      const eps = Array.isArray(currentEpisodes) && currentEpisodes.length ? currentEpisodes : (seasons[state.seriesSeasonIdx]?.episodes || []);
+      const hdr = document.createElement("h3");
+      hdr.style.margin = "16px 0 10px";
+      const sName = seasons[state.seriesSeasonIdx]?.name || "Episodios";
+      hdr.textContent = /\(\d+\)/.test(sName) ? sName : `${sName} (${eps.length})`;
+      epWrap.appendChild(hdr);
       const list = document.createElement("div");
       list.className = "epList";
-      episodes.forEach((ep, idx) => {
-        const epItem = Object.assign({}, item, ep, {
-          title: item.title,
-          epTitle: ep.title || `Episodio ${idx + 1}`,
-          type: "episode"
-        });
-        const ebi = getBadgeInfo(epItem);
+      eps.forEach((ep, idx) => {
+        const ebi = getBadgeInfo(ep);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "epBtn focusable";
-        btn.innerHTML = `<strong>${esc(ep.title || `Episodio ${idx + 1}`)}</strong><small>${ebi ? ebi.label : (ep.season ? `T${ep.season}` : "Reproducir")}</small>`;
+        const subTxt = ebi ? ebi.label : (ep.desc ? ep.desc.slice(0, 62) : (ep.playUrl ? "HLS directo" : "Reproducir"));
+        btn.innerHTML = `<strong>${esc(ep.epTitle || ep.title || `Episodio ${idx + 1}`)}</strong><small>${esc(subTxt)}</small>`;
         btn.addEventListener("click", () => {
-          closeModal("#detailModal");
-          resolveAndPlay(epItem, episodes.map((e, i) => Object.assign({}, item, e, { title: item.title, epTitle: e.title || `Ep ${i + 1}`, type: "episode" })), idx);
+          const globalIdx = allEps.indexOf(ep);
+          closeDetailModal();
+          playEpisodeItem(ep, allEps.length ? allEps : eps, globalIdx >= 0 ? globalIdx : idx);
         });
         list.appendChild(btn);
       });
-      epWrap.innerHTML = `<h3 style="margin:22px 0 10px;">Episodios (${episodes.length})</h3>`;
       epWrap.appendChild(list);
-      const playFirst = panel.querySelector("#dmPlayFirst");
-      if (playFirst) {
-        playFirst.addEventListener("click", () => {
-          closeModal("#detailModal");
-          const first = list.querySelector(".epBtn");
-          if (first) first.click();
-        });
-      }
-    } else {
-      const pf = panel.querySelector("#dmPlayFirst");
-      if (pf) {
-        pf.addEventListener("click", () => {
-          closeModal("#detailModal");
-          if (item.playUrl) openVideoPlayer(item, [{ url: item.playUrl, q: "AUTO" }], item.subs || []);
-          else if (item.resolveUrl) resolveAndPlay(item);
-        });
-      }
+    } else if (item.type === "series") {
+      epWrap.innerHTML = `<div class="emptyState" style="min-height:110px;"><strong>Sin episodios disponibles en esta fuente</strong><span>Prueba buscando el título en otra fuente (Pelispedia, LaMovie o Pluto VOD).</span></div>`;
     }
-    const focusTarget = panel.querySelector(".focusable");
-    if (focusTarget) focusTarget.focus();
+
+    if (focusSeasonIdx >= 0) {
+      const sBtns = $$(".seasonTabs .tabPill", epWrap);
+      if (sBtns[focusSeasonIdx]) focusEl(sBtns[focusSeasonIdx]);
+    } else {
+      const focusTarget = panel.querySelector("#dmPlayFirst") || panel.querySelector(".focusable");
+      if (focusTarget) focusEl(focusTarget);
+    }
   }
 
   function closeModal(sel) {
@@ -1314,7 +1638,7 @@
   }
 
   // ---------- EclipseLive (IPTV) ----------
-  function renderLiveView() {
+  function renderLiveView(keepCatFocus = false) {
     const area = $("#contentArea");
     if (!state.iptvCatalog.length) {
       area.innerHTML = `<div class="emptyState"><strong>Sin catálogo IPTV local</strong><span>Coloca <code>targets/web-modern/data/iptv-catalog.local.js</code> para ver los canales en vivo.</span></div>`;
@@ -1337,7 +1661,9 @@
       b.addEventListener("click", () => {
         state.iptvCatIdx = idx;
         state.iptvFilter = "";
-        renderLiveView();
+        state.searchQuery = "";
+        updateSearchTriggerUi();
+        renderLiveView(true);
       });
       catList.appendChild(b);
     });
@@ -1364,28 +1690,36 @@
     }
 
     chCol.innerHTML = `<div class="shelfHeader"><h2>${esc(heading)}</h2><span>${channels.length} canales</span></div>`;
-    const grid = document.createElement("div");
-    grid.className = "channelGrid";
-    channels.slice(0, 240).forEach((ch, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "channelCard focusable";
-      const initials = (ch.name || "TV").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "TV";
-      btn.innerHTML = `
-        <div class="chIcon">${esc(initials)}</div>
-        <div style="min-width:0;">
-          <div class="chName">${esc(ch.name)}</div>
-          <div class="chCat">${esc(ch.category || "EN VIVO")}</div>
-        </div>
-      `;
-      btn.addEventListener("click", () => openLiveChannel(channels, idx));
-      grid.appendChild(btn);
-    });
-    chCol.appendChild(grid);
+    if (!channels.length) {
+      chCol.innerHTML += `<div class="emptyState" style="min-height:180px;"><strong>Sin canales coincidentes</strong><span>Usa Buscar para probar otro nombre o elige una categoría a la izquierda.</span></div>`;
+    } else {
+      const grid = document.createElement("div");
+      grid.className = "channelGrid";
+      channels.slice(0, 240).forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "channelCard focusable";
+        const initials = (ch.name || "TV").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "TV";
+        btn.innerHTML = `
+          <div class="chIcon">${esc(initials)}</div>
+          <div style="min-width:0;">
+            <div class="chName">${esc(ch.name)}</div>
+            <div class="chCat">${esc(ch.category || "EN VIVO")}</div>
+          </div>
+        `;
+        btn.addEventListener("click", () => openLiveChannel(channels, idx));
+        grid.appendChild(btn);
+      });
+      chCol.appendChild(grid);
+    }
     layout.appendChild(chCol);
 
     area.innerHTML = "";
     area.appendChild(layout);
+    if (keepCatFocus) {
+      const activeCat = catList.querySelector(".catItem.active");
+      if (activeCat) focusEl(activeCat);
+    }
   }
 
   function openLiveChannel(list, idx) {
@@ -1451,7 +1785,7 @@
             </div>
           </div>
         `;
-        banner.querySelector("#musHeroPlay").addEventListener("click", () => playMusicItem(h, data.hero, 0));
+        banner.querySelector("#musHeroPlay").addEventListener("click", () => playMusicItem(h, data.hero, 0, true));
         area.appendChild(banner);
       }
       shelves.forEach((sh) => {
@@ -1465,7 +1799,7 @@
         items.forEach((it, idx) => {
           grid.appendChild(buildMediaCard(it, {
             square: true,
-            onClick: () => it.type === "playlist" ? openPlaylist(it) : playMusicItem(it, items, idx)
+            onClick: () => it.type === "playlist" ? openPlaylist(it) : playMusicItem(it, items, idx, true)
           }));
         });
         sec.appendChild(grid);
@@ -1487,7 +1821,7 @@
       grid.className = "mediaGrid";
       items.forEach((it, idx) => grid.appendChild(buildMediaCard(it, {
         square: true,
-        onClick: () => playMusicItem(it, items, idx)
+        onClick: () => it.type === "playlist" ? openPlaylist(it) : playMusicItem(it, items, idx, true)
       })));
       area.appendChild(grid);
     } catch (err) {
@@ -1501,7 +1835,7 @@
       const data = await apiJson(`/music/playlist?src=${encodeURIComponent(pl.src || "")}&id=${encodeURIComponent(pl.id || "")}`);
       const tracks = data.items || data.tracks || [];
       if (!tracks.length) throw new Error("Playlist vacía");
-      playMusicItem(tracks[0], tracks, 0);
+      playMusicItem(tracks[0], tracks, 0, true);
     } catch (err) {
       showToast("Error: " + err.message);
     }
@@ -1516,9 +1850,14 @@
       try { audio.load(); } catch { /* ignore */ }
     }
     state.musicTrack = null;
+    state.musicIsLive = false;
+    state.musicLyricCues = [];
+    state.musicLyricSynced = false;
     if (hideBar) {
       $("#miniMusic").classList.add("hidden");
       $("#contentArea").classList.remove("withMiniMusic");
+      const np = $("#nowPlayingPill");
+      if (np) np.classList.add("hidden");
     }
     closeMusicDrawer();
     if (state.musicOpen && hideBar) {
@@ -1572,23 +1911,30 @@
 
   function openMusicOverlay() {
     if (!state.musicTrack) return;
+    if (!state.musicOpen) state.lastFocusEl = document.activeElement;
     state.musicOpen = true;
     updateClocks();
+    $("#msProgressWrap").classList.toggle("hidden", state.musicIsLive);
+    $("#msLiveTag").classList.toggle("hidden", !state.musicIsLive);
     $("#musicOverlay").classList.remove("hidden");
     syncMusicUi();
-    $("#msPlayBtn").focus();
+    focusEl($("#msPlayBtn"));
   }
 
   function closeMusicOverlay() {
     closeMusicDrawer();
     state.musicOpen = false;
     $("#musicOverlay").classList.add("hidden");
+    const prev = state.lastFocusEl;
+    state.lastFocusEl = null;
+    if (prev && document.contains(prev)) focusEl(prev);
+    else if (!$("#nowPlayingPill").classList.contains("hidden")) focusEl($("#nowPlayingPill"));
   }
 
   function openMusicDrawer() {
     const d = $("#musicQueueDrawer");
     const list = state.musicQueue || [];
-    d.innerHTML = `<div class="drawerHead"><h3>Cola (${list.length})</h3><button class="pillBtn sm focusable" id="mqClose" type="button">Cerrar</button></div>`;
+    d.innerHTML = `<div class="drawerHead"><h3>Cola (${list.length})</h3><button class="pillBtn sm glass focusable" id="mqClose" type="button">Cerrar</button></div>`;
     list.forEach((tr, i) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -1604,16 +1950,18 @@
     d.classList.remove("hidden");
     state.musicDrawerOpen = true;
     const active = d.querySelector(".drawerItem.active") || d.querySelector(".focusable");
-    if (active) active.focus();
+    if (active) focusEl(active);
   }
 
   function closeMusicDrawer() {
+    const wasOpen = state.musicDrawerOpen;
     state.musicDrawerOpen = false;
     const d = $("#musicQueueDrawer");
     if (d) d.classList.add("hidden");
+    if (wasOpen && state.musicOpen) focusEl($("#msQueueBtn"));
   }
 
-  async function playMusicItem(item, list = [], idx = 0, openStage = false) {
+  async function playMusicItem(item, list = [], idx = 0, openStage = true) {
     if (!item) return;
     // Mutual exclusion: starting music closes active video/live/arcade
     stopAllMediaExcept("music");
@@ -1631,6 +1979,7 @@
         url = res.playUrl || res.url || "";
       } catch (err) {
         if (reqSeq !== state.musicReqSeq) return;
+        sendDebugLog("MUSIC_RESOLVE_ERR", `${item.src || ""} ${item.title || ""}: ${err.message}`);
         showToast("No se pudo cargar audio: " + err.message);
         return;
       }
@@ -1641,9 +1990,12 @@
       return;
     }
     state.musicTrack = item;
+    state.musicIsLive = Boolean(item.isLive || item.src === "radio" || item.src === "somafm");
+    state.musicLyricCues = [];
+    state.musicLyricSynced = false;
     const audio = $("#audioEl");
     audio.src = url;
-    audio.play().catch(() => showToast("Toca Play para iniciar audio"));
+    audio.play().catch(() => showToast("Pulsa OK en Reproducir para iniciar audio"));
     const poster = item.poster || "assets/bg_obsidian.jpg";
     $("#mmPoster").src = poster;
     $("#mmTitle").textContent = item.title || "Sin título";
@@ -1651,29 +2003,81 @@
     $("#msPoster").src = poster;
     $("#msTitle").textContent = item.title || "Sin título";
     $("#msArtist").textContent = item.artist || item.srcLabel || "EclipseMusic";
-    $("#msSourceBadge").textContent = item.srcLabel || "ECLIPSEMUSIC";
+    $("#msSourceBadge").textContent = state.musicIsLive ? "RADIO EN VIVO" : (item.srcLabel || "ECLIPSEMUSIC");
     $("#musicBackdrop").style.backgroundImage = `url("${poster}")`;
+    $("#msProgressWrap").classList.toggle("hidden", state.musicIsLive);
+    $("#msLiveTag").classList.toggle("hidden", !state.musicIsLive);
     $("#miniMusic").classList.remove("hidden");
     $("#contentArea").classList.add("withMiniMusic");
+    const np = $("#nowPlayingPill");
+    if (np) {
+      $("#npTitle").textContent = item.title || "Música";
+      np.classList.remove("hidden");
+    }
     syncMusicUi();
     if (openStage) openMusicOverlay();
   }
 
+  function closeLyricsModal() {
+    $("#lyricsModal").classList.add("hidden");
+    const ret = state.lyricsReturnFocusId ? document.getElementById(state.lyricsReturnFocusId) : null;
+    state.lyricsReturnFocusId = "";
+    if (ret && isVisible(ret)) focusEl(ret);
+  }
+
+  function updateActiveLyricLine(curMs) {
+    if (!state.musicLyricSynced || $("#lyricsModal").classList.contains("hidden")) return;
+    const cues = state.musicLyricCues || [];
+    if (!cues.length) return;
+    let activeIdx = -1;
+    for (let i = 0; i < cues.length; i++) {
+      if (curMs >= cues[i].s && curMs <= cues[i].e) { activeIdx = i; break; }
+    }
+    if (activeIdx === -1) return;
+    $$("#lyrScrollBox .lyricLine").forEach((el, i) => {
+      const on = i === activeIdx;
+      el.classList.toggle("active", on);
+      if (on) {
+        try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { /* ignore */ }
+      }
+    });
+  }
+
   async function openLyricsModal() {
     if (!state.musicTrack) return;
+    state.lyricsReturnFocusId = (document.activeElement && document.activeElement.id) || (state.musicOpen ? "msLyricsBtn" : "mmLyrics");
     const modal = $("#lyricsModal");
     const panel = $("#lyricsPanel");
-    panel.innerHTML = `<div class="shelfHeader"><h2>${esc(state.musicTrack.title)}</h2><button class="pillBtn sm focusable" id="lyrClose">Cerrar</button></div><div class="loadingState" style="min-height:140px;"><div class="spinner"></div><span>Buscando letra...</span></div>`;
+    panel.innerHTML = `<div class="drawerHead"><h3>${esc(state.musicTrack.title)}</h3><button class="pillBtn sm glass focusable" id="lyrClose" type="button">Cerrar</button></div><div class="loadingState" style="min-height:140px;"><div class="spinner"></div><span>Buscando letra...</span></div>`;
     modal.classList.remove("hidden");
-    panel.querySelector("#lyrClose").addEventListener("click", () => closeModal("#lyricsModal"));
+    panel.querySelector("#lyrClose").addEventListener("click", closeLyricsModal);
+    focusEl(panel.querySelector("#lyrClose"));
     try {
-      const q = `/music/lyrics?t=${encodeURIComponent(state.musicTrack.rawTitle || state.musicTrack.title || "")}&a=${encodeURIComponent(state.musicTrack.artist || "")}`;
+      const rawTitle = state.musicTrack.rawTitle || state.musicTrack.title || "";
+      const artist = String(state.musicTrack.artist || "").split("|")[0].trim();
+      const q = `/music/lyrics?t=${encodeURIComponent(rawTitle)}&a=${encodeURIComponent(artist)}`;
       const data = await apiJson(q);
-      panel.innerHTML = `<div class="shelfHeader"><h2>${esc(state.musicTrack.title)}</h2><button class="pillBtn sm focusable" id="lyrClose">Cerrar</button></div><div>${esc(data.lyrics || data.text || "Sin letra disponible.")}</div>`;
-      panel.querySelector("#lyrClose").addEventListener("click", () => closeModal("#lyricsModal"));
+      const cues = Array.isArray(data.cues) ? data.cues : [];
+      const plain = Array.isArray(data.plain) ? data.plain : [];
+      state.musicLyricCues = cues;
+      state.musicLyricSynced = Boolean(data.synced && cues.length);
+      let bodyHtml = "";
+      if (cues.length) {
+        bodyHtml = `<div id="lyrScrollBox" class="lyricLines">${cues.map((c) => `<div class="lyricLine">${esc(c.t || "")}</div>`).join("")}</div>`;
+      } else if (plain.length) {
+        bodyHtml = `<div id="lyrScrollBox" class="lyricLines">${plain.map((ln) => `<div class="lyricLine">${esc(ln)}</div>`).join("")}</div>`;
+      } else if (data.lyrics || data.text) {
+        bodyHtml = `<div id="lyrScrollBox" class="lyricLines">${esc(data.lyrics || data.text).split("\n").map((ln) => `<div class="lyricLine">${ln}</div>`).join("")}</div>`;
+      } else {
+        bodyHtml = `<div class="emptyState" style="min-height:140px;"><strong>Letra no disponible</strong><span>No encontramos letra para "${esc(rawTitle)}".</span></div>`;
+      }
+      panel.innerHTML = `<div class="drawerHead"><h3>${esc(state.musicTrack.title)}${state.musicLyricSynced ? ' <span class="badgeTag source">SYNC</span>' : ""}</h3><button class="pillBtn sm glass focusable" id="lyrClose" type="button">Cerrar</button></div>${bodyHtml}`;
+      panel.querySelector("#lyrClose").addEventListener("click", closeLyricsModal);
+      focusEl(panel.querySelector("#lyrClose"));
     } catch (err) {
-      panel.innerHTML = `<div class="shelfHeader"><h2>${esc(state.musicTrack.title)}</h2><button class="pillBtn sm focusable" id="lyrClose">Cerrar</button></div><div>${esc(err.message)}</div>`;
-      panel.querySelector("#lyrClose").addEventListener("click", () => closeModal("#lyricsModal"));
+      panel.innerHTML = `<div class="drawerHead"><h3>${esc(state.musicTrack.title)}</h3><button class="pillBtn sm glass focusable" id="lyrClose" type="button">Cerrar</button></div><div class="emptyState" style="min-height:120px;"><span>${esc(err.message)}</span></div>`;
+      panel.querySelector("#lyrClose").addEventListener("click", closeLyricsModal);
+      focusEl(panel.querySelector("#lyrClose"));
     }
   }
 
@@ -1729,24 +2133,32 @@
   }
 
   function openArcadeGame(g) {
-    const url = g.playUrl || g.url || "";
+    const url = g.playUrl || g.portalUrl || g.url || "";
     if (!url) {
-      showToast("Este juego no tiene URL ejecutable aún.");
+      if (g.kind === "cloud" && g.js) {
+        showToast("Juego Canvas exclusivo del perfil Samsung Orsay (usa NES/Atari/GB o Port ES5).");
+      } else {
+        showToast("Este juego no tiene URL ejecutable disponible.");
+      }
       return;
     }
+    state.lastFocusEl = document.activeElement;
     stopAllMediaExcept("arcade");
     state.arcadeOpen = true;
     $("#arcadeTitle").textContent = g.title || "EclipseArcade";
     $("#arcadeExternalLink").href = url;
     $("#arcadeFrame").src = url;
     $("#arcadeOverlay").classList.remove("hidden");
-    $("#arcadeCloseBtn").focus();
+    focusEl($("#arcadeCloseBtn"));
   }
 
   function closeArcade() {
     state.arcadeOpen = false;
     $("#arcadeFrame").src = "about:blank";
     $("#arcadeOverlay").classList.add("hidden");
+    const prev = state.lastFocusEl;
+    state.lastFocusEl = null;
+    if (prev && document.contains(prev)) focusEl(prev);
   }
 
   // ---------- Library & Settings ----------
@@ -1798,7 +2210,7 @@
       <div class="settingsGrid">
         <div class="glassBox">
           <div class="boxHead"><h3>Perfil y Sincronización</h3><span>${esc(state.syncStatus)}</span></div>
-          <div class="kvRow"><span>Modo de perfil</span><strong>${esc(state.profileMode.toUpperCase())}</strong></div>
+          <div class="kvRow"><span>Modo de perfil</span><strong>${esc(state.profileMode.toUpperCase())}${state.profileScope ? ` (${esc(state.profileScope)})` : ""}</strong></div>
           <div class="kvRow"><span>ID de dispositivo</span><strong>${esc(state.deviceId)}</strong></div>
           <div class="kvRow"><span>IP detectada (KV)</span><strong>${esc(state.profileIp || "—")}</strong></div>
           <div class="kvRow"><span>Historial / Favoritos</span><strong>${state.store.history.length} / ${state.store.favorites.length}</strong></div>
@@ -1919,7 +2331,7 @@
     dismissNextEpBanner();
     if (!hasNextEp()) return;
     const nextIdx = state.playerEpIdx + 1;
-    resolveAndPlay(state.playerEps[nextIdx], state.playerEps, nextIdx);
+    playEpisodeItem(state.playerEps[nextIdx], state.playerEps, nextIdx);
   }
 
   function showNextEpBanner() {
@@ -1970,131 +2382,97 @@
     flashAction(next.label, 800);
   }
 
-  function openPlayerDrawer(mode) {
+  function openPlayerDrawer(mode, openerId = "", focusKey = "") {
     const d = $("#playerDrawer");
     const video = $("#videoEl");
     state.playerDrawerMode = mode;
+    state.playerDrawerOpenerId = openerId || (document.activeElement && document.activeElement.id) || "";
     state.playerDrawerOpen = true;
     clearTimeout(state.hudTimer);
 
+    const makeItem = (key, html, active, onClick) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.dkey = key;
+      b.className = `drawerItem focusable ${active ? "active" : ""}`;
+      b.innerHTML = html;
+      b.addEventListener("click", onClick);
+      return b;
+    };
+
     if (mode === "guide") {
       const list = state.playerLiveList || [];
-      d.innerHTML = `<div class="drawerHead"><h3>Guía de canales (${list.length})</h3><button class="pillBtn sm focusable" id="drClose" type="button">Cerrar</button></div>`;
+      d.innerHTML = `<div class="drawerHead"><h3>Guía de canales (${list.length})</h3><button class="pillBtn sm glass focusable" id="drClose" type="button">Cerrar</button></div>`;
       list.slice(0, 120).forEach((ch, idx) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `drawerItem focusable ${idx === state.playerLiveIdx ? "active" : ""}`;
-        b.innerHTML = `<span>${idx + 1}. ${esc(ch.name)}</span><small style="opacity:.65">LIVE</small>`;
-        b.addEventListener("click", () => {
+        d.appendChild(makeItem(`ch_${idx}`, `<span>${idx + 1}. ${esc(ch.name)}</span><small style="opacity:.65">LIVE</small>`, idx === state.playerLiveIdx, () => {
           closePlayerDrawer();
           openLiveChannel(list, idx);
-        });
-        d.appendChild(b);
+        }));
       });
     } else if (mode === "episodes") {
       const eps = state.playerEps || [];
-      d.innerHTML = `<div class="drawerHead"><h3>Episodios (${eps.length})</h3><button class="pillBtn sm focusable" id="drClose" type="button">Cerrar</button></div>`;
+      d.innerHTML = `<div class="drawerHead"><h3>Episodios (${eps.length})</h3><button class="pillBtn sm glass focusable" id="drClose" type="button">Cerrar</button></div>`;
       eps.forEach((ep, idx) => {
         const bi = getBadgeInfo(ep);
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `drawerItem focusable ${idx === state.playerEpIdx ? "active" : ""}`;
-        b.innerHTML = `<span>${esc(ep.epTitle || ep.title || `Ep ${idx + 1}`)}</span><small style="opacity:.7">${bi ? esc(bi.label) : ""}</small>`;
-        b.addEventListener("click", () => {
+        d.appendChild(makeItem(`ep_${idx}`, `<span>${esc(ep.epTitle || ep.title || `Ep ${idx + 1}`)}</span><small style="opacity:.7">${bi ? esc(bi.label) : ""}</small>`, idx === state.playerEpIdx, () => {
           closePlayerDrawer();
-          resolveAndPlay(ep, eps, idx);
-        });
-        d.appendChild(b);
+          playEpisodeItem(ep, eps, idx);
+        }));
       });
     } else {
-      d.innerHTML = `<div class="drawerHead"><h3>Audio, Subtítulos y Video</h3><button class="pillBtn sm focusable" id="drClose" type="button">Cerrar</button></div>`;
-      // Mute / Audio
-      const muteBtn = document.createElement("button");
-      muteBtn.type = "button";
-      muteBtn.className = `drawerItem focusable ${video.muted ? "active" : ""}`;
-      muteBtn.innerHTML = `<span>Sonido</span><strong>${video.muted ? "Silenciado" : "Activo"}</strong>`;
-      muteBtn.addEventListener("click", () => {
+      d.innerHTML = `<div class="drawerHead"><h3>Audio, Subtítulos y Video</h3><button class="pillBtn sm glass focusable" id="drClose" type="button">Cerrar</button></div>`;
+      d.appendChild(makeItem("mute", `<span>Sonido</span><strong>${video.muted ? "Silenciado" : "Activo"}</strong>`, video.muted, () => {
         video.muted = !video.muted;
-        openPlayerDrawer("settings");
-      });
-      d.appendChild(muteBtn);
+        openPlayerDrawer("settings", state.playerDrawerOpenerId, "mute");
+      }));
 
-      // Quality / Mirror sources
       if (state.playerQueue.length > 1) {
         d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Fuente / Calidad</div>`);
         state.playerQueue.forEach((q, i) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = `drawerItem focusable ${i === state.playerQIdx ? "active" : ""}`;
-          b.innerHTML = `<span>${esc(q.q || `Opción ${i + 1}`)}</span><span>${i === state.playerQIdx ? "✓" : ""}</span>`;
-          b.addEventListener("click", () => {
+          d.appendChild(makeItem(`q_${i}`, `<span>${esc(q.q || `Opción ${i + 1}`)}</span><span>${i === state.playerQIdx ? "✓" : ""}</span>`, i === state.playerQIdx, () => {
             state.playerQIdx = i;
             loadVideoSource(q.url, state.playerItem.videoType);
-            openPlayerDrawer("settings");
-          });
-          d.appendChild(b);
+            openPlayerDrawer("settings", state.playerDrawerOpenerId, `q_${i}`);
+          }));
         });
       }
 
-      // HLS Audio tracks (dual audio)
       if (state.hls && Array.isArray(state.hls.audioTracks) && state.hls.audioTracks.length > 1) {
         d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Pista de Audio</div>`);
         state.hls.audioTracks.forEach((tr, i) => {
           const active = state.hls.audioTrack === i;
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = `drawerItem focusable ${active ? "active" : ""}`;
-          b.innerHTML = `<span>${esc(tr.name || tr.lang || `Audio ${i + 1}`)}</span><span>${active ? "✓" : ""}</span>`;
-          b.addEventListener("click", () => {
+          d.appendChild(makeItem(`aud_${i}`, `<span>${esc(tr.name || tr.lang || `Audio ${i + 1}`)}</span><span>${active ? "✓" : ""}</span>`, active, () => {
             state.hls.audioTrack = i;
-            openPlayerDrawer("settings");
-          });
-          d.appendChild(b);
+            openPlayerDrawer("settings", state.playerDrawerOpenerId, `aud_${i}`);
+          }));
         });
       }
 
-      // Subtitles
-      const tracks = Array.from(video.textTracks || []);
-      if (tracks.length) {
+      const extSubs = state.playerSubs || [];
+      if (extSubs.length) {
         d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Subtítulos</div>`);
-        const off = document.createElement("button");
-        off.type = "button";
-        off.className = `drawerItem focusable ${state.playerSubIdx === -1 ? "active" : ""}`;
-        off.innerHTML = `<span>Desactivados</span><span>${state.playerSubIdx === -1 ? "✓" : ""}</span>`;
-        off.addEventListener("click", () => {
+        d.appendChild(makeItem("sub_off", `<span>Desactivados</span><span>${state.playerSubIdx === -1 ? "✓" : ""}</span>`, state.playerSubIdx === -1, () => {
           state.playerSubIdx = -1;
-          tracks.forEach((t) => { t.mode = "disabled"; });
-          openPlayerDrawer("settings");
-        });
-        d.appendChild(off);
-        tracks.forEach((t, i) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = `drawerItem focusable ${state.playerSubIdx === i ? "active" : ""}`;
-          b.innerHTML = `<span>${esc(t.label || t.language || `Sub ${i + 1}`)}</span><span>${state.playerSubIdx === i ? "✓" : ""}</span>`;
-          b.addEventListener("click", () => {
-            state.playerSubIdx = i;
-            tracks.forEach((tt, j) => { tt.mode = j === i ? "showing" : "disabled"; });
-            openPlayerDrawer("settings");
-          });
-          d.appendChild(b);
+          state.playerSubCues = [];
+          $("#playerSubOverlay").classList.add("hidden");
+          openPlayerDrawer("settings", state.playerDrawerOpenerId, "sub_off");
+        }));
+        extSubs.forEach((s, i) => {
+          d.appendChild(makeItem(`sub_${i}`, `<span>${esc(s.label || `Sub ${i + 1}`)}</span><span>${state.playerSubIdx === i ? "✓" : ""}</span>`, state.playerSubIdx === i, () => {
+            selectSubtitleTrack(i);
+            openPlayerDrawer("settings", state.playerDrawerOpenerId, `sub_${i}`);
+          }));
         });
       }
 
-      // Playback Speed (VOD)
       if (!state.playerIsLive) {
         d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Velocidad</div>`);
         [0.75, 1, 1.25, 1.5].forEach((spd) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = `drawerItem focusable ${state.playerSpeed === spd ? "active" : ""}`;
-          b.innerHTML = `<span>${spd}x</span><span>${state.playerSpeed === spd ? "✓" : ""}</span>`;
-          b.addEventListener("click", () => {
+          d.appendChild(makeItem(`spd_${spd}`, `<span>${spd}x</span><span>${state.playerSpeed === spd ? "✓" : ""}</span>`, state.playerSpeed === spd, () => {
             state.playerSpeed = spd;
             video.playbackRate = spd;
-            openPlayerDrawer("settings");
-          });
-          d.appendChild(b);
+            openPlayerDrawer("settings", state.playerDrawerOpenerId, `spd_${spd}`);
+          }));
         });
       }
     }
@@ -2102,14 +2480,57 @@
     const closeBtn = d.querySelector("#drClose");
     if (closeBtn) closeBtn.addEventListener("click", closePlayerDrawer);
     d.classList.remove("hidden");
-    const first = d.querySelector(".drawerItem.active") || d.querySelector(".focusable");
-    if (first) first.focus();
+    const target = (focusKey && d.querySelector(`[data-dkey="${focusKey}"]`)) || d.querySelector(".drawerItem.active") || d.querySelector(".focusable");
+    if (target) focusEl(target);
   }
 
   function closePlayerDrawer() {
+    const wasOpen = state.playerDrawerOpen;
     state.playerDrawerOpen = false;
     $("#playerDrawer").classList.add("hidden");
-    if (state.playerOpen) bumpHud();
+    if (wasOpen && state.playerOpen) {
+      bumpHud();
+      const op = state.playerDrawerOpenerId ? document.getElementById(state.playerDrawerOpenerId) : null;
+      if (op && isVisible(op)) focusEl(op);
+      else focusEl(state.playerIsLive ? $("#plGuideBtn") : $("#plPlayBtn"));
+    }
+  }
+
+  async function selectSubtitleTrack(idx) {
+    const s = (state.playerSubs || [])[idx];
+    if (!s || !s.url) return;
+    state.playerSubIdx = idx;
+    state.playerSubCues = [];
+    try {
+      const data = await fetchJsonDirect(s.url, { timeout: 12000 });
+      if (Array.isArray(data.cues)) {
+        state.playerSubCues = data.cues;
+        showToast(`Subtítulos: ${s.label || "Activo"} (${data.cues.length} líneas)`);
+      } else {
+        showToast("Subtítulo sin líneas compatibles");
+      }
+    } catch (err) {
+      sendDebugLog("SUB_ERR", err.message, s.url);
+      showToast("Error cargando subtítulos");
+    }
+  }
+
+  function updateSubtitleOverlay(curSec) {
+    const el = $("#playerSubOverlay");
+    if (!el) return;
+    const cues = state.playerSubCues || [];
+    if (state.playerSubIdx === -1 || !cues.length) {
+      el.classList.add("hidden");
+      return;
+    }
+    const ms = curSec * 1000;
+    const active = cues.find((c) => ms >= c.s && ms <= c.e);
+    if (active && active.t) {
+      el.textContent = active.t.replace(/\s*\|\s*/g, "\n");
+      el.classList.remove("hidden");
+    } else {
+      el.classList.add("hidden");
+    }
   }
 
   function destroyHls() {
@@ -2127,12 +2548,15 @@
     dismissNextEpBanner();
     state.nextEpDismissed = false;
     closePlayerDrawer();
+    if (!state.playerOpen) state.lastFocusEl = document.activeElement;
     state.playerOpen = true;
     state.playerItem = item;
     state.playerQueue = queue;
     state.playerQIdx = 0;
     state.playerSubs = subs || [];
     state.playerSubIdx = -1;
+    state.playerSubCues = [];
+    $("#playerSubOverlay").classList.add("hidden");
     state.playerEps = epList || [];
     state.playerEpIdx = epIdx;
     state.playerSpeed = 1;
@@ -2160,19 +2584,11 @@
     $("#plEpsBtn").classList.toggle("hidden", state.playerIsLive || epList.length <= 1);
     $("#playerHint").textContent = state.playerIsLive
       ? "Arr/Aba: cambiar canal · Der: Guía · OK: Pausa · Atrás: ocultar / salir"
-      : "OK: Pausa · Izq/Der: ±10s · Arr/Aba: controles · Atrás: ocultar / salir";
+      : "OK: Pausa · Izq/Der: mover botones · Arr: línea de tiempo · Aba: ocultar HUD";
     updatePlayerWatchedBtn();
     updateClocks();
 
     $$("track", video).forEach((t) => t.remove());
-    state.playerSubs.forEach((s, i) => {
-      if (!s.url) return;
-      const tr = document.createElement("track");
-      tr.kind = "subtitles";
-      tr.label = s.label || `Sub ${i + 1}`;
-      tr.src = s.url;
-      video.appendChild(tr);
-    });
 
     loadVideoSource(queue[0].url, item.videoType);
     showPlayerHud(state.playerIsLive ? "plGuideBtn" : "plPlayBtn");
@@ -2252,11 +2668,18 @@
     state.playerOpen = false;
     state.playerIsLive = false;
     state.playerHudVisible = false;
+    state.playerSubCues = [];
     clearTimeout(state.hudTimer);
     $("#playerOverlay").classList.add("hidden");
+    $("#playerSubOverlay").classList.add("hidden");
     $("#liveZapBanner").classList.add("hidden");
     showPlayerStatus("");
-    if (!silent && (state.module === "home" || state.module === "library")) renderCurrentView();
+    if (!silent) {
+      if (state.module === "home" || state.module === "library") renderCurrentView();
+      const prev = state.lastFocusEl;
+      state.lastFocusEl = null;
+      if (prev && document.contains(prev) && isVisible(prev)) focusEl(prev);
+    }
   }
 
   // ---------- Wire Global Events ----------
@@ -2265,19 +2688,18 @@
       btn.addEventListener("click", () => switchModule(btn.dataset.module));
     });
     $("#profilePill").addEventListener("click", () => switchModule("settings"));
+    $("#nowPlayingPill").addEventListener("click", openMusicOverlay);
 
+    // Search trigger button opens modal ONLY on explicit OK / click (never pops keyboard during D-Pad nav!)
+    $("#searchOpenBtn").addEventListener("click", openSearchModal);
+    $("#searchCloseBtn").addEventListener("click", closeSearchModal);
     $("#searchForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      state.searchQuery = $("#searchInput").value.trim();
-      $("#searchClearBtn").classList.toggle("hidden", !state.searchQuery);
-      renderCurrentView();
+      submitSearchQuery($("#searchInput").value);
     });
     $("#searchClearBtn").addEventListener("click", () => {
-      state.searchQuery = "";
-      state.iptvFilter = "";
       $("#searchInput").value = "";
-      $("#searchClearBtn").classList.add("hidden");
-      renderCurrentView();
+      submitSearchQuery("");
     });
 
     // Video events
@@ -2307,6 +2729,7 @@
       if (state.playerIsLive) return;
       const cur = video.currentTime || 0;
       const dur = video.duration || 0;
+      updateSubtitleOverlay(cur);
       $("#playerTimeCur").textContent = fmtTime(cur);
       $("#playerTimeDur").textContent = fmtTime(dur);
       if (dur > 0) {
@@ -2338,21 +2761,21 @@
     });
 
     $("#playerCloseBtn").addEventListener("click", () => closePlayer());
-    $("#playerDrawerBtnTop").addEventListener("click", () => openPlayerDrawer("guide"));
+    $("#playerDrawerBtnTop").addEventListener("click", () => openPlayerDrawer("guide", "playerDrawerBtnTop"));
     $("#plPlayBtn").addEventListener("click", () => toggleVideoPlay(true));
     $("#plBackBtn").addEventListener("click", () => { seekVideoBy(-10, true); bumpHud(); });
     $("#plFwdBtn").addEventListener("click", () => { seekVideoBy(10, true); bumpHud(); });
     $("#plPrevBtn").addEventListener("click", () => {
       if (state.playerIsLive) zapLive(-1);
-      else if (state.playerEpIdx > 0) resolveAndPlay(state.playerEps[state.playerEpIdx - 1], state.playerEps, state.playerEpIdx - 1);
+      else if (state.playerEpIdx > 0) playEpisodeItem(state.playerEps[state.playerEpIdx - 1], state.playerEps, state.playerEpIdx - 1);
     });
     $("#plNextBtn").addEventListener("click", () => {
       if (state.playerIsLive) zapLive(1);
       else if (hasNextEp()) playNextEpisode();
     });
-    $("#plGuideBtn").addEventListener("click", () => openPlayerDrawer("guide"));
-    $("#plEpsBtn").addEventListener("click", () => openPlayerDrawer("episodes"));
-    $("#plSettingsBtn").addEventListener("click", () => openPlayerDrawer("settings"));
+    $("#plGuideBtn").addEventListener("click", () => openPlayerDrawer("guide", "plGuideBtn"));
+    $("#plEpsBtn").addEventListener("click", () => openPlayerDrawer("episodes", "plEpsBtn"));
+    $("#plSettingsBtn").addEventListener("click", () => openPlayerDrawer("settings", "plSettingsBtn"));
     $("#plAspectBtn").addEventListener("click", () => { cycleAspect(); bumpHud(); });
     $("#plWatchedBtn").addEventListener("click", () => {
       if (state.playerItem) { toggleWatched(state.playerItem); updatePlayerWatchedBtn(); }
@@ -2385,6 +2808,12 @@
     const audio = $("#audioEl");
     audio.addEventListener("play", syncMusicUi);
     audio.addEventListener("pause", syncMusicUi);
+    audio.addEventListener("error", () => {
+      const code = audio.error ? audio.error.code : 0;
+      sendDebugLog("AUDIO_ERR", `code=${code} title=${state.musicTrack ? state.musicTrack.title : ""}`, audio.currentSrc || "");
+      showToast("Error al reproducir esta pista o emisora");
+      syncMusicUi();
+    });
     audio.addEventListener("timeupdate", () => {
       const cur = audio.currentTime || 0;
       const dur = audio.duration || 0;
@@ -2395,6 +2824,7 @@
       }
       $("#msTimeCur").textContent = fmtTime(cur);
       $("#msTimeDur").textContent = fmtTime(dur);
+      updateActiveLyricLine(cur * 1000);
     });
     audio.addEventListener("ended", () => {
       if (state.musicRepeat === "one" && state.musicTrack) {
@@ -2437,11 +2867,9 @@
     setInterval(updateClocks, 20000);
 
     // Close modals clicking backdrop
-    ["#detailModal", "#lyricsModal"].forEach((sel) => {
-      $(sel).addEventListener("click", (e) => {
-        if (e.target === $(sel)) closeModal(sel);
-      });
-    });
+    $("#detailModal").addEventListener("click", (e) => { if (e.target === $("#detailModal")) closeDetailModal(); });
+    $("#lyricsModal").addEventListener("click", (e) => { if (e.target === $("#lyricsModal")) closeLyricsModal(); });
+    $("#searchModal").addEventListener("click", (e) => { if (e.target === $("#searchModal")) closeSearchModal(); });
   }
 
   // ---------- Boot ----------
@@ -2453,6 +2881,8 @@
     wireEvents();
     renderSubTabs();
     renderCurrentView();
+    const firstDock = $(".dockBtn.active");
+    if (firstDock) focusEl(firstDock);
     pullProfileCloud();
     sendDebugLog("ECLIPSE_BOOT", `${CFG.target} ${CFG.version} ${navigator.userAgent}`);
     window.addEventListener("error", (ev) => {

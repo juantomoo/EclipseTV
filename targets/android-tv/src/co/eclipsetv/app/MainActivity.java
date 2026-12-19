@@ -149,7 +149,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        if (webView != null) webView.onPause();
+        if (webView != null) {
+            webView.evaluateJavascript("(function(){try{if(window.__eclipseOnPause)window.__eclipseOnPause();}catch(e){}})();", null);
+            webView.onPause();
+        }
     }
 
     @Override
@@ -177,6 +180,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getDeviceInfo() {
             return Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ", SDK " + Build.VERSION.SDK_INT + ")";
+        }
+
+        @JavascriptInterface
+        public String getAppVersion() {
+            return "0.2.1-android-tv";
         }
 
         @JavascriptInterface
