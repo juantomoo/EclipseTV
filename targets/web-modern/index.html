@@ -80,19 +80,65 @@
 
   <!-- Persistent Mini Music Player -->
   <div id="miniMusic" class="hidden">
-    <img id="mmPoster" src="assets/bg_obsidian.jpg" alt="">
-    <div class="mmMeta">
-      <div id="mmTitle">Sin pista</div>
-      <div id="mmArtist">EclipseMusic</div>
-      <div class="mmBar"><div id="mmBarFill"></div></div>
-    </div>
+    <button id="mmExpandBtn" class="mmExpandArea focusable" type="button" title="Abrir reproductor completo">
+      <img id="mmPoster" src="assets/bg_obsidian.jpg" alt="">
+      <div class="mmMeta">
+        <div id="mmTitle">Sin pista</div>
+        <div id="mmArtist">EclipseMusic</div>
+        <div class="mmBar"><div id="mmBarFill"></div></div>
+      </div>
+    </button>
     <div class="mmControls">
       <button id="mmPrev" class="ctrlCircle focusable" type="button" title="Anterior">‹</button>
       <button id="mmToggle" class="ctrlCircle primary focusable" type="button" title="Reproducir/Pausar">❚❚</button>
       <button id="mmNext" class="ctrlCircle focusable" type="button" title="Siguiente">›</button>
       <button id="mmLyrics" class="pillBtn sm focusable" type="button" title="Letra">Letra</button>
-      <button id="mmClose" class="ctrlCircle focusable" type="button" title="Cerrar">×</button>
+      <button id="mmExpandIcon" class="pillBtn sm focusable" type="button" title="Expandir">Expandir</button>
+      <button id="mmClose" class="ctrlCircle focusable" type="button" title="Detener y cerrar">×</button>
     </div>
+  </div>
+
+  <!-- Fullscreen EclipseMusic Stage -->
+  <div id="musicOverlay" class="playerOverlay hidden" role="dialog" aria-modal="true">
+    <div id="musicBackdrop" class="musicBackdrop"></div>
+    <div class="musicStage">
+      <div class="musicTopBar">
+        <span class="badgeTag source" id="msSourceBadge">ECLIPSEMUSIC</span>
+        <span class="musicClock" id="msClock"></span>
+        <div class="musicTopBtns">
+          <button id="msMinimizeBtn" class="pillBtn sm focusable" type="button">↓ Seguir en segundo plano</button>
+          <button id="msStopBtn" class="pillBtn sm danger focusable" type="button">■ Detener</button>
+        </div>
+      </div>
+      <div class="musicBody">
+        <div class="musicArtCol">
+          <img id="msPoster" src="assets/bg_obsidian.jpg" alt="">
+        </div>
+        <div class="musicInfoCol">
+          <h1 id="msTitle">Sin pista</h1>
+          <p id="msArtist">EclipseMusic</p>
+          <div class="progressWrap musicProgWrap">
+            <span id="msTimeCur">00:00</span>
+            <input id="msSeek" class="focusable tvSeekbar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progreso musica">
+            <span id="msTimeDur">00:00</span>
+          </div>
+          <div class="musicCtrlRow">
+            <button id="msShuffleBtn" class="pillBtn sm focusable" type="button">⇄ Orden</button>
+            <button id="msPrevBtn" class="ctrlCircle lg focusable" type="button" title="Anterior">‹</button>
+            <button id="msPlayBtn" class="ctrlCircle xl primary focusable" type="button" title="Reproducir/Pausar">❚❚</button>
+            <button id="msNextBtn" class="ctrlCircle lg focusable" type="button" title="Siguiente">›</button>
+            <button id="msRepeatBtn" class="pillBtn sm focusable" type="button">↻ Lista</button>
+          </div>
+          <div class="musicExtraRow">
+            <button id="msLyricsBtn" class="pillBtn sm focusable" type="button">♪ Letra</button>
+            <button id="msQueueBtn" class="pillBtn sm focusable" type="button">☰ Cola</button>
+            <button id="msMuteBtn" class="pillBtn sm focusable" type="button">Audio ON</button>
+          </div>
+          <div class="playerHint">D-Pad: navegar · ←/→ en barra: ±10s · OK: Pausa/Acción · Atrás: minimizar</div>
+        </div>
+      </div>
+    </div>
+    <aside id="musicQueueDrawer" class="sideDrawer hidden"></aside>
   </div>
 
   <!-- Detail Modal (Series / Movies / Info) -->
@@ -105,45 +151,87 @@
     <div class="modalPanel glassPanel lyricsPanel" id="lyricsPanel"></div>
   </div>
 
-  <!-- Fullscreen Video / IPTV Player Overlay -->
+  <!-- Fullscreen Video / IPTV Player Overlay (Netflix / Stremio / TiviMate UX) -->
   <div id="playerOverlay" class="playerOverlay hidden" role="dialog" aria-modal="true">
     <video id="videoEl" playsinline crossorigin="anonymous"></video>
+
+    <!-- Instant visual feedback badge (<50ms response for D-Pad / OK) -->
+    <div id="playerActionFlash" class="actionFlash hidden"></div>
+
+    <!-- Lightweight Live Zap Banner (TiviMate style) -->
+    <div id="liveZapBanner" class="liveZapBanner hidden">
+      <div class="zapDot"></div>
+      <div>
+        <div id="zapTitle">Canal</div>
+        <div id="zapMeta">EN VIVO</div>
+      </div>
+    </div>
+
     <div id="playerTopHud" class="playerHud top">
       <div class="playerTitleWrap">
-        <span id="playerBadge" class="badgeTag">ECLIPSETV</span>
+        <div class="playerMetaRow">
+          <span id="playerBadge" class="badgeTag">ECLIPSETV</span>
+          <span id="playerClock" class="playerClock"></span>
+        </div>
         <h2 id="playerTitle">Reproduciendo...</h2>
         <p id="playerSubtitle"></p>
       </div>
-      <button id="playerCloseBtn" class="pillBtn focusable" type="button">← Salir (Atrás)</button>
+      <div class="playerTopActions">
+        <button id="playerDrawerBtnTop" class="pillBtn sm focusable hidden" type="button">☰ Guía</button>
+        <button id="playerCloseBtn" class="pillBtn sm focusable" type="button">← Salir</button>
+      </div>
     </div>
+
     <div id="playerStatusBanner" class="playerStatus hidden"></div>
+
+    <!-- Next-Episode Auto-Play Banner -->
+    <div id="nextEpBanner" class="nextEpBanner hidden">
+      <div>
+        <small>Siguiente episodio</small>
+        <strong id="nextEpTitle">Ep. siguiente</strong>
+      </div>
+      <div class="nextEpBtns">
+        <button id="nextEpPlayBtn" class="pillBtn primary sm focusable" type="button">Reproducir (<span id="nextEpCount">10</span>s)</button>
+        <button id="nextEpCancelBtn" class="pillBtn sm focusable" type="button">Cancelar</button>
+      </div>
+    </div>
+
     <div id="playerBottomHud" class="playerHud bottom">
       <div id="playerProgressWrap" class="progressWrap">
         <span id="playerTimeCur">00:00</span>
-        <input id="playerSeek" class="focusable" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progreso">
+        <div class="seekTrackWrap">
+          <div id="seekPreviewPill" class="seekPreviewPill hidden">00:00</div>
+          <div id="seekBufferedBar" class="seekBufferedBar"></div>
+          <input id="playerSeek" class="focusable tvSeekbar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progreso">
+        </div>
         <span id="playerTimeDur">00:00</span>
       </div>
       <div class="playerBtns">
-        <button id="plPrevBtn" class="pillBtn sm focusable" type="button">‹ Ant</button>
-        <button id="plBackBtn" class="pillBtn sm focusable" type="button">-15s</button>
-        <button id="plPlayBtn" class="pillBtn primary focusable" type="button">Pausa</button>
-        <button id="plFwdBtn" class="pillBtn sm focusable" type="button">+15s</button>
-        <button id="plNextBtn" class="pillBtn sm focusable" type="button">Sig ›</button>
-        <button id="plQualityBtn" class="pillBtn sm focusable hidden" type="button">Calidad</button>
-        <button id="plSubBtn" class="pillBtn sm focusable hidden" type="button">Subs</button>
-        <button id="plWatchedBtn" class="pillBtn sm focusable" type="button">Marcar Visto</button>
-        <button id="plMuteBtn" class="pillBtn sm focusable" type="button">Audio</button>
+        <button id="plPrevBtn" class="pillBtn sm focusable" type="button">⏮ Ant</button>
+        <button id="plBackBtn" class="pillBtn sm focusable" type="button">⏪ -10s</button>
+        <button id="plPlayBtn" class="pillBtn primary focusable" type="button">❚❚ Pausa</button>
+        <button id="plFwdBtn" class="pillBtn sm focusable" type="button">⏩ +10s</button>
+        <button id="plNextBtn" class="pillBtn sm focusable" type="button">⏭ Sig</button>
+        <button id="plGuideBtn" class="pillBtn sm focusable hidden" type="button">☰ Guía</button>
+        <button id="plEpsBtn" class="pillBtn sm focusable hidden" type="button">☰ Episodios</button>
+        <button id="plSettingsBtn" class="pillBtn sm focusable" type="button">⚙ Audio / Subs</button>
+        <button id="plAspectBtn" class="pillBtn sm focusable" type="button">▢ Ajustar</button>
+        <button id="plWatchedBtn" class="pillBtn sm focusable" type="button">✓ Visto</button>
       </div>
-      <div class="playerHint">Flechas: navegar/seek · OK: pausa · ↑/↓ en Live: cambiar canal · V: Visto · Atrás: salir</div>
+      <div id="playerHint" class="playerHint">OK: Pausa · ←/→: -10s / +10s · ↑/↓: controles · Atrás: ocultar HUD / salir</div>
     </div>
+
+    <!-- In-Player Side Drawer (Channel Guide / Episodes / Audio, Subs, Quality & Speed) -->
+    <aside id="playerDrawer" class="sideDrawer hidden" role="dialog" aria-label="Panel del reproductor"></aside>
   </div>
 
   <!-- Embedded Arcade Overlay -->
   <div id="arcadeOverlay" class="playerOverlay hidden" role="dialog" aria-modal="true">
-    <div class="arcadeBar">
+    <div id="arcadeTopBar" class="arcadeBar">
       <strong id="arcadeTitle">EclipseArcade</strong>
       <div class="arcadeBarBtns">
         <a id="arcadeExternalLink" class="pillBtn sm focusable" target="_blank" rel="noopener">Abrir externo ↗</a>
+        <button id="arcadeReloadBtn" class="pillBtn sm focusable" type="button">↻ Reiniciar</button>
         <button id="arcadeCloseBtn" class="pillBtn primary sm focusable" type="button">← Salir (Atrás)</button>
       </div>
     </div>

@@ -25,8 +25,19 @@ flowchart LR
 ## Sincronización entre televisores
 El historial y los favoritos se comparten vía `/api/profile` en Cloudflare KV, usando el **ID de dispositivo** (`localStorage`) o la **IP pública** del hogar (`mode=auto|device|ip`). El mismo algoritmo de deduplicación y umbrales de `VISTO` (`>= 90%` o `<= 45s` restantes) se mantiene en `web-modern` y `samsung-orsay`.
 
-## Contrato de navegación (Control remoto / D-Pad)
+## Contrato de navegación (Control remoto minimalista TCL RC902V / RC813 + D-Pad)
 - **Flechas (`ArrowUp/Down/Left/Right`):** navegación espacial 2D entre dock lateral, barra superior, tarjetas, listas y controles del reproductor.
 - **`Enter` / `OK`:** abrir / reproducir / confirmar.
-- **`Backspace` / `Escape`:** cerrar reproductor/modal → volver a Inicio.
-- **Teclas multimedia (`MediaPlayPause`, `MediaStop`, `MediaTrackNext/Prev`) y atajos:** `Space`/`K` pausa, `V` marca `VISTO/VIENDO`, `F` favorito, `S` búsqueda, `/` búsqueda rápida.
+- **`Backspace` / `Escape`:** cerrar drawer/banner → ocultar HUD → salir del reproductor/modal → volver a Inicio.
+- **Dentro del reproductor VOD (`EclipseTV`) con HUD oculto:**
+  - `OK`: Pausa / Reanuda con indicador instantáneo en pantalla.
+  - `←` / `→`: salto directo `-10s` / `+10s` (`±30s` si se mantiene presionado) con indicador flotante.
+  - `↑`: despierta el HUD enfocando la barra de progreso (`tvSeekbar`, paso discreto `±10s`).
+  - `↓`: despierta el HUD enfocando el botón principal (`Pausa`).
+- **Dentro de `EclipseLive` (IPTV) con HUD oculto:**
+  - `↑` / `↓` (o `Ch+` / `Ch-`): zap rápido de canal con banner superior ligero (estilo TiviMate).
+  - `→`: abre el panel lateral **Guía de canales** sin salir del stream.
+  - `←`: despierta el HUD.
+- **Paneles laterales dentro del reproductor (`sideDrawer`):** Guía de canales, Episodios, y `⚙ Audio / Subs` (sonido, calidad/espejos, pistas de audio HLS, subtítulos, velocidad `0.75x–1.5x` y relación de aspecto).
+- **Exclusión mutua de medios:** iniciar Video/Live detiene automáticamente `EclipseMusic` (incluyendo peticiones de audio pendientes) y cierra `EclipseArcade`; iniciar Música o Arcade detiene cualquier otro medio activo.
+- **Teclas multimedia (`MediaPlayPause`, `MediaStop`, `MediaTrackNext/Prev`, `MediaRewind/FastForward`) y atajos:** `Space`/`K` pausa, `V` marca `VISTO/VIENDO`, `M`/`ContextMenu` abre ajustes/guía, `/` búsqueda rápida.

@@ -1557,6 +1557,415 @@ button, input {
     grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
     gap: 10px;
   }
+  /* Player & Music Stage DPR-2x TV scaling */
+  .playerHud {
+    padding: 14px 18px;
+  }
+  .playerTitleWrap h2 {
+    font-size: 18px;
+  }
+  .playerTitleWrap p {
+    font-size: 11px;
+  }
+  .sideDrawer {
+    width: 310px;
+    padding: 14px;
+  }
+  .musicStage {
+    padding: 16px 22px;
+  }
+  .musicBody {
+    gap: 22px;
+  }
+  .musicArtCol img {
+    width: 210px;
+    height: 210px;
+    border-radius: 18px;
+  }
+  .musicInfoCol h1 {
+    font-size: 24px;
+  }
+  .ctrlCircle.xl {
+    width: 56px;
+    height: 56px;
+    font-size: 22px;
+  }
+  .ctrlCircle.lg {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+  }
+  #miniMusic {
+    left: 76px;
+    right: 16px;
+    bottom: 12px;
+    height: 52px;
+    padding: 5px 10px;
+  }
+  #mmPoster {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* ---------- Enhanced TV Playback UI (Minimalist Remotes: D-Pad + OK + Back) ---------- */
+.playerMetaRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.playerClock, .musicClock {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+
+.playerTopActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seekTrackWrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 26px;
+}
+
+.seekBufferedBar {
+  position: absolute;
+  left: 0;
+  height: 6px;
+  width: 0%;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tvSeekbar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  cursor: pointer;
+  margin: 0;
+}
+
+.tvSeekbar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.tvSeekbar:focus {
+  height: 10px;
+  transform: none;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.75);
+}
+
+.tvSeekbar:focus::-webkit-slider-thumb {
+  transform: scale(1.3);
+  background: var(--accent-amber);
+}
+
+.seekPreviewPill {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.94);
+  color: #141210;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+.actionFlash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  min-width: 108px;
+  padding: 18px 26px;
+  border-radius: 22px;
+  background: rgba(14, 12, 10, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 28px;
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+}
+
+.liveZapBanner {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: rgba(14, 12, 10, 0.86);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+.zapDot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 10px #ef4444;
+  flex-shrink: 0;
+}
+
+#zapTitle {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+#zapMeta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.nextEpBanner {
+  position: absolute;
+  right: 26px;
+  bottom: 132px;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(18, 15, 12, 0.92);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+}
+
+.nextEpBanner small {
+  display: block;
+  font-size: 11px;
+  color: var(--accent-amber);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.nextEpBanner strong {
+  font-size: 14px;
+}
+
+.nextEpBtns {
+  display: flex;
+  gap: 8px;
+}
+
+.sideDrawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 390px;
+  max-width: 90vw;
+  z-index: 25;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(15, 13, 10, 0.95);
+  backdrop-filter: blur(22px);
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: -20px 0 50px rgba(0, 0, 0, 0.75);
+  overflow-y: auto;
+}
+
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.drawerHead h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.drawerSectionTitle {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-amber);
+  margin: 10px 0 4px;
+}
+
+.drawerItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.drawerItem.active {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(245, 158, 11, 0.7);
+  color: #fff;
+}
+
+/* Mini music expand click target */
+.mmExpandArea {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 2px 6px 2px 2px;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Fullscreen EclipseMusic Stage */
+.musicBackdrop {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(42px) brightness(0.32) saturate(1.3);
+  z-index: 0;
+}
+
+.musicStage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 24px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.musicTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.musicTopBtns {
+  display: flex;
+  gap: 8px;
+}
+
+.musicBody {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.musicArtCol img {
+  width: 300px;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.72);
+}
+
+.musicInfoCol {
+  flex: 1;
+  min-width: 0;
+}
+
+.musicInfoCol h1 {
+  margin: 0 0 8px;
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.musicInfoCol p {
+  margin: 0 0 24px;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.musicProgWrap {
+  margin-bottom: 20px;
+}
+
+.musicCtrlRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.musicExtraRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ctrlCircle.lg {
+  width: 50px;
+  height: 50px;
+  font-size: 22px;
+}
+
+.ctrlCircle.xl {
+  width: 66px;
+  height: 66px;
+  font-size: 26px;
 }
 
 @media (max-width: 780px) {

@@ -89,13 +89,30 @@
     playerLiveIdx: -1,
     playerSubs: [],
     playerSubIdx: -1,
+    playerAudioIdx: -1,
+    playerAspect: "contain",
+    playerSpeed: 1,
     playerPendingSeek: 0,
     playerLastSave: 0,
+    playerHudVisible: false,
+    playerDrawerOpen: false,
+    playerDrawerMode: "",
     hudTimer: null,
+    flashTimer: null,
+    zapTimer: null,
+    seekPreviewTimer: null,
+    nextEpTimer: null,
+    nextEpSec: 0,
+    nextEpDismissed: false,
     // Music player
     musicQueue: [],
     musicIdx: -1,
     musicTrack: null,
+    musicOpen: false,
+    musicShuffle: false,
+    musicRepeat: "list",
+    musicDrawerOpen: false,
+    musicReqSeq: 0,
     // Arcade
     arcadeOpen: false
   };
@@ -453,10 +470,39 @@
     }, 900);
   }
 
-  // ---------- Spatial D-Pad Navigation ----------
+  // ---------- Spatial D-Pad Navigation & Media Mutual Exclusion ----------
+  function stopAllMediaExcept(target) {
+    if (target !== "music") {
+      stopMusicPlayback(true);
+    }
+    if (target !== "video" && state.playerOpen) {
+      closePlayer(true);
+    }
+    if (target !== "arcade" && state.arcadeOpen) {
+      closeArcade();
+    }
+  }
+
+  function updateClocks() {
+    const now = new Date();
+    const txt = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const pc = $("#playerClock");
+    const mc = $("#msClock");
+    if (pc) pc.textContent = txt;
+    if (mc) mc.textContent = txt;
+  }
+
   function getActiveScope() {
-    if (!$("#playerOverlay").classList.contains("hidden")) return $("#playerOverlay");
-    if (!$("#arcadeOverlay").classList.contains("hidden")) return $("#arcadeOverlay");
+    if (state.playerOpen) {
+      if (state.playerDrawerOpen) return $("#playerDrawer");
+      if (!$("#nextEpBanner").classList.contains("hidden") && !state.playerHudVisible) return $("#nextEpBanner");
+      return $("#playerOverlay");
+    }
+    if (state.musicOpen) {
+      if (state.musicDrawerOpen) return $("#musicQueueDrawer");
+      return $("#musicOverlay");
+    }
+    if (state.arcadeOpen) return $("#arcadeOverlay");
     if (!$("#detailModal").classList.contains("hidden")) return $("#detailModal");
     if (!$("#lyricsModal").classList.contains("hidden")) return $("#lyricsModal");
     return document;
@@ -519,11 +565,31 @@
       closeModal("#detailModal");
       return;
     }
+    if (state.musicOpen) {
+      if (state.musicDrawerOpen) {
+        closeMusicDrawer();
+        return;
+      }
+      closeMusicOverlay();
+      return;
+    }
     if (state.arcadeOpen) {
       closeArcade();
       return;
     }
     if (state.playerOpen) {
+      if (state.playerDrawerOpen) {
+        closePlayerDrawer();
+        return;
+      }
+      if (!$("#nextEpBanner").classList.contains("hidden")) {
+        dismissNextEpBanner();
+        return;
+      }
+      if (state.playerHudVisible) {
+        hidePlayerHud();
+        return;
+      }
       closePlayer();
       return;
     }
@@ -542,45 +608,152 @@
   document.addEventListener("keydown", (e) => {
     const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
     const inInput = tag === "input" && document.activeElement.type !== "range";
+    const key = e.key;
+    const isBack = key === "Escape" || key === "BrowserBack" || (key === "Backspace" && !inInput);
 
+    // Lyrics modal takes priority over music/video overlays
+    if (!$("#lyricsModal").classList.contains("hidden")) {
+      if (isBack) {
+        e.preventDefault();
+        closeModal("#lyricsModal");
+        return;
+      }
+      if (key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
+      else if (key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
+      else if (key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
+      else if (key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
+      return;
+    }
+
+    // Minimalist remote UX inside fullscreen Video / Live Player
     if (state.playerOpen) {
-      bumpHud();
-      if (e.key === "Escape" || e.key === "Backspace" || e.key === "BrowserBack") {
+      if (isBack) {
         e.preventDefault();
-        closePlayer();
+        handleBack();
         return;
       }
-      if (e.key === " " || e.key === "k" || e.key === "MediaPlayPause") {
+      if (key === " " || key === "k" || key === "MediaPlayPause") {
         e.preventDefault();
-        toggleVideoPlay();
+        toggleVideoPlay(true);
         return;
       }
-      if (state.playerIsLive && e.key === "ArrowUp" && !$("#playerBottomHud").contains(document.activeElement)) {
+      if (key === "MediaPlay") { e.preventDefault(); setVideoPlaying(true); return; }
+      if (key === "MediaPause") { e.preventDefault(); setVideoPlaying(false); return; }
+      if (key === "MediaStop") { e.preventDefault(); closePlayer(); return; }
+      if (key === "MediaRewind" && !state.playerIsLive) { e.preventDefault(); seekVideoBy(-10, true); return; }
+      if (key === "MediaFastForward" && !state.playerIsLive) { e.preventDefault(); seekVideoBy(10, true); return; }
+      if (key === "ChannelUp" && state.playerIsLive) { e.preventDefault(); zapLive(-1); return; }
+      if (key === "ChannelDown" && state.playerIsLive) { e.preventDefault(); zapLive(1); return; }
+      if (key === "MediaTrackNext") {
         e.preventDefault();
-        zapLive(-1);
+        if (state.playerIsLive) zapLive(1);
+        else if (hasNextEp()) playNextEpisode();
         return;
       }
-      if (state.playerIsLive && e.key === "ArrowDown" && !$("#playerBottomHud").contains(document.activeElement)) {
+      if (key === "MediaTrackPrevious") {
         e.preventDefault();
-        zapLive(1);
+        if (state.playerIsLive) zapLive(-1);
+        else if (state.playerEpIdx > 0) resolveAndPlay(state.playerEps[state.playerEpIdx - 1], state.playerEps, state.playerEpIdx - 1);
         return;
       }
-      if (e.key === "v" || e.key === "V") {
+      if (key === "v" || key === "V") {
         if (!state.playerIsLive && state.playerItem) {
           toggleWatched(state.playerItem);
           updatePlayerWatchedBtn();
         }
         return;
       }
+      if (key === "ContextMenu" || key === "m" || key === "M") {
+        e.preventDefault();
+        openPlayerDrawer(state.playerIsLive ? "guide" : "settings");
+        return;
+      }
+
+      // If side drawer is open, keep D-Pad strictly inside it
+      if (state.playerDrawerOpen) {
+        if (key === "ArrowLeft") { e.preventDefault(); closePlayerDrawer(); }
+        else if (key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
+        else if (key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
+        else if (key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
+        return;
+      }
+
+      // If HUD is HIDDEN -> Minimalist TCL RC902V / RC813 direct remote actions
+      if (!state.playerHudVisible) {
+        if (key === "Enter") {
+          e.preventDefault();
+          toggleVideoPlay(true);
+          return;
+        }
+        if (state.playerIsLive) {
+          if (key === "ArrowUp") { e.preventDefault(); zapLive(-1); return; }
+          if (key === "ArrowDown") { e.preventDefault(); zapLive(1); return; }
+          if (key === "ArrowRight") { e.preventDefault(); openPlayerDrawer("guide"); return; }
+          if (key === "ArrowLeft") { e.preventDefault(); showPlayerHud("plGuideBtn"); return; }
+        } else {
+          if (key === "ArrowLeft") { e.preventDefault(); seekVideoBy(e.repeat ? -30 : -10, true); return; }
+          if (key === "ArrowRight") { e.preventDefault(); seekVideoBy(e.repeat ? 30 : 10, true); return; }
+          if (key === "ArrowUp") { e.preventDefault(); showPlayerHud("playerSeek"); return; }
+          if (key === "ArrowDown") { e.preventDefault(); showPlayerHud("plPlayBtn"); return; }
+        }
+        return;
+      }
+
+      // If HUD is VISIBLE
+      bumpHud();
+      const active = document.activeElement;
+      if (active && active.id === "playerSeek") {
+        if (key === "ArrowLeft") { e.preventDefault(); seekVideoBy(e.repeat ? -30 : -10, false); return; }
+        if (key === "ArrowRight") { e.preventDefault(); seekVideoBy(e.repeat ? 30 : 10, false); return; }
+        if (key === "Enter") { e.preventDefault(); toggleVideoPlay(true); return; }
+        if (key === "ArrowUp") { e.preventDefault(); $("#playerCloseBtn").focus(); return; }
+        if (key === "ArrowDown") { e.preventDefault(); $("#plPlayBtn").focus(); return; }
+      }
+      if (key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
+      else if (key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
+      else if (key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
+      else if (key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
+      return;
     }
 
-    if (e.key === "Escape" || e.key === "BrowserBack" || (e.key === "Backspace" && !inInput)) {
+    // Fullscreen EclipseMusic Stage
+    if (state.musicOpen) {
+      if (isBack) { e.preventDefault(); handleBack(); return; }
+      if (key === " " || key === "k" || key === "MediaPlayPause") { e.preventDefault(); toggleMusicPlay(); return; }
+      if (key === "MediaStop") { e.preventDefault(); stopMusicPlayback(true); closeMusicOverlay(); return; }
+      if (key === "MediaTrackNext") { e.preventDefault(); playMusicDelta(1); return; }
+      if (key === "MediaTrackPrevious") { e.preventDefault(); playMusicDelta(-1); return; }
+      const active = document.activeElement;
+      if (active && active.id === "msSeek") {
+        if (key === "ArrowLeft") { e.preventDefault(); seekMusicBy(-10); return; }
+        if (key === "ArrowRight") { e.preventDefault(); seekMusicBy(10); return; }
+        if (key === "Enter") { e.preventDefault(); toggleMusicPlay(); return; }
+      }
+      if (state.musicDrawerOpen && key === "ArrowLeft") {
+        e.preventDefault();
+        closeMusicDrawer();
+        return;
+      }
+      if (key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
+      else if (key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
+      else if (key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
+      else if (key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
+      return;
+    }
+
+    if (isBack) {
       e.preventDefault();
       handleBack();
       return;
     }
 
-    if (e.key === "/" && !inInput) {
+    if (key === "MediaPlayPause" && state.musicTrack) {
+      e.preventDefault();
+      toggleMusicPlay();
+      return;
+    }
+
+    if (key === "/" && !inInput) {
       e.preventDefault();
       $("#searchInput").focus();
       return;
@@ -588,10 +761,10 @@
 
     if (inInput) return;
 
-    if (e.key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
+    if (key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
+    else if (key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
+    else if (key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
+    else if (key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
   });
 
   // ---------- Navigation & Sub-tabs ----------
@@ -990,6 +1163,7 @@
   }
 
   async function resolveAndPlay(item, epList = [], epIdx = -1) {
+    stopAllMediaExcept("video");
     showToast("Resolviendo stream...", 4000);
     try {
       const res = await fetchJsonDirect(item.resolveUrl, { timeout: 18000 });
@@ -1196,6 +1370,7 @@
   function openLiveChannel(list, idx) {
     const ch = list[idx];
     if (!ch || !ch.u) return;
+    stopAllMediaExcept("video");
     state.playerIsLive = true;
     state.playerLiveList = list;
     state.playerLiveIdx = idx;
@@ -1204,12 +1379,23 @@
       [{ url: ch.u, q: "LIVE" }],
       []
     );
+    showLiveZapBanner(ch.name, `${idx + 1} / ${list.length} · ${ch.category || "EN VIVO"}`);
   }
 
   function zapLive(delta) {
     if (!state.playerLiveList.length) return;
     const next = (state.playerLiveIdx + delta + state.playerLiveList.length) % state.playerLiveList.length;
     openLiveChannel(state.playerLiveList, next);
+  }
+
+  function showLiveZapBanner(title, meta) {
+    const el = $("#liveZapBanner");
+    if (!el) return;
+    $("#zapTitle").textContent = title || "Canal";
+    $("#zapMeta").textContent = meta || "EN VIVO";
+    el.classList.remove("hidden");
+    clearTimeout(state.zapTimer);
+    state.zapTimer = setTimeout(() => el.classList.add("hidden"), 3200);
   }
 
   // ---------- EclipseMusic ----------
@@ -1300,21 +1486,135 @@
     }
   }
 
-  async function playMusicItem(item, list = [], idx = 0) {
+  function stopMusicPlayback(hideBar = true) {
+    state.musicReqSeq++;
+    const audio = $("#audioEl");
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute("src");
+      try { audio.load(); } catch { /* ignore */ }
+    }
+    state.musicTrack = null;
+    if (hideBar) {
+      $("#miniMusic").classList.add("hidden");
+      $("#contentArea").classList.remove("withMiniMusic");
+    }
+    closeMusicDrawer();
+    if (state.musicOpen && hideBar) {
+      closeMusicOverlay();
+    }
+  }
+
+  function syncMusicUi() {
+    const audio = $("#audioEl");
+    const playing = audio && !audio.paused && Boolean(audio.src);
+    const label = playing ? "❚❚" : "▶";
+    $("#mmToggle").textContent = label;
+    const msPlay = $("#msPlayBtn");
+    if (msPlay) msPlay.textContent = label;
+    const sh = $("#msShuffleBtn");
+    if (sh) sh.textContent = state.musicShuffle ? "⇄ Aleatorio" : "⇄ Orden";
+    const rp = $("#msRepeatBtn");
+    if (rp) rp.textContent = state.musicRepeat === "one" ? "↻ 1 Pista" : state.musicRepeat === "off" ? "↻ No" : "↻ Lista";
+    const mu = $("#msMuteBtn");
+    if (mu && audio) mu.textContent = audio.muted ? "Silencio" : "Audio ON";
+  }
+
+  function toggleMusicPlay() {
+    const audio = $("#audioEl");
+    if (!audio || !state.musicTrack) return;
+    if (audio.paused) {
+      stopAllMediaExcept("music");
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+    syncMusicUi();
+  }
+
+  function seekMusicBy(deltaSec) {
+    const audio = $("#audioEl");
+    if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
+    audio.currentTime = Math.max(0, Math.min(audio.duration, (audio.currentTime || 0) + deltaSec));
+  }
+
+  function playMusicDelta(delta) {
+    if (!state.musicQueue.length) return;
+    let next = 0;
+    if (state.musicShuffle && state.musicQueue.length > 1) {
+      do { next = Math.floor(Math.random() * state.musicQueue.length); } while (next === state.musicIdx);
+    } else {
+      next = (state.musicIdx + delta + state.musicQueue.length) % state.musicQueue.length;
+    }
+    playMusicItem(state.musicQueue[next], state.musicQueue, next, false);
+  }
+
+  function openMusicOverlay() {
+    if (!state.musicTrack) return;
+    state.musicOpen = true;
+    updateClocks();
+    $("#musicOverlay").classList.remove("hidden");
+    syncMusicUi();
+    $("#msPlayBtn").focus();
+  }
+
+  function closeMusicOverlay() {
+    closeMusicDrawer();
+    state.musicOpen = false;
+    $("#musicOverlay").classList.add("hidden");
+  }
+
+  function openMusicDrawer() {
+    const d = $("#musicQueueDrawer");
+    const list = state.musicQueue || [];
+    d.innerHTML = `<div class="drawerHead"><h3>Cola (${list.length})</h3><button class="pillBtn sm focusable" id="mqClose" type="button">Cerrar</button></div>`;
+    list.forEach((tr, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `drawerItem focusable ${i === state.musicIdx ? "active" : ""}`;
+      b.innerHTML = `<span>${esc(tr.title || "Pista")}</span><small style="opacity:.7">${esc(tr.artist || "")}</small>`;
+      b.addEventListener("click", () => {
+        playMusicItem(tr, list, i, false);
+        closeMusicDrawer();
+      });
+      d.appendChild(b);
+    });
+    d.querySelector("#mqClose").addEventListener("click", closeMusicDrawer);
+    d.classList.remove("hidden");
+    state.musicDrawerOpen = true;
+    const active = d.querySelector(".drawerItem.active") || d.querySelector(".focusable");
+    if (active) active.focus();
+  }
+
+  function closeMusicDrawer() {
+    state.musicDrawerOpen = false;
+    const d = $("#musicQueueDrawer");
+    if (d) d.classList.add("hidden");
+  }
+
+  async function playMusicItem(item, list = [], idx = 0, openStage = false) {
     if (!item) return;
+    // Mutual exclusion: starting music closes active video/live/arcade
+    stopAllMediaExcept("music");
+    const reqSeq = ++state.musicReqSeq;
     state.musicQueue = list.length ? list.filter((x) => x.type !== "playlist") : [item];
-    state.musicIdx = Math.max(0, state.musicQueue.findIndex((x) => x.id === item.id && x.title === item.title));
+    state.musicIdx = idx >= 0 && idx < state.musicQueue.length
+      ? idx
+      : Math.max(0, state.musicQueue.findIndex((x) => x.id === item.id && x.title === item.title));
     let url = item.playUrl || "";
     if (!url && item.resolveUrl) {
       showToast("Cargando audio...");
       try {
         const res = await fetchJsonDirect(item.resolveUrl);
+        if (reqSeq !== state.musicReqSeq) return;
         url = res.playUrl || res.url || "";
       } catch (err) {
+        if (reqSeq !== state.musicReqSeq) return;
         showToast("No se pudo cargar audio: " + err.message);
         return;
       }
     }
+    if (reqSeq !== state.musicReqSeq) return;
     if (!url) {
       showToast("Pista sin audio directo");
       return;
@@ -1323,12 +1623,19 @@
     const audio = $("#audioEl");
     audio.src = url;
     audio.play().catch(() => showToast("Toca Play para iniciar audio"));
-    $("#mmPoster").src = item.poster || "assets/bg_obsidian.jpg";
+    const poster = item.poster || "assets/bg_obsidian.jpg";
+    $("#mmPoster").src = poster;
     $("#mmTitle").textContent = item.title || "Sin título";
     $("#mmArtist").textContent = item.artist || item.srcLabel || "EclipseMusic";
-    $("#mmToggle").textContent = "❚❚";
+    $("#msPoster").src = poster;
+    $("#msTitle").textContent = item.title || "Sin título";
+    $("#msArtist").textContent = item.artist || item.srcLabel || "EclipseMusic";
+    $("#msSourceBadge").textContent = item.srcLabel || "ECLIPSEMUSIC";
+    $("#musicBackdrop").style.backgroundImage = `url("${poster}")`;
     $("#miniMusic").classList.remove("hidden");
     $("#contentArea").classList.add("withMiniMusic");
+    syncMusicUi();
+    if (openStage) openMusicOverlay();
   }
 
   async function openLyricsModal() {
@@ -1406,6 +1713,7 @@
       showToast("Este juego no tiene URL ejecutable aún.");
       return;
     }
+    stopAllMediaExcept("arcade");
     state.arcadeOpen = true;
     $("#arcadeTitle").textContent = g.title || "EclipseArcade";
     $("#arcadeExternalLink").href = url;
@@ -1521,7 +1829,7 @@
     else if (state.module === "settings") renderSettingsView();
   }
 
-  // ---------- Fullscreen Video Player (HLS.js + HTML5 + Resume) ----------
+  // ---------- Fullscreen Video Player (Minimalist Remote UX + Drawers) ----------
   function showPlayerStatus(msg) {
     const el = $("#playerStatusBanner");
     if (!msg) { el.classList.add("hidden"); return; }
@@ -1529,16 +1837,94 @@
     el.classList.remove("hidden");
   }
 
+  function flashAction(text, ms = 700) {
+    const el = $("#playerActionFlash");
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove("hidden");
+    clearTimeout(state.flashTimer);
+    state.flashTimer = setTimeout(() => el.classList.add("hidden"), ms);
+  }
+
+  function showSeekPreview(sec) {
+    const pill = $("#seekPreviewPill");
+    const v = $("#videoEl");
+    if (!pill || !v || !isFinite(v.duration) || v.duration <= 0) return;
+    const pct = Math.max(2, Math.min(98, (sec / v.duration) * 100));
+    pill.style.left = `${pct}%`;
+    pill.textContent = fmtTime(sec);
+    pill.classList.remove("hidden");
+    clearTimeout(state.seekPreviewTimer);
+    state.seekPreviewTimer = setTimeout(() => pill.classList.add("hidden"), 1100);
+  }
+
+  function showPlayerHud(focusId = null) {
+    state.playerHudVisible = true;
+    updateClocks();
+    $("#playerTopHud").classList.remove("idle");
+    $("#playerBottomHud").classList.remove("idle");
+    if (focusId) {
+      const target = document.getElementById(focusId);
+      if (target && isVisible(target)) target.focus();
+    }
+    bumpHud();
+  }
+
+  function hidePlayerHud() {
+    state.playerHudVisible = false;
+    clearTimeout(state.hudTimer);
+    $("#playerTopHud").classList.add("idle");
+    $("#playerBottomHud").classList.add("idle");
+  }
+
   function bumpHud() {
+    if (!state.playerOpen) return;
+    state.playerHudVisible = true;
     $("#playerTopHud").classList.remove("idle");
     $("#playerBottomHud").classList.remove("idle");
     clearTimeout(state.hudTimer);
     state.hudTimer = setTimeout(() => {
-      if (state.playerOpen && !$("#videoEl").paused) {
-        $("#playerTopHud").classList.add("idle");
-        $("#playerBottomHud").classList.add("idle");
+      if (state.playerOpen && !state.playerDrawerOpen && !$("#videoEl").paused) {
+        hidePlayerHud();
       }
-    }, 4500);
+    }, 3800);
+  }
+
+  function hasNextEp() {
+    return !state.playerIsLive && state.playerEpIdx >= 0 && state.playerEpIdx < state.playerEps.length - 1;
+  }
+
+  function playNextEpisode() {
+    dismissNextEpBanner();
+    if (!hasNextEp()) return;
+    const nextIdx = state.playerEpIdx + 1;
+    resolveAndPlay(state.playerEps[nextIdx], state.playerEps, nextIdx);
+  }
+
+  function showNextEpBanner() {
+    if (!hasNextEp() || state.nextEpDismissed) return;
+    if (!$("#nextEpBanner").classList.contains("hidden")) return;
+    const next = state.playerEps[state.playerEpIdx + 1];
+    state.nextEpSec = 10;
+    $("#nextEpTitle").textContent = next.epTitle || next.title || `Episodio ${state.playerEpIdx + 2}`;
+    $("#nextEpCount").textContent = String(state.nextEpSec);
+    $("#nextEpBanner").classList.remove("hidden");
+    clearInterval(state.nextEpTimer);
+    state.nextEpTimer = setInterval(() => {
+      state.nextEpSec--;
+      if (state.nextEpSec <= 0) {
+        playNextEpisode();
+      } else {
+        $("#nextEpCount").textContent = String(state.nextEpSec);
+      }
+    }, 1000);
+  }
+
+  function dismissNextEpBanner() {
+    clearInterval(state.nextEpTimer);
+    state.nextEpTimer = null;
+    state.nextEpDismissed = true;
+    $("#nextEpBanner").classList.add("hidden");
   }
 
   function updatePlayerWatchedBtn() {
@@ -1546,7 +1932,163 @@
     if (state.playerIsLive) { b.classList.add("hidden"); return; }
     b.classList.remove("hidden");
     const bi = getBadgeInfo(state.playerItem);
-    b.textContent = bi && bi.cls === "watched" ? "Marcar Viendo" : "Marcar Visto";
+    b.textContent = bi && bi.cls === "watched" ? "↺ Viendo" : "✓ Visto";
+  }
+
+  function cycleAspect() {
+    const modes = [
+      { id: "contain", label: "▢ Ajustar" },
+      { id: "cover", label: "▢ Llenar" },
+      { id: "fill", label: "▢ Estirar" }
+    ];
+    const idx = modes.findIndex((m) => m.id === state.playerAspect);
+    const next = modes[(idx + 1) % modes.length];
+    state.playerAspect = next.id;
+    $("#videoEl").style.objectFit = next.id;
+    $("#plAspectBtn").textContent = next.label;
+    flashAction(next.label.replace("▢ ", ""), 800);
+  }
+
+  function openPlayerDrawer(mode) {
+    const d = $("#playerDrawer");
+    const video = $("#videoEl");
+    state.playerDrawerMode = mode;
+    state.playerDrawerOpen = true;
+    clearTimeout(state.hudTimer);
+
+    if (mode === "guide") {
+      const list = state.playerLiveList || [];
+      d.innerHTML = `<div class="drawerHead"><h3>Guía de canales (${list.length})</h3><button class="pillBtn sm focusable" id="drClose" type="button">Cerrar</button></div>`;
+      list.slice(0, 120).forEach((ch, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `drawerItem focusable ${idx === state.playerLiveIdx ? "active" : ""}`;
+        b.innerHTML = `<span>${idx + 1}. ${esc(ch.name)}</span><small style="opacity:.65">LIVE</small>`;
+        b.addEventListener("click", () => {
+          closePlayerDrawer();
+          openLiveChannel(list, idx);
+        });
+        d.appendChild(b);
+      });
+    } else if (mode === "episodes") {
+      const eps = state.playerEps || [];
+      d.innerHTML = `<div class="drawerHead"><h3>Episodios (${eps.length})</h3><button class="pillBtn sm focusable" id="drClose" type="button">Cerrar</button></div>`;
+      eps.forEach((ep, idx) => {
+        const bi = getBadgeInfo(ep);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `drawerItem focusable ${idx === state.playerEpIdx ? "active" : ""}`;
+        b.innerHTML = `<span>${esc(ep.epTitle || ep.title || `Ep ${idx + 1}`)}</span><small style="opacity:.7">${bi ? esc(bi.label) : ""}</small>`;
+        b.addEventListener("click", () => {
+          closePlayerDrawer();
+          resolveAndPlay(ep, eps, idx);
+        });
+        d.appendChild(b);
+      });
+    } else {
+      d.innerHTML = `<div class="drawerHead"><h3>Audio, Subtítulos y Video</h3><button class="pillBtn sm focusable" id="drClose" type="button">Cerrar</button></div>`;
+      // Mute / Audio
+      const muteBtn = document.createElement("button");
+      muteBtn.type = "button";
+      muteBtn.className = `drawerItem focusable ${video.muted ? "active" : ""}`;
+      muteBtn.innerHTML = `<span>Sonido</span><strong>${video.muted ? "Silenciado" : "Activo"}</strong>`;
+      muteBtn.addEventListener("click", () => {
+        video.muted = !video.muted;
+        openPlayerDrawer("settings");
+      });
+      d.appendChild(muteBtn);
+
+      // Quality / Mirror sources
+      if (state.playerQueue.length > 1) {
+        d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Fuente / Calidad</div>`);
+        state.playerQueue.forEach((q, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `drawerItem focusable ${i === state.playerQIdx ? "active" : ""}`;
+          b.innerHTML = `<span>${esc(q.q || `Opción ${i + 1}`)}</span><span>${i === state.playerQIdx ? "✓" : ""}</span>`;
+          b.addEventListener("click", () => {
+            state.playerQIdx = i;
+            loadVideoSource(q.url, state.playerItem.videoType);
+            openPlayerDrawer("settings");
+          });
+          d.appendChild(b);
+        });
+      }
+
+      // HLS Audio tracks (dual audio)
+      if (state.hls && Array.isArray(state.hls.audioTracks) && state.hls.audioTracks.length > 1) {
+        d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Pista de Audio</div>`);
+        state.hls.audioTracks.forEach((tr, i) => {
+          const active = state.hls.audioTrack === i;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `drawerItem focusable ${active ? "active" : ""}`;
+          b.innerHTML = `<span>${esc(tr.name || tr.lang || `Audio ${i + 1}`)}</span><span>${active ? "✓" : ""}</span>`;
+          b.addEventListener("click", () => {
+            state.hls.audioTrack = i;
+            openPlayerDrawer("settings");
+          });
+          d.appendChild(b);
+        });
+      }
+
+      // Subtitles
+      const tracks = Array.from(video.textTracks || []);
+      if (tracks.length) {
+        d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Subtítulos</div>`);
+        const off = document.createElement("button");
+        off.type = "button";
+        off.className = `drawerItem focusable ${state.playerSubIdx === -1 ? "active" : ""}`;
+        off.innerHTML = `<span>Desactivados</span><span>${state.playerSubIdx === -1 ? "✓" : ""}</span>`;
+        off.addEventListener("click", () => {
+          state.playerSubIdx = -1;
+          tracks.forEach((t) => { t.mode = "disabled"; });
+          openPlayerDrawer("settings");
+        });
+        d.appendChild(off);
+        tracks.forEach((t, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `drawerItem focusable ${state.playerSubIdx === i ? "active" : ""}`;
+          b.innerHTML = `<span>${esc(t.label || t.language || `Sub ${i + 1}`)}</span><span>${state.playerSubIdx === i ? "✓" : ""}</span>`;
+          b.addEventListener("click", () => {
+            state.playerSubIdx = i;
+            tracks.forEach((tt, j) => { tt.mode = j === i ? "showing" : "disabled"; });
+            openPlayerDrawer("settings");
+          });
+          d.appendChild(b);
+        });
+      }
+
+      // Playback Speed (VOD)
+      if (!state.playerIsLive) {
+        d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Velocidad</div>`);
+        [0.75, 1, 1.25, 1.5].forEach((spd) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `drawerItem focusable ${state.playerSpeed === spd ? "active" : ""}`;
+          b.innerHTML = `<span>${spd}x</span><span>${state.playerSpeed === spd ? "✓" : ""}</span>`;
+          b.addEventListener("click", () => {
+            state.playerSpeed = spd;
+            video.playbackRate = spd;
+            openPlayerDrawer("settings");
+          });
+          d.appendChild(b);
+        });
+      }
+    }
+
+    const closeBtn = d.querySelector("#drClose");
+    if (closeBtn) closeBtn.addEventListener("click", closePlayerDrawer);
+    d.classList.remove("hidden");
+    const first = d.querySelector(".drawerItem.active") || d.querySelector(".focusable");
+    if (first) first.focus();
+  }
+
+  function closePlayerDrawer() {
+    state.playerDrawerOpen = false;
+    $("#playerDrawer").classList.add("hidden");
+    if (state.playerOpen) bumpHud();
   }
 
   function destroyHls() {
@@ -1557,8 +2099,13 @@
   }
 
   function openVideoPlayer(item, queue, subs = [], epList = [], epIdx = -1) {
+    // Mutual exclusion: starting video/live always stops music & arcade
+    stopAllMediaExcept("video");
     const video = $("#videoEl");
     destroyHls();
+    dismissNextEpBanner();
+    state.nextEpDismissed = false;
+    closePlayerDrawer();
     state.playerOpen = true;
     state.playerItem = item;
     state.playerQueue = queue;
@@ -1567,6 +2114,9 @@
     state.playerSubIdx = -1;
     state.playerEps = epList || [];
     state.playerEpIdx = epIdx;
+    state.playerSpeed = 1;
+    video.playbackRate = 1;
+    video.style.objectFit = state.playerAspect;
 
     if (!state.playerIsLive) {
       const prev = findHistoryEntry(item);
@@ -1583,12 +2133,16 @@
     $("#plBackBtn").classList.toggle("hidden", state.playerIsLive);
     $("#plFwdBtn").classList.toggle("hidden", state.playerIsLive);
     $("#plPrevBtn").classList.toggle("hidden", !state.playerIsLive && epIdx <= 0);
-    $("#plNextBtn").classList.toggle("hidden", !state.playerIsLive && (epIdx < 0 || epIdx >= epList.length - 1));
-    $("#plQualityBtn").classList.toggle("hidden", queue.length <= 1);
-    $("#plSubBtn").classList.toggle("hidden", !state.playerSubs.length);
+    $("#plNextBtn").classList.toggle("hidden", !state.playerIsLive && !hasNextEp());
+    $("#plGuideBtn").classList.toggle("hidden", !state.playerIsLive);
+    $("#playerDrawerBtnTop").classList.toggle("hidden", !state.playerIsLive);
+    $("#plEpsBtn").classList.toggle("hidden", state.playerIsLive || epList.length <= 1);
+    $("#playerHint").textContent = state.playerIsLive
+      ? "↑/↓: cambiar canal · →: Guía · OK: Pausa · Atrás: ocultar / salir"
+      : "OK: Pausa · ←/→: -10s / +10s · ↑/↓: controles · Atrás: ocultar / salir";
     updatePlayerWatchedBtn();
+    updateClocks();
 
-    // Remove previous track tags
     $$("track", video).forEach((t) => t.remove());
     state.playerSubs.forEach((s, i) => {
       if (!s.url) return;
@@ -1600,8 +2154,7 @@
     });
 
     loadVideoSource(queue[0].url, item.videoType);
-    bumpHud();
-    $("#plPlayBtn").focus();
+    showPlayerHud(state.playerIsLive ? "plGuideBtn" : "plPlayBtn");
   }
 
   function loadVideoSource(url, videoType) {
@@ -1634,30 +2187,54 @@
     }
   }
 
-  function toggleVideoPlay() {
+  function setVideoPlaying(shouldPlay) {
     const v = $("#videoEl");
-    if (v.paused) v.play().catch(() => {});
+    if (shouldPlay) v.play().catch(() => {});
     else v.pause();
-    $("#plPlayBtn").textContent = v.paused ? "Reproducir" : "Pausa";
-    bumpHud();
+    $("#plPlayBtn").textContent = v.paused ? "▶ Reproducir" : "❚❚ Pausa";
+    flashAction(v.paused ? "❚❚" : "▶", 600);
+    if (v.paused) showPlayerHud("plPlayBtn");
+    else bumpHud();
   }
 
-  function closePlayer() {
+  function toggleVideoPlay(showFlash = false) {
+    const v = $("#videoEl");
+    const wantPlay = v.paused;
+    setVideoPlaying(wantPlay);
+    if (!showFlash) $("#playerActionFlash").classList.add("hidden");
+  }
+
+  function seekVideoBy(deltaSec, flash = true) {
+    const v = $("#videoEl");
+    if (state.playerIsLive || !isFinite(v.duration) || v.duration <= 0) return;
+    const next = Math.max(0, Math.min(v.duration, (v.currentTime || 0) + deltaSec));
+    v.currentTime = next;
+    $("#playerTimeCur").textContent = fmtTime(next);
+    $("#playerSeek").value = String((next / v.duration) * 100);
+    showSeekPreview(next);
+    if (flash) flashAction(deltaSec > 0 ? `+${deltaSec}s ⏩` : `⏪ ${deltaSec}s`, 650);
+  }
+
+  function closePlayer(silent = false) {
     const v = $("#videoEl");
     if (!state.playerIsLive && state.playerItem && v.currentTime > 5) {
       upsertHistory(state.playerItem, v.currentTime, v.duration || 0, null);
       pushProfileCloud();
     }
+    dismissNextEpBanner();
+    closePlayerDrawer();
     destroyHls();
     v.pause();
     v.removeAttribute("src");
-    v.load();
+    try { v.load(); } catch { /* ignore */ }
     state.playerOpen = false;
     state.playerIsLive = false;
+    state.playerHudVisible = false;
     clearTimeout(state.hudTimer);
     $("#playerOverlay").classList.add("hidden");
+    $("#liveZapBanner").classList.add("hidden");
     showPlayerStatus("");
-    if (state.module === "home" || state.module === "library") renderCurrentView();
+    if (!silent && (state.module === "home" || state.module === "library")) renderCurrentView();
   }
 
   // ---------- Wire Global Events ----------
@@ -1685,13 +2262,18 @@
     const video = $("#videoEl");
     video.addEventListener("playing", () => {
       showPlayerStatus("");
-      $("#plPlayBtn").textContent = "Pausa";
+      $("#plPlayBtn").textContent = "❚❚ Pausa";
       if (state.playerPendingSeek > 0 && isFinite(video.duration) && video.duration > 30) {
         const s = Math.min(state.playerPendingSeek, video.duration - 10);
         video.currentTime = s;
         showToast(`Reanudado en ${fmtTime(s)}`);
         state.playerPendingSeek = 0;
       }
+      bumpHud();
+    });
+    video.addEventListener("pause", () => {
+      $("#plPlayBtn").textContent = "▶ Reproducir";
+      if (state.playerOpen) showPlayerHud();
     });
     video.addEventListener("waiting", () => showPlayerStatus("Buffering..."));
     video.addEventListener("error", () => showPlayerStatus("Error al reproducir este enlace."));
@@ -1701,7 +2283,16 @@
       const dur = video.duration || 0;
       $("#playerTimeCur").textContent = fmtTime(cur);
       $("#playerTimeDur").textContent = fmtTime(dur);
-      if (dur > 0) $("#playerSeek").value = String((cur / dur) * 100);
+      if (dur > 0) {
+        $("#playerSeek").value = String((cur / dur) * 100);
+        if (video.buffered && video.buffered.length) {
+          const end = video.buffered.end(video.buffered.length - 1);
+          $("#seekBufferedBar").style.width = `${Math.min(100, (end / dur) * 100)}%`;
+        }
+        if (dur > 60 && dur - cur <= 25 && hasNextEp()) {
+          showNextEpBanner();
+        }
+      }
       if (Date.now() - state.playerLastSave > 15000 && cur > 5) {
         state.playerLastSave = Date.now();
         upsertHistory(state.playerItem, cur, dur, null);
@@ -1712,87 +2303,112 @@
       if (!state.playerIsLive && state.playerItem) {
         upsertHistory(state.playerItem, video.duration || 100, video.duration || 100, true);
         pushProfileCloud();
-        showToast("Episodio marcado como VISTO");
+        if (hasNextEp()) {
+          showNextEpBanner();
+        } else {
+          showToast("Episodio marcado como VISTO");
+        }
       }
     });
 
-    $("#playerCloseBtn").addEventListener("click", closePlayer);
-    $("#plPlayBtn").addEventListener("click", toggleVideoPlay);
-    $("#plBackBtn").addEventListener("click", () => { video.currentTime = Math.max(0, video.currentTime - 15); bumpHud(); });
-    $("#plFwdBtn").addEventListener("click", () => { video.currentTime = Math.min(video.duration || 99999, video.currentTime + 15); bumpHud(); });
+    $("#playerCloseBtn").addEventListener("click", () => closePlayer());
+    $("#playerDrawerBtnTop").addEventListener("click", () => openPlayerDrawer("guide"));
+    $("#plPlayBtn").addEventListener("click", () => toggleVideoPlay(true));
+    $("#plBackBtn").addEventListener("click", () => { seekVideoBy(-10, true); bumpHud(); });
+    $("#plFwdBtn").addEventListener("click", () => { seekVideoBy(10, true); bumpHud(); });
     $("#plPrevBtn").addEventListener("click", () => {
       if (state.playerIsLive) zapLive(-1);
       else if (state.playerEpIdx > 0) resolveAndPlay(state.playerEps[state.playerEpIdx - 1], state.playerEps, state.playerEpIdx - 1);
     });
     $("#plNextBtn").addEventListener("click", () => {
       if (state.playerIsLive) zapLive(1);
-      else if (state.playerEpIdx >= 0 && state.playerEpIdx < state.playerEps.length - 1) resolveAndPlay(state.playerEps[state.playerEpIdx + 1], state.playerEps, state.playerEpIdx + 1);
+      else if (hasNextEp()) playNextEpisode();
     });
-    $("#plQualityBtn").addEventListener("click", () => {
-      if (state.playerQueue.length <= 1) return;
-      state.playerQIdx = (state.playerQIdx + 1) % state.playerQueue.length;
-      const q = state.playerQueue[state.playerQIdx];
-      showToast(`Calidad: ${q.q}`);
-      loadVideoSource(q.url, state.playerItem.videoType);
-    });
-    $("#plSubBtn").addEventListener("click", () => {
-      const tracks = Array.from(video.textTracks || []);
-      if (!tracks.length) return;
-      state.playerSubIdx = (state.playerSubIdx + 1) >= tracks.length ? -1 : state.playerSubIdx + 1;
-      tracks.forEach((t, i) => { t.mode = i === state.playerSubIdx ? "showing" : "disabled"; });
-      showToast(state.playerSubIdx === -1 ? "Subtítulos OFF" : `Subtítulos: ${tracks[state.playerSubIdx].label}`);
-    });
+    $("#plGuideBtn").addEventListener("click", () => openPlayerDrawer("guide"));
+    $("#plEpsBtn").addEventListener("click", () => openPlayerDrawer("episodes"));
+    $("#plSettingsBtn").addEventListener("click", () => openPlayerDrawer("settings"));
+    $("#plAspectBtn").addEventListener("click", () => { cycleAspect(); bumpHud(); });
     $("#plWatchedBtn").addEventListener("click", () => {
       if (state.playerItem) { toggleWatched(state.playerItem); updatePlayerWatchedBtn(); }
     });
-    $("#plMuteBtn").addEventListener("click", (e) => {
-      video.muted = !video.muted;
-      e.currentTarget.textContent = video.muted ? "Silencio" : "Audio";
-    });
+    $("#nextEpPlayBtn").addEventListener("click", playNextEpisode);
+    $("#nextEpCancelBtn").addEventListener("click", dismissNextEpBanner);
     $("#playerSeek").addEventListener("input", (e) => {
       const dur = video.duration || 0;
-      if (dur > 0) video.currentTime = (Number(e.target.value) / 100) * dur;
+      if (dur > 0) {
+        const t = (Number(e.target.value) / 100) * dur;
+        video.currentTime = t;
+        showSeekPreview(t);
+      }
       bumpHud();
     });
     $("#playerOverlay").addEventListener("mousemove", bumpHud);
 
-    // Arcade close
+    // Arcade controls
     $("#arcadeCloseBtn").addEventListener("click", closeArcade);
-
-    // Mini Music events
-    const audio = $("#audioEl");
-    audio.addEventListener("timeupdate", () => {
-      if (audio.duration > 0) {
-        $("#mmBarFill").style.width = `${Math.min(100, (audio.currentTime / audio.duration) * 100)}%`;
+    $("#arcadeReloadBtn").addEventListener("click", () => {
+      const f = $("#arcadeFrame");
+      if (f && f.src && f.src !== "about:blank") {
+        const u = f.src;
+        f.src = "about:blank";
+        setTimeout(() => { f.src = u; }, 80);
       }
+    });
+
+    // Mini & Fullscreen EclipseMusic events
+    const audio = $("#audioEl");
+    audio.addEventListener("play", syncMusicUi);
+    audio.addEventListener("pause", syncMusicUi);
+    audio.addEventListener("timeupdate", () => {
+      const cur = audio.currentTime || 0;
+      const dur = audio.duration || 0;
+      if (dur > 0) {
+        const pct = Math.min(100, (cur / dur) * 100);
+        $("#mmBarFill").style.width = `${pct}%`;
+        $("#msSeek").value = String(pct);
+      }
+      $("#msTimeCur").textContent = fmtTime(cur);
+      $("#msTimeDur").textContent = fmtTime(dur);
     });
     audio.addEventListener("ended", () => {
-      if (state.musicQueue.length > 1) {
-        const next = (state.musicIdx + 1) % state.musicQueue.length;
-        playMusicItem(state.musicQueue[next], state.musicQueue, next);
+      if (state.musicRepeat === "one" && state.musicTrack) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      } else if (state.musicRepeat === "off") {
+        syncMusicUi();
+      } else if (state.musicQueue.length > 1) {
+        playMusicDelta(1);
       }
     });
-    $("#mmToggle").addEventListener("click", () => {
-      if (audio.paused) { audio.play().catch(() => {}); $("#mmToggle").textContent = "❚❚"; }
-      else { audio.pause(); $("#mmToggle").textContent = "▶"; }
-    });
-    $("#mmPrev").addEventListener("click", () => {
-      if (!state.musicQueue.length) return;
-      const prev = (state.musicIdx - 1 + state.musicQueue.length) % state.musicQueue.length;
-      playMusicItem(state.musicQueue[prev], state.musicQueue, prev);
-    });
-    $("#mmNext").addEventListener("click", () => {
-      if (!state.musicQueue.length) return;
-      const next = (state.musicIdx + 1) % state.musicQueue.length;
-      playMusicItem(state.musicQueue[next], state.musicQueue, next);
-    });
+    $("#mmExpandBtn").addEventListener("click", openMusicOverlay);
+    $("#mmExpandIcon").addEventListener("click", openMusicOverlay);
+    $("#mmToggle").addEventListener("click", toggleMusicPlay);
+    $("#mmPrev").addEventListener("click", () => playMusicDelta(-1));
+    $("#mmNext").addEventListener("click", () => playMusicDelta(1));
     $("#mmLyrics").addEventListener("click", openLyricsModal);
-    $("#mmClose").addEventListener("click", () => {
-      audio.pause();
-      audio.removeAttribute("src");
-      $("#miniMusic").classList.add("hidden");
-      $("#contentArea").classList.remove("withMiniMusic");
+    $("#mmClose").addEventListener("click", () => stopMusicPlayback(true));
+
+    $("#msMinimizeBtn").addEventListener("click", closeMusicOverlay);
+    $("#msStopBtn").addEventListener("click", () => { stopMusicPlayback(true); closeMusicOverlay(); });
+    $("#msPlayBtn").addEventListener("click", toggleMusicPlay);
+    $("#msPrevBtn").addEventListener("click", () => playMusicDelta(-1));
+    $("#msNextBtn").addEventListener("click", () => playMusicDelta(1));
+    $("#msShuffleBtn").addEventListener("click", () => { state.musicShuffle = !state.musicShuffle; syncMusicUi(); });
+    $("#msRepeatBtn").addEventListener("click", () => {
+      const order = ["list", "one", "off"];
+      state.musicRepeat = order[(order.indexOf(state.musicRepeat) + 1) % order.length];
+      syncMusicUi();
     });
+    $("#msLyricsBtn").addEventListener("click", openLyricsModal);
+    $("#msQueueBtn").addEventListener("click", openMusicDrawer);
+    $("#msMuteBtn").addEventListener("click", () => { audio.muted = !audio.muted; syncMusicUi(); });
+    $("#msSeek").addEventListener("input", (e) => {
+      if (audio.duration > 0) audio.currentTime = (Number(e.target.value) / 100) * audio.duration;
+    });
+
+    // Periodic clock update
+    updateClocks();
+    setInterval(updateClocks, 20000);
 
     // Close modals clicking backdrop
     ["#detailModal", "#lyricsModal"].forEach((sel) => {
