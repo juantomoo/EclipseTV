@@ -124,7 +124,7 @@ def main():
     # 8. Align & sign
     aligned_apk = BUILD_DIR / "aligned.apk"
     DIST_DIR.mkdir(parents=True, exist_ok=True)
-    final_apk = DIST_DIR / "EclipseTV-android-tv-v0.2.2.apk"
+    final_apk = DIST_DIR / "EclipseTV-android-tv-v0.2.3.apk"
     run([BUILD_TOOLS / "zipalign", "-f", "4", unsigned_apk, aligned_apk])
     run([
         BUILD_TOOLS / "apksigner",

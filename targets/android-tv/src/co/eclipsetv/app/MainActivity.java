@@ -24,6 +24,8 @@ public class MainActivity extends Activity {
     private static final String TAG = "EclipseTV";
     private WebView webView;
     private long lastBackExitMs = 0L;
+    private volatile boolean arcadeCaptureActive = false;
+    private volatile boolean arcadeDirectMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,10 +108,98 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void emitArcadeKey(final String code) {
+        final String script = "window.__eclipseArcadeKey && window.__eclipseArcadeKey('" + code + "');";
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) webView.evaluateJavascript(script, null);
+            }
+        });
+    }
+
+    private String mapArcadeSystemKey(int keyCode) {
+        // Leave POWER, SLEEP, WAKEUP, HOME, APP_SWITCH and BACK completely free!
+        // Note: TCL Android TV PhoneWindowManager intercepts VOL+/VOL-/MUTE globally before apps,
+        // so CH+/CH-, Media keys, Info/Guide/Captions and Color keys are the reliable hardware buttons.
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_CHANNEL_UP:
+            case KeyEvent.KEYCODE_PAGE_UP:
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY:
+            case KeyEvent.KEYCODE_MEDIA_PAUSE:
+            case KeyEvent.KEYCODE_BUTTON_START:
+            case KeyEvent.KEYCODE_PROG_GREEN:
+                return "NUM3"; // Start / Pausa / Atari F2
+            case KeyEvent.KEYCODE_CHANNEL_DOWN:
+            case KeyEvent.KEYCODE_PAGE_DOWN:
+            case KeyEvent.KEYCODE_MEDIA_REWIND:
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+            case KeyEvent.KEYCODE_PROG_RED:
+            case KeyEvent.KEYCODE_BUTTON_B:
+                return "NUM1"; // B / Acción secundaria / Color Atari
+            case KeyEvent.KEYCODE_INFO:
+            case KeyEvent.KEYCODE_GUIDE:
+            case KeyEvent.KEYCODE_CAPTIONS:
+            case KeyEvent.KEYCODE_PROG_BLUE:
+            case KeyEvent.KEYCODE_BUTTON_SELECT:
+                return "NUM2"; // Select / Modo / Atari F1
+            case KeyEvent.KEYCODE_PROG_YELLOW:
+                return "NUM7"; // Reset / Abrir puerta Wolf3D
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
+            case KeyEvent.KEYCODE_MEDIA_NEXT:
+            case KeyEvent.KEYCODE_BUTTON_X:
+            case KeyEvent.KEYCODE_BUTTON_Y:
+                return "NUM4"; // B2 / Fuego / Correr
+            case KeyEvent.KEYCODE_BUTTON_A:
+                return "OK";
+            default:
+                return null;
+        }
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            int code = event.getKeyCode();
+        int code = event.getKeyCode();
+        int action = event.getAction();
+        // NEVER intercept Power, Sleep, Wakeup, Home or Recent Apps
+        if (code == KeyEvent.KEYCODE_POWER
+                || code == KeyEvent.KEYCODE_SLEEP
+                || code == KeyEvent.KEYCODE_WAKEUP
+                || code == KeyEvent.KEYCODE_HOME
+                || code == KeyEvent.KEYCODE_APP_SWITCH) {
+            return super.dispatchKeyEvent(event);
+        }
+
+        // Capture minimalist TCL remote keys while actively playing inside EclipseArcade
+        if (arcadeCaptureActive && code != KeyEvent.KEYCODE_BACK) {
+            if (code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_SETTINGS) {
+                if (action == KeyEvent.ACTION_DOWN) emitJsKey("ContextMenu", false);
+                return true;
+            }
+            String mapped = mapArcadeSystemKey(code);
+            if (mapped != null) {
+                if (action == KeyEvent.ACTION_DOWN) {
+                    emitArcadeKey(mapped);
+                    Log.i(TAG, "[ARCADE_KEY] keyCode=" + code + " -> " + mapped);
+                }
+                return true; // Consume DOWN and UP so Android volume HUD does NOT pop up
+            }
+            if (!arcadeDirectMode) {
+                String dpad = null;
+                if (code == KeyEvent.KEYCODE_DPAD_UP) dpad = "UP";
+                else if (code == KeyEvent.KEYCODE_DPAD_DOWN) dpad = "DOWN";
+                else if (code == KeyEvent.KEYCODE_DPAD_LEFT) dpad = "LEFT";
+                else if (code == KeyEvent.KEYCODE_DPAD_RIGHT) dpad = "RIGHT";
+                else if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) dpad = "OK";
+                if (dpad != null) {
+                    if (action == KeyEvent.ACTION_DOWN) emitArcadeKey(dpad);
+                    return true;
+                }
+            }
+        }
+
+        if (action == KeyEvent.ACTION_DOWN) {
             boolean repeat = event.getRepeatCount() > 0;
             if (code == KeyEvent.KEYCODE_BACK) {
                 webView.evaluateJavascript(
@@ -184,7 +274,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "0.2.2-android-tv";
+            return "0.2.3-android-tv";
+        }
+
+        @JavascriptInterface
+        public void setArcadeCapture(boolean active, boolean directMode) {
+            arcadeCaptureActive = active;
+            arcadeDirectMode = directMode;
+            Log.i(TAG, "[ARCADE_CAPTURE] active=" + active + " direct=" + directMode);
         }
 
         @JavascriptInterface

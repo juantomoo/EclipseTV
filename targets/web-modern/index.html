@@ -324,11 +324,15 @@
 
   <!-- Embedded Arcade Overlay -->
   <div id="arcadeOverlay" class="playerOverlay hidden" role="dialog" aria-modal="true">
-    <div id="arcadeHintBadge" class="arcadeHintBadge hidden">Atrás: Menú · Flechas/OK: Jugar</div>
+    <div id="arcadeHintBadge" class="arcadeHintBadge hidden">OK: A · CH-/Rew: B · CH+/Play: Start · Info/Azul: Select · Atrás: Menú</div>
     <div id="arcadeTopBar" class="arcadeBar hidden">
       <strong id="arcadeTitle">EclipseArcade</strong>
       <div class="arcadeBarBtns">
         <button id="arcadeResumeBtn" class="pillBtn primary sm focusable" type="button">Reanudar</button>
+        <button id="arcadeSendStartBtn" class="pillBtn sm glass focusable" type="button">Start</button>
+        <button id="arcadeSendSelectBtn" class="pillBtn sm glass focusable" type="button">Select</button>
+        <button id="arcadeSendBBtn" class="pillBtn sm glass focusable" type="button">B</button>
+        <button id="arcadeSysKeysBtn" class="pillBtn sm glass focusable" type="button">CH/Media: Juego</button>
         <button id="arcadeModeBtn" class="pillBtn sm glass focusable" type="button">Control: Remoto</button>
         <a id="arcadeExternalLink" class="pillBtn sm glass focusable" target="_blank" rel="noopener">Externo</a>
         <button id="arcadeReloadBtn" class="pillBtn sm glass focusable" type="button">Reiniciar</button>

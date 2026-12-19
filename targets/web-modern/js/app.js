@@ -131,6 +131,9 @@
     lyricsReqSeq: 0,
     lyricsReturnFocusId: "",
     audioRetryKey: "",
+    audioRetryTimer: null,
+    audioRetryCount: 0,
+    audioTryTs: 0,
     activeMusicGenre: "",
     musicGenreCache: {},
     // Filters per module
@@ -152,6 +155,7 @@
     arcadeOpen: false,
     arcadeMenuOpen: false,
     arcadeDirectInput: false,
+    arcadeCaptureSysKeys: true,
     arcadeCurrentGame: null
   };
 
@@ -1034,7 +1038,11 @@
       btn.addEventListener("click", () => {
         const tid = btn.dataset.tab;
         state.subTab = tid;
-        if (tid !== "genres") state.activeMusicGenre = "";
+        if (tid === "genres") {
+          state.activeMusicGenre = state.filters.music.genre || "";
+        } else {
+          state.activeMusicGenre = "";
+        }
         state.heroIdx = 0;
         renderSubTabs(tid);
         renderCurrentView();
@@ -1221,7 +1229,10 @@
   }
 
   function clearModuleFilters(mod = state.module) {
-    if (mod === "music") state.filters.music = { genre: "", source: "", type: "", artist: "", year: "", sort: "priority" };
+    if (mod === "music") {
+      state.filters.music = { genre: "", source: "", type: "", artist: "", year: "", sort: "priority" };
+      state.activeMusicGenre = "";
+    }
     else if (mod === "live") state.filters.live = { region: "", access: "", sort: "default" };
     else if (mod === "arcade") state.filters.arcade = { system: "", compat: "", decade: "", players: "", sort: "default" };
     else if (mod === "library") state.filters.library = { status: "", type: "", source: "", sort: "recent" };
@@ -1462,6 +1473,9 @@
       b.textContent = lbl;
       b.addEventListener("click", () => {
         getModFilters(state.module)[def.key] = val;
+        if (state.module === "music" && def.key === "genre") {
+          state.activeMusicGenre = val;
+        }
         closeFilterModal();
         renderCurrentView();
       });
@@ -2237,7 +2251,7 @@
     const tab = state.subTab || "home";
     const area = $("#contentArea");
 
-    // Direct MusicMP3 Genre chip browsing when user selects a chip inside Géneros tab
+    // Direct MusicMP3 Genre browsing triggered from the dropdown Género filter pill (no duplicate chip ribbon)
     if (tab === "genres" && state.activeMusicGenre) {
       const gSlug = state.activeMusicGenre;
       const gChip = MUSIC_GENRE_CHIPS.find((c) => c.id === gSlug) || { label: gSlug };
@@ -2251,13 +2265,12 @@
         }
         const filtered = filterAndSortItems(items, "music");
         area.innerHTML = "";
-        area.appendChild(buildMusicGenreStrip());
         const hdr = document.createElement("div");
         hdr.className = "shelfHeader";
         hdr.innerHTML = `<h2>${esc(gChip.label)} · MusicMP3</h2><span>${filtered.length} álbumes</span>`;
         area.appendChild(hdr);
         if (!filtered.length) {
-          area.innerHTML += `<div class="emptyState"><strong>Sin álbumes con esos filtros</strong><span>Prueba otro género o limpia los filtros.</span></div>`;
+          area.innerHTML += `<div class="emptyState"><strong>Sin álbumes con esos filtros</strong><span>Elige otro género en el desplegable o limpia los filtros.</span></div>`;
         } else {
           const grid = document.createElement("div");
           grid.className = "mediaGrid";
@@ -2280,9 +2293,6 @@
     try {
       const data = await apiJson(`/music/hub?tab=${encodeURIComponent(tab)}`, { timeout: 20000 });
       area.innerHTML = "";
-      if (tab === "genres") {
-        area.appendChild(buildMusicGenreStrip());
-      }
       const shelves = data.shelves || [];
       const allItems = shelves.flatMap((sh) => sh.items || []);
       const filtering = hasActiveFilters("music");
@@ -2334,23 +2344,6 @@
     } catch (err) {
       renderError(err.message);
     }
-  }
-
-  function buildMusicGenreStrip() {
-    const strip = document.createElement("div");
-    strip.className = "genreChipStrip";
-    MUSIC_GENRE_CHIPS.forEach((g) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = `genreChip focusable ${g.priority ? "priority" : ""} ${state.activeMusicGenre === g.id ? "active" : ""}`;
-      b.textContent = g.priority ? `★ ${g.label}` : g.label;
-      b.addEventListener("click", () => {
-        state.activeMusicGenre = g.id;
-        renderMusicView();
-      });
-      strip.appendChild(b);
-    });
-    return strip;
   }
 
   async function renderMusicSearch(q) {
@@ -2439,11 +2432,13 @@
 
   function stopMusicPlayback(hideBar = true) {
     state.musicReqSeq++;
+    clearTimeout(state.audioRetryTimer);
+    state.audioRetryTimer = null;
+    state.audioRetryCount = 0;
     const audio = $("#audioEl");
     if (audio) {
       audio.pause();
       audio.removeAttribute("src");
-      try { audio.load(); } catch { /* ignore */ }
     }
     state.musicTrack = null;
     state.musicIsLive = false;
@@ -2557,10 +2552,36 @@
     if (wasOpen && state.musicOpen) focusEl($("#msQueueBtn"));
   }
 
+  function scheduleAudioRetry(reqSeq, baseUrl, reason) {
+    if (reqSeq !== state.musicReqSeq || !state.musicTrack || !baseUrl) return false;
+    if (state.audioRetryCount >= 2) return false;
+    state.audioRetryCount++;
+    const delay = state.audioRetryCount === 1 ? 400 : 900;
+    const cleanBase = baseUrl.replace(/([?&])_rt=\d+/, "").replace(/[?&]$/, "");
+    const sep = cleanBase.includes("?") ? "&" : "?";
+    const retryUrl = `${cleanBase}${sep}_rt=${state.audioRetryCount}`;
+    clearTimeout(state.audioRetryTimer);
+    sendDebugLog("AUDIO_RETRY", `try=${state.audioRetryCount} reason=${reason} idx=${state.musicIdx} title=${state.musicTrack.title || ""}`);
+    state.audioRetryTimer = setTimeout(() => {
+      if (reqSeq !== state.musicReqSeq || !state.musicTrack) return;
+      const audio = $("#audioEl");
+      if (!audio) return;
+      audio.src = retryUrl;
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => { /* error event handles further retry */ });
+      }
+    }, delay);
+    return true;
+  }
+
   async function playMusicItem(item, list = [], idx = 0, openStage = true) {
     if (!item) return;
     // Mutual exclusion: starting music closes active video/live/arcade
     stopAllMediaExcept("music");
+    clearTimeout(state.audioRetryTimer);
+    state.audioRetryTimer = null;
+    state.audioRetryCount = 0;
     const reqSeq = ++state.musicReqSeq;
     state.musicQueue = list.length ? list.filter((x) => x.type !== "playlist") : [item];
     state.musicIdx = idx >= 0 && idx < state.musicQueue.length
@@ -2591,28 +2612,19 @@
     state.musicLyricSynced = false;
     const audio = $("#audioEl");
     audio.preload = "auto";
-    audio.pause();
+    state.audioTryTs = Date.now();
+    // Avoid redundant audio.load() right before audio.play() (prevents Chromium AbortError / NotSupportedError race)
     audio.src = url;
-    try { audio.load(); } catch { /* ignore */ }
+    try { audio.currentTime = 0; } catch { /* ignore */ }
     sendDebugLog("AUDIO_PLAY_TRY", `idx=${state.musicIdx}/${state.musicQueue.length} src=${item.src || ""} artist=${item.artist || ""} title=${item.title || ""}`, url);
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch((err) => {
-        const ename = err && err.name || "ERR";
-        sendDebugLog("AUDIO_PLAY_CATCH", `${ename} idx=${state.musicIdx} title=${item.title || ""}: ${err && err.message || err}`);
+        if (reqSeq !== state.musicReqSeq) return;
+        const ename = (err && err.name) || "ERR";
+        sendDebugLog("AUDIO_PLAY_CATCH", `${ename} idx=${state.musicIdx} title=${item.title || ""}: ${(err && err.message) || err}`);
         if (ename === "AbortError") return;
-        // One graceful retry on initial transient failure (common on cold track 0)
-        const rk = `${state.musicIdx}:${url}`;
-        if (state.audioRetryKey !== rk) {
-          state.audioRetryKey = rk;
-          setTimeout(() => {
-            if (reqSeq !== state.musicReqSeq || !state.musicTrack) return;
-            const sep = url.includes("?") ? "&" : "?";
-            audio.src = `${url}${sep}_rt=1`;
-            try { audio.load(); } catch { /* ignore */ }
-            audio.play().catch(() => showToast("Pulsa OK en Reproducir para iniciar audio"));
-          }, 650);
-        } else {
+        if (!scheduleAudioRetry(reqSeq, url, ename)) {
           showToast("Pulsa OK en Reproducir para iniciar audio");
         }
       });
@@ -2801,14 +2813,35 @@
     }
   }
 
+  window.__eclipseArcadeKey = (code) => {
+    if (state.arcadeOpen && !state.arcadeMenuOpen && code) {
+      sendArcadeKey(String(code));
+    }
+  };
+
+  function syncArcadeNativeCapture() {
+    try {
+      if (window.EclipseNative && typeof window.EclipseNative.setArcadeCapture === "function") {
+        const active = Boolean(state.arcadeOpen && !state.arcadeMenuOpen && state.arcadeCaptureSysKeys);
+        window.EclipseNative.setArcadeCapture(active, Boolean(state.arcadeDirectInput));
+      }
+    } catch { /* ignore */ }
+  }
+
   function updateArcadeModeBtn() {
     const btn = $("#arcadeModeBtn");
+    const sysBtn = $("#arcadeSysKeysBtn");
     const badge = $("#arcadeHintBadge");
     if (btn) btn.textContent = state.arcadeDirectInput ? "Control: Directo" : "Control: Remoto";
+    if (sysBtn) sysBtn.textContent = state.arcadeCaptureSysKeys ? "CH/Media: Juego" : "CH/Media: TV";
     if (badge) {
-      badge.textContent = state.arcadeDirectInput
-        ? "Atrás: Menú · Control directo activo"
-        : "Atrás: Menú · Flechas/OK: Jugar · 1/4: B · 3/9: Start";
+      if (state.arcadeDirectInput) {
+        badge.textContent = "Control directo · Atrás: Menú";
+      } else if (state.arcadeCaptureSysKeys) {
+        badge.textContent = "OK: A · CH-/Rew: B · CH+/Play: Start · Info/Azul: Select · Atrás: Menú";
+      } else {
+        badge.textContent = "Flechas/OK: Jugar · Atrás: Menú (Start/Select)";
+      }
     }
   }
 
@@ -2818,6 +2851,7 @@
     const badge = $("#arcadeHintBadge");
     if (bar) bar.classList.toggle("hidden", !state.arcadeMenuOpen);
     if (badge) badge.classList.toggle("hidden", state.arcadeMenuOpen);
+    syncArcadeNativeCapture();
     if (state.arcadeMenuOpen) {
       focusEl($("#arcadeResumeBtn") || $("#arcadeCloseBtn"));
     } else if (state.arcadeDirectInput) {
@@ -2868,6 +2902,7 @@
     state.arcadeMenuOpen = false;
     state.arcadeDirectInput = false;
     state.arcadeCurrentGame = null;
+    syncArcadeNativeCapture();
     $("#arcadeFrame").src = "about:blank";
     $("#arcadeTopBar").classList.add("hidden");
     $("#arcadeHintBadge").classList.add("hidden");
@@ -3514,6 +3549,15 @@
 
     // Arcade controls
     $("#arcadeResumeBtn").addEventListener("click", () => setArcadeMenuOpen(false));
+    $("#arcadeSendStartBtn").addEventListener("click", () => { setArcadeMenuOpen(false); setTimeout(() => sendArcadeKey("NUM3"), 80); });
+    $("#arcadeSendSelectBtn").addEventListener("click", () => { setArcadeMenuOpen(false); setTimeout(() => sendArcadeKey("NUM2"), 80); });
+    $("#arcadeSendBBtn").addEventListener("click", () => { setArcadeMenuOpen(false); setTimeout(() => sendArcadeKey("NUM1"), 80); });
+    $("#arcadeSysKeysBtn").addEventListener("click", () => {
+      state.arcadeCaptureSysKeys = !state.arcadeCaptureSysKeys;
+      updateArcadeModeBtn();
+      syncArcadeNativeCapture();
+      showToast(state.arcadeCaptureSysKeys ? "CH/Media controlan el juego" : "CH/Media controlan el TV");
+    });
     $("#arcadeModeBtn").addEventListener("click", () => {
       state.arcadeDirectInput = !state.arcadeDirectInput;
       updateArcadeModeBtn();
@@ -3537,8 +3581,12 @@
     const audio = $("#audioEl");
     audio.addEventListener("play", syncMusicUi);
     audio.addEventListener("playing", () => {
+      clearTimeout(state.audioRetryTimer);
+      state.audioRetryTimer = null;
+      state.audioRetryCount = 0;
       if (state.musicTrack) {
-        sendDebugLog("AUDIO_PLAYING", `idx=${state.musicIdx} title=${state.musicTrack.title || ""}`);
+        const dt = state.audioTryTs ? `${Date.now() - state.audioTryTs}ms ` : "";
+        sendDebugLog("AUDIO_PLAYING", `${dt}idx=${state.musicIdx} title=${state.musicTrack.title || ""}`);
       }
       syncMusicUi();
     });
@@ -3546,18 +3594,11 @@
     audio.addEventListener("error", () => {
       const code = audio.error ? audio.error.code : 0;
       const curSrc = audio.currentSrc || audio.src || "";
-      sendDebugLog("AUDIO_ERR", `code=${code} idx=${state.musicIdx} title=${state.musicTrack ? state.musicTrack.title : ""}`, curSrc);
-      const rk = `${state.musicIdx}:${curSrc}`;
-      if (state.musicTrack && curSrc && !curSrc.includes("_rt=1") && state.audioRetryKey !== rk) {
-        state.audioRetryKey = rk;
-        const retryUrl = curSrc + (curSrc.includes("?") ? "&" : "?") + "_rt=1";
+      // Ignore spurious error fired when stopMusicPlayback clears src attribute
+      if (!state.musicTrack || !curSrc || curSrc === "about:blank" || curSrc.startsWith("file:")) return;
+      sendDebugLog("AUDIO_ERR", `code=${code} idx=${state.musicIdx} title=${state.musicTrack.title || ""}`, curSrc);
+      if (scheduleAudioRetry(state.musicReqSeq, curSrc, `code_${code}`)) {
         showToast("Reintentando audio...");
-        setTimeout(() => {
-          if (!state.musicTrack) return;
-          audio.src = retryUrl;
-          try { audio.load(); } catch { /* ignore */ }
-          audio.play().catch(() => {});
-        }, 700);
         return;
       }
       showToast("Error al reproducir esta pista o emisora");
