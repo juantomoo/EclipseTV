@@ -14,10 +14,21 @@ No todos los televisores soportan los mismos codecs, TLS, APIs de video ni JavaS
 
 | Target | Estado | Versión | Dispositivos objetivo | Motor / Reproducción |
 |---|---|---|---|---|
-| [`targets/web-modern/`](targets/web-modern/) | Prototipo activo | `v0.1.0-web` | TCL Android TV 11 (`G03_4K_GB`, WebView 159), navegadores modernos | ES6+, CSS `backdrop-filter`, HTML5 `<video>` + `hls.js` + `<audio>` |
-| [`targets/android-tv/`](targets/android-tv/) | Planificado (Fase 2) | `0.2.0-apk` | Android TV / Google TV (`armeabi-v7a`, SDK 30+) | APK nativo: WebView + ExoPlayer/Media3 + banner Leanback |
-| [`targets/samsung-orsay/`](targets/samsung-orsay/) | Legado (migración) | `2.0.4-orsay` | Samsung Orsay (`UN32J4300`, `Maple2012`) | ES3, ASCII puro, `ZIP_STORED`, `SEF` Player, HTTP vía Cloudflare Worker |
+| [`targets/web-modern/`](targets/web-modern/) | Prototipo activo | `v0.2.0-web` | TCL Android TV 11 (`G03_4K_GB`, WebView 159), navegadores modernos | ES6+, 5 UIs FigCraft (WCAG AAA), HTML5 `<video>` + `hls.js` + `<audio>` |
+| [`targets/android-tv/`](targets/android-tv/) | Activo (APK público + local) | `v0.2.6-android-tv` | Android TV / Google TV (`armeabi-v7a`, SDK 26–30+) | APK nativo sin Gradle: WebView + HLS.js + Native KeyBridge + banner Leanback |
+| [`targets/samsung-orsay/`](targets/samsung-orsay/) | Legado (migración) | `2.0.4-legacy` | Samsung Orsay (`UN32J4300`, `Maple2012`) | ES3, ASCII puro, `ZIP_STORED`, `SEF` Player, HTTP vía Cloudflare Worker |
 | [`targets/tizen-webos/`](targets/tizen-webos/) | Futuro | `planned` | Samsung Tizen / LG webOS | Core `web-modern` empaquetado como `.wgt` / `.ipk` |
+
+## 5 Sistemas de UI en FigCraft (WCAG 2.1/2.2 AAA)
+Editables en [`design/eclipsetv-5-ui-systems.figcraft`](design/eclipsetv-5-ui-systems.figcraft) y especificados en [`design/themes.json`](design/themes.json):
+- **Obsidian Glass** (`18.14:1 AAA`) — Dock lateral flotante, Bento 2 columnas, halo ámbar.
+- **Cinema Editorial** (`17.14:1 AAA`) — Barra superior horizontal, hero dividido 44/56, pósters 2:3 con títulos debajo.
+- **Nordic Studio** (`17.09:1 AAA`) — Sidebar expandida etiquetada, tarjetas grandes 3-up para sofá (10-ft UI).
+- **Acceso Total AAA** (`21.00:1 AAA`) — Dock inferior fijo, OLED negro puro, foco amarillo `#ffe600`, cero movimiento ni blur.
+- **Broadcast Kinetic** (`18.87:1 AAA`) — Rail vertical derecho, esquinas 4px, sombra sólida de foco y metadatos monoespaciados.
+
+## Landing Page de Releases
+Publicada en **https://eclipsetv.pages.dev/** (código en [`docs/landing/`](docs/landing/)).
 
 La matriz formal de compatibilidad está en [`releases/manifest.json`](releases/manifest.json) y [`docs/DEVICES.md`](docs/DEVICES.md).
 
@@ -47,6 +58,8 @@ Abrir en el TV TCL (`192.168.20.15`):
 
 ```bash
 python3 scripts/build-release.py --target web-modern
+python3 scripts/build-android-apk.py --public   # APK sanitizado para GitHub Releases
+python3 scripts/build-android-apk.py            # APK local con config.local.js
 ```
 
 Los artefactos se generan en `dist/` (ignorado por Git) listos para adjuntar a **GitHub Releases** con tags por target (`v0.1.0-web`, `v0.2.0-android-tv`, `v2.0.4-orsay`).

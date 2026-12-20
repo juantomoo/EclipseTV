@@ -1,0 +1,1207 @@
+/* EclipseTV — 5 FigCraft Accessible UI Systems
+ * Fuente de verdad: design/themes.json + design/eclipsetv-5-ui-systems.figcraft
+ * Todos los temas cumplen WCAG 2.1/2.2 AAA en texto principal (>= 7:1) y foco inequívoco.
+ *
+ * 1. obsidian-glass     (Left floating pill dock · Bento glass · Amber · Montserrat)
+ * 2. cinema-editorial   (Top horizontal masthead · Split 44/56 hero · 2:3 posters · Serif/Sans)
+ * 3. nordic-studio      (Expanded labeled left sidebar · Large 10-ft 3-up · Cyan · Noto Sans)
+ * 4. high-contrast-a11y (Bottom pinned dock · OLED #000 + Safety Yellow · Zero blur/motion · 21:1)
+ * 5. broadcast-kinetic  (Right vertical rail · Sharp 4px 16:9 · Offset shadow · Coral/Lime/Mono)
+ */
+
+/* ---------- Selector Visual de 5 UIs en Ajustes ---------- */
+.themePickerSection {
+  margin-top: 18px;
+}
+
+.themePickerGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.themeOptionCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+}
+
+.themeOptionCard.active {
+  border-color: var(--accent-amber);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px var(--accent-amber);
+}
+
+.themePreviewWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.themePreviewWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.themeActivePill {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: var(--accent-amber);
+  color: #0d0b08;
+}
+
+.themeCardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.themeCardHead strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.themeRatioTag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #bbf7d0;
+  white-space: nowrap;
+}
+
+.themeCardDesc {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.themeCardMeta {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  opacity: 0.86;
+}
+
+.quickThemeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Backend config inputs (for sanitized public APK / Web users) */
+.cfgFormRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.cfgFormRow label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.cfgFormRow input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text-main);
+  font-size: 12.5px;
+}
+
+/* Respect OS reduced-motion preference across all themes */
+@media (prefers-reduced-motion: reduce) {
+  .focusable,
+  .focusable:focus,
+  .focusable.tv-focus {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Garantizar contraste AAA de badges sobre fondos claros de pósters */
+.badgeTag.source {
+  background: rgba(12, 18, 30, 0.88);
+  border-color: rgba(147, 197, 253, 0.72);
+  color: #e0f2fe;
+}
+.badgeTag.watching {
+  background: rgba(24, 16, 4, 0.9);
+  border-color: rgba(251, 191, 36, 0.85);
+  color: #fef08a;
+}
+.badgeTag.watched {
+  background: rgba(6, 28, 20, 0.9);
+  border-color: rgba(52, 211, 153, 0.85);
+  color: #bbf7d0;
+}
+
+/* =====================================================================
+ * THEME 02: CINEMA EDITORIAL
+ * Barra horizontal superior · Hero dividido 44/56 · Pósters limpios 2:3
+ * Palette: Charcoal #0c0e12 / Ivory #f5f1e8 / Champagne Gold #e6c27a
+ * Contrast: 17.14:1 (AAA) · Zero blur (60 fps)
+ * ===================================================================== */
+html[data-ui-theme="cinema-editorial"] {
+  --bg-obsidian: #0c0e12;
+  --glass-bg: #0c0e12;
+  --glass-card: #151922;
+  --glass-border: rgba(245, 241, 232, 0.16);
+  --glass-border-strong: #e6c27a;
+  --text-main: #f5f1e8;
+  --text-muted: #b8b3a8;
+  --accent-amber: #e6c27a;
+  --accent-green: #7ee0a8;
+  --accent-blue: #93c5fd;
+  --radius-shell: 0px;
+  --radius-card: 8px;
+  --radius-pill: 6px;
+  --font-display: "Liberation Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Noto Sans", system-ui, -apple-system, sans-serif;
+}
+
+html[data-ui-theme="cinema-editorial"] body {
+  background: #0c0e12;
+}
+
+html[data-ui-theme="cinema-editorial"] body::before {
+  display: none;
+}
+
+html[data-ui-theme="cinema-editorial"] #appRoot {
+  flex-direction: column;
+  padding: 0;
+  gap: 0;
+}
+
+/* Left dock transforms into TOP HORIZONTAL MASTHEAD */
+html[data-ui-theme="cinema-editorial"] #leftDock {
+  width: 100%;
+  height: 62px;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 28px;
+  gap: 8px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid rgba(245, 241, 232, 0.14);
+  background: #0f1218;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+html[data-ui-theme="cinema-editorial"] .dockBrand {
+  width: auto;
+  height: auto;
+  margin: 0 18px 0 0;
+  gap: 10px;
+}
+
+html[data-ui-theme="cinema-editorial"] .dockBrand::after {
+  content: "ECLIPSE";
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #f5f1e8;
+}
+
+html[data-ui-theme="cinema-editorial"] .dockBrand img {
+  width: 28px;
+  height: 28px;
+}
+
+html[data-ui-theme="cinema-editorial"] .dockBtn {
+  width: auto;
+  height: 40px;
+  flex-direction: row;
+  gap: 7px;
+  padding: 0 13px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  border: none;
+  border-bottom: 2px solid transparent;
+}
+
+html[data-ui-theme="cinema-editorial"] .dockBtn img,
+html[data-ui-theme="cinema-editorial"] .dockBtn svg {
+  width: 16px;
+  height: 16px;
+}
+
+html[data-ui-theme="cinema-editorial"] .dockBtn.active {
+  background: transparent;
+  color: #e6c27a;
+  border-bottom-color: #e6c27a;
+}
+
+html[data-ui-theme="cinema-editorial"] #glassShell {
+  border-radius: 0;
+  border: none;
+  background: #0c0e12;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+html[data-ui-theme="cinema-editorial"] #topBar {
+  padding: 10px 28px;
+  background: #0c0e12;
+  border-bottom: 1px solid rgba(245, 241, 232, 0.08);
+}
+
+html[data-ui-theme="cinema-editorial"] .tabPill.active {
+  background: #e6c27a;
+  color: #12100a;
+  border-color: #e6c27a;
+}
+
+html[data-ui-theme="cinema-editorial"] h1,
+html[data-ui-theme="cinema-editorial"] h2,
+html[data-ui-theme="cinema-editorial"] h3,
+html[data-ui-theme="cinema-editorial"] .heroTitle,
+html[data-ui-theme="cinema-editorial"] .cardTitle {
+  font-family: var(--font-display);
+}
+
+/* Split asymmetrical 44/56 Hero */
+html[data-ui-theme="cinema-editorial"] .homeGrid {
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+html[data-ui-theme="cinema-editorial"] .homeGrid .leftCol {
+  order: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+html[data-ui-theme="cinema-editorial"] .homeGrid > div:last-child {
+  order: 1;
+}
+
+html[data-ui-theme="cinema-editorial"] .heroBanner {
+  height: 300px;
+  border-radius: 8px;
+  background: #141820;
+  border: 1px solid rgba(245, 241, 232, 0.16);
+}
+
+html[data-ui-theme="cinema-editorial"] .heroBanner img.heroBg {
+  left: 44%;
+  width: 56%;
+}
+
+html[data-ui-theme="cinema-editorial"] .heroBanner::after {
+  background:
+    linear-gradient(90deg, #141820 0%, #141820 43%, rgba(20, 24, 32, 0.72) 56%, rgba(20, 24, 32, 0.08) 100%);
+}
+
+html[data-ui-theme="cinema-editorial"] .heroTitle {
+  font-size: 40px;
+  max-width: 46%;
+  text-shadow: none;
+}
+
+html[data-ui-theme="cinema-editorial"] .heroDesc {
+  max-width: 44%;
+  color: #d4cfc4;
+}
+
+html[data-ui-theme="cinema-editorial"] .pillBtn.primary,
+html[data-ui-theme="cinema-editorial"] .ctrlCircle.primary {
+  background: #e6c27a;
+  color: #12100a;
+  border-color: #e6c27a;
+}
+
+/* Cards with captions cleanly BELOW artwork */
+html[data-ui-theme="cinema-editorial"] .shelfRow {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+html[data-ui-theme="cinema-editorial"] .mediaCard {
+  height: auto;
+  min-height: 248px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  background: #151922;
+  border: 1px solid rgba(245, 241, 232, 0.14);
+}
+
+html[data-ui-theme="cinema-editorial"] .mediaCard::after {
+  display: none;
+}
+
+html[data-ui-theme="cinema-editorial"] .mediaCard img.poster {
+  position: relative;
+  height: 186px;
+  flex-shrink: 0;
+}
+
+html[data-ui-theme="cinema-editorial"] .mediaCard .cardFooter {
+  position: relative;
+  inset: auto;
+  padding: 10px 12px 12px;
+  background: #151922;
+  flex: 1;
+  align-items: center;
+}
+
+html[data-ui-theme="cinema-editorial"] .mediaCard.compact img.poster {
+  height: 120px;
+}
+
+html[data-ui-theme="cinema-editorial"] .mediaCard.compact {
+  min-height: 176px;
+}
+
+html[data-ui-theme="cinema-editorial"] .mediaCard.square img.poster {
+  height: 160px;
+}
+
+html[data-ui-theme="cinema-editorial"] .glassBox,
+html[data-ui-theme="cinema-editorial"] .glassPanel {
+  background: #151922;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 8px;
+}
+
+html[data-ui-theme="cinema-editorial"] .focusable:focus,
+html[data-ui-theme="cinema-editorial"] .focusable.tv-focus {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2.5px #e6c27a, 0 10px 26px rgba(0, 0, 0, 0.6);
+  border-color: #e6c27a !important;
+}
+
+html[data-ui-theme="cinema-editorial"] #miniMusic {
+  left: 28px;
+  right: 28px;
+  bottom: 18px;
+  border-radius: 8px;
+  background: #151922;
+  backdrop-filter: none;
+  border-color: #e6c27a88;
+}
+
+html[data-ui-theme="cinema-editorial"] .themeOptionCard.active {
+  border-color: #e6c27a;
+  box-shadow: inset 0 0 0 1px #e6c27a;
+}
+
+html[data-ui-theme="cinema-editorial"] .themeActivePill {
+  background: #e6c27a;
+  color: #12100a;
+}
+
+/* =====================================================================
+ * THEME 03: NORDIC STUDIO
+ * Sidebar izquierda etiquetada (208px) · 3-up grandes (10-ft UI)
+ * Palette: Navy-Slate #0b1220 / Ice #f1f5f9 / Glacial Cyan #38bdf8
+ * Contrast: 17.09:1 (AAA) · Botones grandes >= 48px
+ * ===================================================================== */
+html[data-ui-theme="nordic-studio"] {
+  --bg-obsidian: #0b1220;
+  --glass-bg: #0b1220;
+  --glass-card: #142033;
+  --glass-border: #334155;
+  --glass-border-strong: #38bdf8;
+  --text-main: #f1f5f9;
+  --text-muted: #b6c4d8;
+  --accent-amber: #38bdf8;
+  --accent-green: #34d399;
+  --accent-blue: #7dd3fc;
+  --radius-shell: 0px;
+  --radius-card: 16px;
+  --radius-pill: 12px;
+  --font-sans: "Noto Sans", system-ui, -apple-system, sans-serif;
+}
+
+html[data-ui-theme="nordic-studio"] body {
+  background: #0b1220;
+  font-size: 16px;
+}
+
+html[data-ui-theme="nordic-studio"] body::before {
+  display: none;
+}
+
+html[data-ui-theme="nordic-studio"] #appRoot {
+  padding: 0;
+  gap: 0;
+}
+
+/* Expanded labeled left sidebar */
+html[data-ui-theme="nordic-studio"] #leftDock {
+  width: 204px;
+  border-radius: 0;
+  padding: 18px 14px;
+  align-items: stretch;
+  gap: 8px;
+  background: #0f1a2e;
+  border: none;
+  border-right: 1px solid #1e293b;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+html[data-ui-theme="nordic-studio"] .dockBrand {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 10px 10px;
+  gap: 10px;
+}
+
+html[data-ui-theme="nordic-studio"] .dockBrand::after {
+  content: "EclipseTV";
+  font-size: 18px;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+
+html[data-ui-theme="nordic-studio"] .dockBtn {
+  width: 100%;
+  height: 48px;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #b6c4d8;
+}
+
+html[data-ui-theme="nordic-studio"] .dockBtn img,
+html[data-ui-theme="nordic-studio"] .dockBtn svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+
+html[data-ui-theme="nordic-studio"] .dockBtn.active {
+  background: rgba(56, 189, 248, 0.2);
+  color: #f1f5f9;
+  border-color: #38bdf8;
+}
+
+html[data-ui-theme="nordic-studio"] #glassShell {
+  border-radius: 0;
+  border: none;
+  background: #0b1220;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+html[data-ui-theme="nordic-studio"] #topBar {
+  padding: 14px 24px;
+  border-bottom: 1px solid #1e293b;
+}
+
+html[data-ui-theme="nordic-studio"] .tabPill,
+html[data-ui-theme="nordic-studio"] .searchTrigger,
+html[data-ui-theme="nordic-studio"] .pillBtn {
+  min-height: 42px;
+  font-size: 14px;
+}
+
+html[data-ui-theme="nordic-studio"] .tabPill.active,
+html[data-ui-theme="nordic-studio"] .pillBtn.primary,
+html[data-ui-theme="nordic-studio"] .ctrlCircle.primary {
+  background: #38bdf8;
+  color: #061523;
+  border-color: #38bdf8;
+}
+
+html[data-ui-theme="nordic-studio"] .homeGrid {
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+
+html[data-ui-theme="nordic-studio"] .homeGrid > div:last-child {
+  order: 1;
+}
+
+html[data-ui-theme="nordic-studio"] .homeGrid .leftCol {
+  order: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+html[data-ui-theme="nordic-studio"] .heroBanner {
+  height: 290px;
+  border-radius: 20px;
+  border-color: #334155;
+  background: #142033;
+}
+
+html[data-ui-theme="nordic-studio"] .heroBanner::after {
+  background: linear-gradient(90deg, rgba(11, 18, 32, 0.94) 0%, rgba(11, 18, 32, 0.52) 58%, rgba(11, 18, 32, 0.1) 100%);
+}
+
+html[data-ui-theme="nordic-studio"] .heroTitle {
+  font-size: 40px;
+}
+
+html[data-ui-theme="nordic-studio"] .heroDesc {
+  font-size: 15.5px;
+  color: #dbeafe;
+}
+
+html[data-ui-theme="nordic-studio"] .shelfRow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+html[data-ui-theme="nordic-studio"] .mediaCard {
+  height: auto;
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: #142033;
+  border: 1px solid #334155;
+}
+
+html[data-ui-theme="nordic-studio"] .mediaCard::after {
+  display: none;
+}
+
+html[data-ui-theme="nordic-studio"] .mediaCard img.poster {
+  position: relative;
+  height: 150px;
+  flex-shrink: 0;
+}
+
+html[data-ui-theme="nordic-studio"] .mediaCard .cardFooter {
+  position: relative;
+  inset: auto;
+  padding: 12px 14px;
+  background: #142033;
+  flex: 1;
+  align-items: center;
+}
+
+html[data-ui-theme="nordic-studio"] .cardTitle {
+  font-size: 16px;
+}
+
+html[data-ui-theme="nordic-studio"] .glassBox,
+html[data-ui-theme="nordic-studio"] .glassPanel {
+  background: #142033;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: #334155;
+}
+
+html[data-ui-theme="nordic-studio"] .focusable:focus,
+html[data-ui-theme="nordic-studio"] .focusable.tv-focus {
+  transform: scale(1.025);
+  box-shadow: 0 0 0 2px #0b1220, 0 0 0 5.5px #38bdf8, 0 12px 28px rgba(0, 0, 0, 0.55);
+  border-color: #38bdf8 !important;
+}
+
+html[data-ui-theme="nordic-studio"] #miniMusic {
+  left: 224px;
+  right: 24px;
+  bottom: 18px;
+  border-radius: 16px;
+  background: #142033;
+  backdrop-filter: none;
+  border-color: #38bdf888;
+}
+
+html[data-ui-theme="nordic-studio"] .themeOptionCard.active {
+  border-color: #38bdf8;
+  box-shadow: inset 0 0 0 1px #38bdf8;
+}
+
+html[data-ui-theme="nordic-studio"] .themeActivePill {
+  background: #38bdf8;
+  color: #061523;
+}
+
+/* =====================================================================
+ * THEME 04: ACCESO TOTAL AAA (WCAG 2.2 AAA OLED)
+ * Dock inferior fijo · OLED #000 + Amarillo #FFE600 · Cero movimiento/blur
+ * Contrast: 21:1 (blanco/negro), 16.57:1 (negro/amarillo)
+ * ===================================================================== */
+html[data-ui-theme="high-contrast-a11y"] {
+  --bg-obsidian: #000000;
+  --glass-bg: #000000;
+  --glass-card: #121212;
+  --glass-border: #ffffff;
+  --glass-border-strong: #ffe600;
+  --text-main: #ffffff;
+  --text-muted: #e5e5e5;
+  --accent-amber: #ffe600;
+  --accent-green: #ffe600;
+  --accent-blue: #ffffff;
+  --radius-shell: 0px;
+  --radius-card: 6px;
+  --radius-pill: 6px;
+  --font-sans: "DejaVu Sans", "Noto Sans", Arial, sans-serif;
+}
+
+html[data-ui-theme="high-contrast-a11y"] *,
+html[data-ui-theme="high-contrast-a11y"] *::before,
+html[data-ui-theme="high-contrast-a11y"] *::after {
+  transition: none !important;
+  animation: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-ui-theme="high-contrast-a11y"] body {
+  background: #000000;
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+html[data-ui-theme="high-contrast-a11y"] body::before {
+  display: none !important;
+}
+
+/* Bottom pinned horizontal dock via column-reverse */
+html[data-ui-theme="high-contrast-a11y"] #appRoot {
+  flex-direction: column-reverse;
+  padding: 0;
+  gap: 0;
+}
+
+html[data-ui-theme="high-contrast-a11y"] #leftDock {
+  width: 100%;
+  height: 74px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border-radius: 0;
+  background: #000000;
+  border: none;
+  border-top: 2px solid #ffffff;
+  box-shadow: none;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .dockBrand,
+html[data-ui-theme="high-contrast-a11y"] .dockSpacer {
+  display: none;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .dockBtn {
+  flex: 1;
+  max-width: 160px;
+  height: 52px;
+  flex-direction: row;
+  gap: 8px;
+  border-radius: 6px;
+  border: 2px solid #ffffff;
+  background: #121212;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .dockBtn.active {
+  background: #ffe600;
+  color: #000000;
+  border-color: #ffe600;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .dockBtn.active img,
+html[data-ui-theme="high-contrast-a11y"] .dockBtn.active svg {
+  filter: brightness(0);
+}
+
+html[data-ui-theme="high-contrast-a11y"] #glassShell {
+  border-radius: 0;
+  border: none;
+  background: #000000;
+  box-shadow: none;
+}
+
+html[data-ui-theme="high-contrast-a11y"] #topBar {
+  background: #000000;
+  border-bottom: 2px solid #ffffff;
+  padding: 12px 22px;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .tabPill,
+html[data-ui-theme="high-contrast-a11y"] .searchTrigger,
+html[data-ui-theme="high-contrast-a11y"] .pillBtn,
+html[data-ui-theme="high-contrast-a11y"] .profilePill {
+  border: 2px solid #ffffff;
+  background: #121212;
+  color: #ffffff;
+  font-weight: 800;
+  border-radius: 6px;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .tabPill.active,
+html[data-ui-theme="high-contrast-a11y"] .pillBtn.primary,
+html[data-ui-theme="high-contrast-a11y"] .ctrlCircle.primary {
+  background: #ffe600;
+  color: #000000;
+  border-color: #ffe600;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .homeGrid {
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .homeGrid > div:last-child {
+  order: 1;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .homeGrid .leftCol {
+  order: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .heroBanner {
+  border: 2.5px solid #ffffff;
+  background: #121212;
+  border-radius: 8px;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .heroBanner::after {
+  background: rgba(0, 0, 0, 0.78);
+}
+
+html[data-ui-theme="high-contrast-a11y"] .heroTitle {
+  font-size: 40px;
+  text-shadow: none;
+  color: #ffffff;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .heroDesc {
+  color: #f5f5f5;
+  font-size: 15px;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .badgeTag {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 4px;
+  font-weight: 800;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .badgeTag.watching,
+html[data-ui-theme="high-contrast-a11y"] .badgeTag.watched {
+  background: #ffe600;
+  color: #000000;
+  border-color: #ffe600;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .badgeTag.watching::before {
+  content: "▶ ";
+}
+
+html[data-ui-theme="high-contrast-a11y"] .badgeTag.watched::before {
+  content: "✓ ";
+}
+
+html[data-ui-theme="high-contrast-a11y"] .shelfRow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .mediaCard {
+  height: auto;
+  min-height: 224px;
+  display: flex;
+  flex-direction: column;
+  background: #121212;
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .mediaCard::after {
+  display: none;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .mediaCard img.poster {
+  position: relative;
+  height: 138px;
+  border-bottom: 2px solid #ffffff;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .mediaCard .cardFooter {
+  position: relative;
+  inset: auto;
+  padding: 12px;
+  background: #121212;
+  flex: 1;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .cardTitle {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .glassBox,
+html[data-ui-theme="high-contrast-a11y"] .glassPanel,
+html[data-ui-theme="high-contrast-a11y"] .sideDrawer {
+  background: #000000;
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+}
+
+/* High-contrast opaque subtitle box by default */
+html[data-ui-theme="high-contrast-a11y"] .playerSubOverlay {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffe600;
+  font-weight: 800;
+  font-size: 24px;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .focusable:focus,
+html[data-ui-theme="high-contrast-a11y"] .focusable.tv-focus {
+  transform: none !important;
+  outline: 4px solid #ffe600 !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+  border-color: #ffe600 !important;
+}
+
+html[data-ui-theme="high-contrast-a11y"] #miniMusic {
+  left: 16px;
+  right: 16px;
+  bottom: 84px;
+  border-radius: 6px;
+  background: #000000;
+  border: 2.5px solid #ffe600;
+  box-shadow: none;
+}
+
+html[data-ui-theme="high-contrast-a11y"] #toast {
+  bottom: 92px;
+  background: #000000;
+  color: #ffe600;
+  border: 2.5px solid #ffe600;
+  border-radius: 6px;
+  font-weight: 800;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .themeOptionCard {
+  background: #121212;
+  border: 2px solid #ffffff;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .themeOptionCard.active {
+  border-color: #ffe600;
+  background: #1c1a00;
+  box-shadow: none;
+}
+
+html[data-ui-theme="high-contrast-a11y"] .themeActivePill {
+  background: #ffe600;
+  color: #000000;
+}
+
+/* =====================================================================
+ * THEME 05: BROADCAST KINETIC
+ * Rail vertical derecho · Esquinas 4px · Tarjetas 16:9 · Sombra sólida
+ * Palette: Ink Indigo #080a14 / Coral #ff6b4a / Lime #d4f542
+ * Contrast: 18.87:1 (AAA) · Montserrat + JetBrains Mono
+ * ===================================================================== */
+html[data-ui-theme="broadcast-kinetic"] {
+  --bg-obsidian: #080a14;
+  --glass-bg: #080a14;
+  --glass-card: #101426;
+  --glass-border: #2b3358;
+  --glass-border-strong: #d4f542;
+  --text-main: #f8fafc;
+  --text-muted: #b8c1dc;
+  --accent-amber: #d4f542;
+  --accent-green: #d4f542;
+  --accent-blue: #38bdf8;
+  --radius-shell: 0px;
+  --radius-card: 4px;
+  --radius-pill: 2px;
+  --font-display: "Montserrat", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html[data-ui-theme="broadcast-kinetic"] body {
+  background: #080a14;
+}
+
+html[data-ui-theme="broadcast-kinetic"] body::before {
+  display: none;
+}
+
+/* RIGHT VERTICAL CONTROL RAIL via row-reverse */
+html[data-ui-theme="broadcast-kinetic"] #appRoot {
+  flex-direction: row-reverse;
+  padding: 0;
+  gap: 0;
+}
+
+html[data-ui-theme="broadcast-kinetic"] #leftDock {
+  width: 88px;
+  border-radius: 0;
+  background: #101426;
+  border: none;
+  border-left: 2px solid #2b3358;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  padding: 16px 8px;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .dockBtn {
+  width: 68px;
+  height: 54px;
+  border-radius: 2px;
+  border: 2px solid #2b3358;
+  background: #080a14;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #f8fafc;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .dockBtn.active {
+  background: #ff6b4a;
+  color: #080a14;
+  border-color: #d4f542;
+  box-shadow: 4px 4px 0 #d4f542;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .dockBtn.active img,
+html[data-ui-theme="broadcast-kinetic"] .dockBtn.active svg {
+  filter: brightness(0);
+}
+
+html[data-ui-theme="broadcast-kinetic"] #glassShell {
+  border-radius: 0;
+  border: none;
+  background: #080a14;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+html[data-ui-theme="broadcast-kinetic"] #topBar {
+  background: #101426;
+  border-bottom: 2px solid #2b3358;
+  padding: 12px 22px;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .tabPill,
+html[data-ui-theme="broadcast-kinetic"] .searchTrigger,
+html[data-ui-theme="broadcast-kinetic"] .statusPill,
+html[data-ui-theme="broadcast-kinetic"] .badgeTag,
+html[data-ui-theme="broadcast-kinetic"] .filterBtn {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .tabPill.active {
+  background: #d4f542;
+  color: #080a14;
+  border-color: #d4f542;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .heroBanner {
+  border-radius: 4px;
+  border: 2.5px solid #d4f542;
+  box-shadow: 5px 5px 0 #d4f542;
+  background: #101426;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .heroTitle {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .pillBtn {
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 12.5px;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .pillBtn.primary,
+html[data-ui-theme="broadcast-kinetic"] .ctrlCircle.primary {
+  background: #ff6b4a;
+  color: #080a14;
+  border: 2px solid #080a14;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .shelfRow {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .mediaCard {
+  height: auto;
+  min-height: 214px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  background: #101426;
+  border: 2px solid #2b3358;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .mediaCard::after {
+  display: none;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .mediaCard img.poster {
+  position: relative;
+  height: 136px;
+  border-bottom: 2px solid #ff6b4a;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .mediaCard .cardFooter {
+  position: relative;
+  inset: auto;
+  padding: 10px 12px 12px;
+  background: #101426;
+  flex: 1;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .cardTitle {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .cardSub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .glassBox,
+html[data-ui-theme="broadcast-kinetic"] .glassPanel,
+html[data-ui-theme="broadcast-kinetic"] .sideDrawer {
+  background: #101426;
+  border: 2px solid #2b3358;
+  border-radius: 4px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .focusable:focus,
+html[data-ui-theme="broadcast-kinetic"] .focusable.tv-focus {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 #d4f542 !important;
+  border-color: #d4f542 !important;
+}
+
+html[data-ui-theme="broadcast-kinetic"] #miniMusic {
+  left: 20px;
+  right: 108px;
+  bottom: 18px;
+  border-radius: 4px;
+  background: #101426;
+  border: 2px solid #d4f542;
+  backdrop-filter: none;
+  box-shadow: 4px 4px 0 #d4f542;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .themeOptionCard {
+  border-radius: 4px;
+  border: 2px solid #2b3358;
+  background: #101426;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .themeOptionCard.active {
+  border-color: #d4f542;
+  box-shadow: 4px 4px 0 #d4f542;
+}
+
+html[data-ui-theme="broadcast-kinetic"] .themeActivePill {
+  background: #d4f542;
+  color: #080a14;
+  border-radius: 2px;
+}
+
+/* ---------- Ajustes responsivos para pantallas estrechas ---------- */
+@media (max-width: 1080px) {
+  html[data-ui-theme="cinema-editorial"] .shelfRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html[data-ui-theme="nordic-studio"] #leftDock {
+    width: 164px;
+  }
+  html[data-ui-theme="nordic-studio"] #miniMusic {
+    left: 180px;
+  }
+  html[data-ui-theme="broadcast-kinetic"] .shelfRow,
+  html[data-ui-theme="broadcast-kinetic"] .mediaGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  html[data-ui-theme="cinema-editorial"] #leftDock,
+  html[data-ui-theme="high-contrast-a11y"] #leftDock {
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  html[data-ui-theme="nordic-studio"] .shelfRow,
+  html[data-ui-theme="high-contrast-a11y"] .shelfRow,
+  html[data-ui-theme="cinema-editorial"] .shelfRow,
+  html[data-ui-theme="broadcast-kinetic"] .shelfRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-ui-theme="cinema-editorial"] .homeGrid .leftCol,
+  html[data-ui-theme="nordic-studio"] .homeGrid .leftCol,
+  html[data-ui-theme="high-contrast-a11y"] .homeGrid .leftCol {
+    grid-template-columns: 1fr;
+  }
+}

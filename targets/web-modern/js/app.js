@@ -8,7 +8,7 @@
   const CFG = Object.assign(
     {
       appName: "EclipseTV",
-      version: "0.1.0-web",
+      version: "0.2.0-web",
       target: "web-modern",
       hubUrl: "",
       iptvRelayUrl: "",
@@ -28,6 +28,94 @@
   const STORE_KEY = "eclipsetv_store_v1";
   const DEV_ID_KEY = "eclipsetv_device_id";
   const PROF_MODE_KEY = "eclipsetv_profile_mode";
+  const UI_THEME_KEY = "eclipsetv_ui_theme";
+  const CUSTOM_CFG_KEY = "eclipsetv_custom_backend";
+
+  const UI_THEMES = [
+    {
+      id: "obsidian-glass",
+      name: "Obsidian Glass",
+      ratio: "18.1:1 AAA",
+      layout: "Dock lateral flotante · Bento 2 col",
+      font: "Montserrat",
+      desc: "Cristal cálido obsidiana con halo ámbar, scrims degradados y foco doble.",
+      preview: "assets/themes/obsidian-glass.png"
+    },
+    {
+      id: "cinema-editorial",
+      name: "Cinema Editorial",
+      ratio: "17.1:1 AAA",
+      layout: "Cabecera superior · Hero 44/56 · 2:3",
+      font: "Liberation Serif + Noto Sans",
+      desc: "Galería de autor sin blur (60 fps) y títulos fuera del póster.",
+      preview: "assets/themes/cinema-editorial.png"
+    },
+    {
+      id: "nordic-studio",
+      name: "Nordic Studio",
+      ratio: "17.1:1 AAA",
+      layout: "Sidebar etiquetada · 3-up grandes",
+      font: "Noto Sans (10-ft)",
+      desc: "Etiquetas completas siempre visibles y botones amplios para sofá.",
+      preview: "assets/themes/nordic-studio.png"
+    },
+    {
+      id: "high-contrast-a11y",
+      name: "Acceso Total AAA",
+      ratio: "21.0:1 AAA",
+      layout: "Dock inferior · OLED · Cero movimiento",
+      font: "DejaVu Sans Bold",
+      desc: "Negro puro, foco amarillo #FFE600, sin blur y apto daltonismo.",
+      preview: "assets/themes/high-contrast-a11y.png"
+    },
+    {
+      id: "broadcast-kinetic",
+      name: "Broadcast Kinetic",
+      ratio: "18.9:1 AAA",
+      layout: "Rail derecho · 16:9 · Sombra sólida",
+      font: "Montserrat + JetBrains Mono",
+      desc: "Canal cultural con esquinas 4px, zócalos limpios y lectura rápida.",
+      preview: "assets/themes/broadcast-kinetic.png"
+    }
+  ];
+
+  // Apply optional custom backend override saved from Settings (useful for public sanitized APK/web)
+  try {
+    const savedBackend = JSON.parse(localStorage.getItem(CUSTOM_CFG_KEY) || "null");
+    if (savedBackend && typeof savedBackend === "object") {
+      if (savedBackend.hubUrl) CFG.hubUrl = String(savedBackend.hubUrl).trim();
+      if (savedBackend.accessKey) CFG.accessKey = String(savedBackend.accessKey).trim();
+    }
+  } catch { /* ignore */ }
+
+  function getSavedThemeId() {
+    try {
+      const id = localStorage.getItem(UI_THEME_KEY) || "";
+      if (UI_THEMES.some((t) => t.id === id)) return id;
+    } catch { /* ignore */ }
+    return "obsidian-glass";
+  }
+
+  function applyUiTheme(themeId, persist = true) {
+    const meta = UI_THEMES.find((t) => t.id === themeId) || UI_THEMES[0];
+    state.uiTheme = meta.id;
+    document.documentElement.setAttribute("data-ui-theme", meta.id);
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) {
+      tc.setAttribute(
+        "content",
+        meta.id === "high-contrast-a11y" ? "#000000"
+          : meta.id === "nordic-studio" ? "#0b1220"
+          : meta.id === "cinema-editorial" ? "#0c0e12"
+          : meta.id === "broadcast-kinetic" ? "#080a14"
+          : "#0d0c0a"
+      );
+    }
+    if (persist) {
+      try { localStorage.setItem(UI_THEME_KEY, meta.id); } catch { /* ignore */ }
+    }
+    return meta;
+  }
 
   const MODULE_TABS = {
     home: [
@@ -85,6 +173,7 @@
     profileMode: CFG.profileModeDefault || "auto",
     profileIp: "",
     profileScope: "",
+    uiTheme: "obsidian-glass",
     syncStatus: "LISTO",
     searchModalOpen: false,
     lastFocusEl: null,
@@ -3020,6 +3109,24 @@
     renderFilterBar([]);
     const area = $("#contentArea");
     const hlsOk = Boolean(window.Hls && window.Hls.isSupported());
+    const activeTheme = state.uiTheme || getSavedThemeId();
+    const themeCardsHtml = UI_THEMES.map((t) => {
+      const act = t.id === activeTheme;
+      return `
+        <button class="themeOptionCard focusable ${act ? "active" : ""}" type="button" data-theme-id="${esc(t.id)}">
+          <div class="themePreviewWrap">
+            <img src="${esc(t.preview)}" alt="Vista previa ${esc(t.name)}" loading="lazy">
+            ${act ? `<span class="themeActivePill">ACTIVA</span>` : ""}
+          </div>
+          <div class="themeCardHead">
+            <strong>${esc(t.name)}</strong>
+            <span class="themeRatioTag">${esc(t.ratio)}</span>
+          </div>
+          <div class="themeCardDesc">${esc(t.desc)}</div>
+          <div class="themeCardMeta">${esc(t.layout)} · ${esc(t.font)}</div>
+        </button>
+      `;
+    }).join("");
     area.innerHTML = `
       <div class="settingsGrid">
         <div class="glassBox">
@@ -3035,16 +3142,65 @@
           </div>
         </div>
         <div class="glassBox">
-          <div class="boxHead"><h3>Diagnóstico del Dispositivo</h3><span>${esc(CFG.target)}</span></div>
+          <div class="boxHead"><h3>Diagnóstico y Servidor</h3><span>${esc(CFG.target)}</span></div>
           <div class="kvRow"><span>Versión</span><strong>${esc(CFG.version)}</strong></div>
+          <div class="kvRow"><span>Interfaz activa</span><strong>${esc((UI_THEMES.find((t) => t.id === activeTheme) || UI_THEMES[0]).name)}</strong></div>
           <div class="kvRow"><span>Resolución viewport</span><strong>${window.innerWidth}×${window.innerHeight}</strong></div>
           <div class="kvRow"><span>HLS.js (MSE)</span><strong>${hlsOk ? "Disponible" : "Fallback nativo"}</strong></div>
-          <div class="kvRow"><span>Backend configurado</span><strong>${isConfigured() ? "Activo" : "Falta config.local.js"}</strong></div>
+          <div class="kvRow"><span>Backend configurado</span><strong>${isConfigured() ? "Activo" : "Pendiente"}</strong></div>
           <div class="kvRow"><span>Catálogo IPTV</span><strong>${state.iptvCatalog.reduce((a, c) => a + (c.channels?.length || 0), 0)} canales</strong></div>
-          <div class="kvRow"><span>User-Agent</span><strong style="max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(navigator.userAgent)}</strong></div>
+          <div class="cfgFormRow">
+            <label for="stHubUrl">URL Worker (opcional · se guarda solo en este dispositivo)</label>
+            <input id="stHubUrl" class="focusable" type="url" placeholder="https://tu-worker.workers.dev" value="${esc(CFG.hubUrl && !CFG.hubUrl.includes("example.workers.dev") ? CFG.hubUrl : "")}">
+          </div>
+          <div class="cfgFormRow">
+            <label for="stHubKey">Clave de acceso</label>
+            <input id="stHubKey" class="focusable" type="password" placeholder="clave-de-acceso" value="${esc(CFG.accessKey && CFG.accessKey !== "change-me" ? CFG.accessKey : "")}">
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <button class="pillBtn primary sm focusable" id="stSaveBackend">Guardar Servidor</button>
+            <button class="pillBtn sm ghost focusable" id="stResetBackend">Restablecer</button>
+          </div>
         </div>
       </div>
+      <div class="glassBox themePickerSection">
+        <div class="boxHead">
+          <h3>Estilos de Interfaz (5 Sistemas FigCraft · WCAG AAA)</h3>
+          <span>Cambio instantáneo · todos los dispositivos</span>
+        </div>
+        <div class="themePickerGrid">${themeCardsHtml}</div>
+      </div>
     `;
+    area.querySelectorAll(".themeOptionCard").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = applyUiTheme(btn.dataset.themeId, true);
+        renderSettingsView();
+        const refocus = area.querySelector(`.themeOptionCard[data-theme-id="${chosen.id}"]`);
+        if (refocus) focusEl(refocus);
+        showToast(`UI aplicada: ${chosen.name} (${chosen.ratio})`);
+      });
+    });
+    area.querySelector("#stSaveBackend").addEventListener("click", () => {
+      const u = (area.querySelector("#stHubUrl").value || "").trim().replace(/\/+$/, "");
+      const k = (area.querySelector("#stHubKey").value || "").trim();
+      if (!u || !k) { showToast("Ingresa URL y clave válidas"); return; }
+      try { localStorage.setItem(CUSTOM_CFG_KEY, JSON.stringify({ hubUrl: u, accessKey: k })); } catch { /* ignore */ }
+      CFG.hubUrl = u;
+      CFG.accessKey = k;
+      state.hubCache = {};
+      showToast("Servidor guardado en este dispositivo");
+      renderSettingsView();
+      pullProfileCloud();
+    });
+    area.querySelector("#stResetBackend").addEventListener("click", () => {
+      try { localStorage.removeItem(CUSTOM_CFG_KEY); } catch { /* ignore */ }
+      const base = window.ECLIPSE_CONFIG || {};
+      CFG.hubUrl = base.hubUrl || "";
+      CFG.accessKey = base.accessKey || "";
+      state.hubCache = {};
+      showToast("Servidor restablecido a configuración base");
+      renderSettingsView();
+    });
     area.querySelector("#stCycleMode").addEventListener("click", () => {
       const modes = ["auto", "device", "ip"];
       state.profileMode = modes[(modes.indexOf(state.profileMode) + 1) % modes.length];
@@ -3880,6 +4036,7 @@
 
   // ---------- Boot ----------
   function init() {
+    applyUiTheme(getSavedThemeId(), false);
     ensureDeviceId();
     loadLocalStore();
     updateProfileHeader();

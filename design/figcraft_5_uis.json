@@ -1,0 +1,8849 @@
+[
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 720,
+      "name": "UI_01_ObsidianGlass",
+      "props": {
+        "fill": "#0a0907",
+        "clip": true
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 2,
+      "x": 220,
+      "y": -180,
+      "width": 820,
+      "height": 560,
+      "name": "OG_Glow1",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#f59e0b44"
+              },
+              {
+                "position": 0.6,
+                "color": "#78350f18"
+              },
+              {
+                "position": 1,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 2,
+      "x": 760,
+      "y": 320,
+      "width": 620,
+      "height": 480,
+      "name": "OG_Glow2",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#a855f72e"
+              },
+              {
+                "position": 1,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 20,
+      "y": 20,
+      "width": 74,
+      "height": 680,
+      "name": "OG_LeftDock",
+      "props": {
+        "fill": "#181511cc",
+        "cornerRadius": 37,
+        "stroke": "#ffffff28",
+        "strokeWeight": 1
+      },
+      "parent": 2
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 5,
+      "x": 19,
+      "y": 22,
+      "width": 36,
+      "height": 36,
+      "name": "LogoRing",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#f59e0b",
+        "strokeWeight": 3
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 5,
+      "x": 26,
+      "y": 24,
+      "width": 28,
+      "height": 28,
+      "name": "LogoCut",
+      "props": {
+        "fill": "#181511"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 96,
+      "width": 54,
+      "height": 54,
+      "name": "OG_Nav_Inicio",
+      "props": {
+        "fill": "#ffffff28",
+        "cornerRadius": 18,
+        "stroke": "#ffffff44",
+        "strokeWeight": 1
+      },
+      "parent": 5
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 8,
+      "x": 18,
+      "y": 9,
+      "width": 18,
+      "height": 18,
+      "name": "OG_NavDot_Inicio",
+      "props": {
+        "fill": "#f59e0b"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 8,
+      "x": 0,
+      "y": 32,
+      "width": 54,
+      "text": "Inicio",
+      "name": "OG_NavT_Inicio",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "SemiBold",
+        "fontSize": 9,
+        "fill": "#f7f4ef",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 168,
+      "width": 54,
+      "height": 54,
+      "name": "OG_Nav_Cine",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 18,
+        "stroke": "#00000000",
+        "strokeWeight": 1
+      },
+      "parent": 5
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 11,
+      "x": 18,
+      "y": 9,
+      "width": 18,
+      "height": 18,
+      "name": "OG_NavDot_Cine",
+      "props": {
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 11,
+      "x": 0,
+      "y": 32,
+      "width": 54,
+      "text": "Cine",
+      "name": "OG_NavT_Cine",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "SemiBold",
+        "fontSize": 9,
+        "fill": "#c2b9aa",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 240,
+      "width": 54,
+      "height": 54,
+      "name": "OG_Nav_Live",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 18,
+        "stroke": "#00000000",
+        "strokeWeight": 1
+      },
+      "parent": 5
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 14,
+      "x": 18,
+      "y": 9,
+      "width": 18,
+      "height": 18,
+      "name": "OG_NavDot_Live",
+      "props": {
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 14,
+      "x": 0,
+      "y": 32,
+      "width": 54,
+      "text": "Live",
+      "name": "OG_NavT_Live",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "SemiBold",
+        "fontSize": 9,
+        "fill": "#c2b9aa",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 312,
+      "width": 54,
+      "height": 54,
+      "name": "OG_Nav_Music",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 18,
+        "stroke": "#00000000",
+        "strokeWeight": 1
+      },
+      "parent": 5
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 17,
+      "x": 18,
+      "y": 9,
+      "width": 18,
+      "height": 18,
+      "name": "OG_NavDot_Music",
+      "props": {
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 17,
+      "x": 0,
+      "y": 32,
+      "width": 54,
+      "text": "Music",
+      "name": "OG_NavT_Music",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "SemiBold",
+        "fontSize": 9,
+        "fill": "#c2b9aa",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 384,
+      "width": 54,
+      "height": 54,
+      "name": "OG_Nav_Arcade",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 18,
+        "stroke": "#00000000",
+        "strokeWeight": 1
+      },
+      "parent": 5
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 20,
+      "x": 18,
+      "y": 9,
+      "width": 18,
+      "height": 18,
+      "name": "OG_NavDot_Arcade",
+      "props": {
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 20,
+      "x": 0,
+      "y": 32,
+      "width": 54,
+      "text": "Arcade",
+      "name": "OG_NavT_Arcade",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "SemiBold",
+        "fontSize": 9,
+        "fill": "#c2b9aa",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 492,
+      "width": 54,
+      "height": 54,
+      "name": "OG_Nav_Lista",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 18,
+        "stroke": "#00000000",
+        "strokeWeight": 1
+      },
+      "parent": 5
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 23,
+      "x": 18,
+      "y": 9,
+      "width": 18,
+      "height": 18,
+      "name": "OG_NavDot_Lista",
+      "props": {
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 23,
+      "x": 0,
+      "y": 32,
+      "width": 54,
+      "text": "Lista",
+      "name": "OG_NavT_Lista",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "SemiBold",
+        "fontSize": 9,
+        "fill": "#c2b9aa",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 564,
+      "width": 54,
+      "height": 54,
+      "name": "OG_Nav_Perfil",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 18,
+        "stroke": "#00000000",
+        "strokeWeight": 1
+      },
+      "parent": 5
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 26,
+      "x": 18,
+      "y": 9,
+      "width": 18,
+      "height": 18,
+      "name": "OG_NavDot_Perfil",
+      "props": {
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 26,
+      "x": 0,
+      "y": 32,
+      "width": 54,
+      "text": "Perfil",
+      "name": "OG_NavT_Perfil",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "SemiBold",
+        "fontSize": 9,
+        "fill": "#c2b9aa",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 112,
+      "y": 20,
+      "width": 1148,
+      "height": 680,
+      "name": "OG_Shell",
+      "props": {
+        "fill": "#14120fc0",
+        "cornerRadius": 28,
+        "stroke": "#ffffff26",
+        "strokeWeight": 1,
+        "clip": true
+      },
+      "parent": 2
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 28,
+      "y": 20,
+      "width": 72,
+      "height": 36,
+      "name": "Btn_Inicio",
+      "props": {
+        "fill": "#f7f4ef",
+        "cornerRadius": 999,
+        "stroke": "#f7f4ef",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 30,
+      "x": 0,
+      "y": 10,
+      "width": 72,
+      "text": "Inicio",
+      "name": "BtnTxt_Inicio",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#141210",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 108,
+      "y": 20,
+      "width": 82,
+      "height": 36,
+      "name": "Btn_Películas",
+      "props": {
+        "fill": "#ffffff12",
+        "cornerRadius": 999,
+        "stroke": "#ffffff24",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 32,
+      "x": 0,
+      "y": 10,
+      "width": 82,
+      "text": "Películas",
+      "name": "BtnTxt_Películas",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f7f4ef",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 198,
+      "y": 20,
+      "width": 72,
+      "height": 36,
+      "name": "Btn_Series",
+      "props": {
+        "fill": "#ffffff12",
+        "cornerRadius": 999,
+        "stroke": "#ffffff24",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 34,
+      "x": 0,
+      "y": 10,
+      "width": 72,
+      "text": "Series",
+      "name": "BtnTxt_Series",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f7f4ef",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 278,
+      "y": 20,
+      "width": 82,
+      "height": 36,
+      "name": "Btn_Doramas",
+      "props": {
+        "fill": "#ffffff12",
+        "cornerRadius": 999,
+        "stroke": "#ffffff24",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 36,
+      "x": 0,
+      "y": 10,
+      "width": 82,
+      "text": "Doramas",
+      "name": "BtnTxt_Doramas",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f7f4ef",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 368,
+      "y": 20,
+      "width": 72,
+      "height": 36,
+      "name": "Btn_Anime",
+      "props": {
+        "fill": "#ffffff12",
+        "cornerRadius": 999,
+        "stroke": "#ffffff24",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 38,
+      "x": 0,
+      "y": 10,
+      "width": 72,
+      "text": "Anime",
+      "name": "BtnTxt_Anime",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f7f4ef",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 448,
+      "y": 20,
+      "width": 72,
+      "height": 36,
+      "name": "Btn_Docs",
+      "props": {
+        "fill": "#ffffff12",
+        "cornerRadius": 999,
+        "stroke": "#ffffff24",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 40,
+      "x": 0,
+      "y": 10,
+      "width": 72,
+      "text": "Docs",
+      "name": "BtnTxt_Docs",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f7f4ef",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 538,
+      "y": 20,
+      "width": 118,
+      "height": 36,
+      "name": "Btn_Buscar",
+      "props": {
+        "fill": "#ffffff12",
+        "cornerRadius": 999,
+        "stroke": "#ffffff28",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 42,
+      "x": 0,
+      "y": 10,
+      "width": 118,
+      "text": "Buscar",
+      "name": "BtnTxt_Buscar",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f7f4ef",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 845,
+      "y": 25,
+      "width": 86,
+      "height": 26,
+      "name": "Badge_SYNC OK",
+      "props": {
+        "fill": "#34d39930",
+        "cornerRadius": 999,
+        "stroke": "#34d39966",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 44,
+      "x": 0,
+      "y": 6,
+      "width": 86,
+      "text": "SYNC OK",
+      "name": "BadgeTxt_SYNC OK",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 10,
+        "fill": "#6ee7b7",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 944,
+      "y": 18,
+      "width": 178,
+      "height": 40,
+      "name": "Btn_EclipseTV · v0.2.6",
+      "props": {
+        "fill": "#ffffff14",
+        "cornerRadius": 999,
+        "stroke": "#ffffff28",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 46,
+      "x": 0,
+      "y": 12,
+      "width": 178,
+      "text": "EclipseTV · v0.2.6",
+      "name": "BtnTxt_EclipseTV · v0.2.6",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 11,
+        "fill": "#f7f4ef",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 28,
+      "y": 78,
+      "width": 290,
+      "height": 276,
+      "name": "OG_NewEps",
+      "props": {
+        "fill": "#1e1b17b8",
+        "cornerRadius": 20,
+        "stroke": "#ffffff20",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 48,
+      "x": 18,
+      "y": 14,
+      "width": 250,
+      "text": "Nuevos episodios",
+      "name": "OG_NewHead",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 14,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 48,
+      "width": 258,
+      "height": 96,
+      "name": "OG_Wide_0",
+      "props": {
+        "cornerRadius": 14,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#2e1a47"
+              },
+              {
+                "position": 0.52,
+                "color": "#140f24"
+              },
+              {
+                "position": 1.0,
+                "color": "#090710"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 48
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 50,
+      "x": 115,
+      "y": -2,
+      "width": 69,
+      "height": 69,
+      "name": "OG_Wide_0_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#a855f7cc"
+              },
+              {
+                "position": 0.6,
+                "color": "#a855f733"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 50,
+      "x": 0,
+      "y": 55,
+      "width": 258,
+      "height": 43,
+      "path": "M0 33 L51 13 L98 24 L159 0 L216 21 L258 8 L258 43 L0 43 Z",
+      "closed": true,
+      "name": "OG_Wide_0_Ridge",
+      "props": {
+        "fill": "#06070a88"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 50,
+      "x": 0,
+      "y": 42,
+      "width": 258,
+      "height": 54,
+      "name": "OG_WScrim_0",
+      "props": {
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#00000000"
+              },
+              {
+                "position": 1,
+                "color": "#0a0907ee"
+              }
+            ],
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 50,
+      "x": 12,
+      "y": 54,
+      "width": 180,
+      "text": "Señal Nocturna",
+      "name": "OG_WT_0",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 50,
+      "x": 12,
+      "y": 72,
+      "width": 180,
+      "text": "T2 · Ep. 04 · Sub ES",
+      "name": "OG_WS_0",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Medium",
+        "fontSize": 10,
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 50,
+      "x": 214,
+      "y": 52,
+      "width": 32,
+      "height": 32,
+      "name": "OG_WPlay_0",
+      "props": {
+        "fill": "#f8f5ef"
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 50,
+      "x": 226,
+      "y": 62,
+      "width": 9,
+      "height": 11,
+      "path": "M0 0 L9 5.5 L0 11 Z",
+      "closed": true,
+      "name": "OG_WTri_0",
+      "props": {
+        "fill": "#141210"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 156,
+      "width": 258,
+      "height": 96,
+      "name": "OG_Wide_1",
+      "props": {
+        "cornerRadius": 14,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#0f3542"
+              },
+              {
+                "position": 0.52,
+                "color": "#0c1f2b"
+              },
+              {
+                "position": 1.0,
+                "color": "#070e14"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 48
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 58,
+      "x": 45,
+      "y": 15,
+      "width": 55,
+      "height": 55,
+      "name": "OG_Wide_1_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#38bdf8cc"
+              },
+              {
+                "position": 0.6,
+                "color": "#38bdf833"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 58,
+      "x": 36,
+      "y": 32,
+      "width": 41,
+      "height": 67,
+      "name": "OG_Wide_1_B1",
+      "props": {
+        "fill": "#05060880"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 58,
+      "x": 92,
+      "y": 21,
+      "width": 51,
+      "height": 76,
+      "name": "OG_Wide_1_B2",
+      "props": {
+        "fill": "#05060899"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 58,
+      "x": 165,
+      "y": 38,
+      "width": 56,
+      "height": 62,
+      "name": "OG_Wide_1_B3",
+      "props": {
+        "fill": "#05060870"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 58,
+      "x": 0,
+      "y": 42,
+      "width": 258,
+      "height": 54,
+      "name": "OG_WScrim_1",
+      "props": {
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#00000000"
+              },
+              {
+                "position": 1,
+                "color": "#0a0907ee"
+              }
+            ],
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 58,
+      "x": 12,
+      "y": 54,
+      "width": 180,
+      "text": "Islas del Sur",
+      "name": "OG_WT_1",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 58,
+      "x": 12,
+      "y": 72,
+      "width": 180,
+      "text": "T1 · Ep. 08 · Latino",
+      "name": "OG_WS_1",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Medium",
+        "fontSize": 10,
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 58,
+      "x": 214,
+      "y": 52,
+      "width": 32,
+      "height": 32,
+      "name": "OG_WPlay_1",
+      "props": {
+        "fill": "#f8f5ef"
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 58,
+      "x": 226,
+      "y": 62,
+      "width": 9,
+      "height": 11,
+      "path": "M0 0 L9 5.5 L0 11 Z",
+      "closed": true,
+      "name": "OG_WTri_1",
+      "props": {
+        "fill": "#141210"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 28,
+      "y": 370,
+      "width": 290,
+      "height": 286,
+      "name": "OG_Continue",
+      "props": {
+        "fill": "#1e1b17b8",
+        "cornerRadius": 20,
+        "stroke": "#ffffff20",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 68,
+      "x": 18,
+      "y": 14,
+      "width": 250,
+      "text": "Seguir viendo",
+      "name": "OG_CwHead",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 14,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 50,
+      "width": 54,
+      "height": 58,
+      "name": "OG_CwThumb_0",
+      "props": {
+        "cornerRadius": 10,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#4a2a12"
+              },
+              {
+                "position": 0.52,
+                "color": "#1e120a"
+              },
+              {
+                "position": 1.0,
+                "color": "#0d0907"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 68
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 70,
+      "x": 0,
+      "y": 10,
+      "width": 31,
+      "height": 31,
+      "name": "OG_CwThumb_0_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#f59e0bcc"
+              },
+              {
+                "position": 0.6,
+                "color": "#f59e0b33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 70,
+      "x": 7,
+      "y": 19,
+      "width": 8,
+      "height": 40,
+      "name": "OG_CwThumb_0_B1",
+      "props": {
+        "fill": "#05060880"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 70,
+      "x": 19,
+      "y": 12,
+      "width": 10,
+      "height": 46,
+      "name": "OG_CwThumb_0_B2",
+      "props": {
+        "fill": "#05060899"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 70,
+      "x": 34,
+      "y": 23,
+      "width": 11,
+      "height": 37,
+      "name": "OG_CwThumb_0_B3",
+      "props": {
+        "fill": "#05060870"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 56,
+      "width": 152,
+      "text": "Crónica Orbital",
+      "name": "OG_CwT_0",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 12.5,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 76,
+      "width": 152,
+      "text": "1h 12m restantes",
+      "name": "OG_CwS_0",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Medium",
+        "fontSize": 10,
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 96,
+      "width": 148,
+      "height": 4,
+      "name": "OG_CwBg_0",
+      "props": {
+        "fill": "#ffffff22",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 96,
+      "width": 91,
+      "height": 4,
+      "name": "OG_CwFg_0",
+      "props": {
+        "fill": "#f59e0b",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 68,
+      "x": 240,
+      "y": 64,
+      "width": 30,
+      "height": 30,
+      "name": "OG_CwBtn_0",
+      "props": {
+        "fill": "#f8f5ef22",
+        "stroke": "#ffffff44",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 68,
+      "x": 252,
+      "y": 74,
+      "width": 8,
+      "height": 10,
+      "path": "M0 0 L8 5 L0 10 Z",
+      "closed": true,
+      "name": "OG_CwTri_0",
+      "props": {
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 124,
+      "width": 54,
+      "height": 58,
+      "name": "OG_CwThumb_1",
+      "props": {
+        "cornerRadius": 10,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#173832"
+              },
+              {
+                "position": 0.52,
+                "color": "#0d1f1c"
+              },
+              {
+                "position": 1.0,
+                "color": "#080f0e"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 68
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 81,
+      "x": -4,
+      "y": 0,
+      "width": 38,
+      "height": 38,
+      "name": "OG_CwThumb_1_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#34d399cc"
+              },
+              {
+                "position": 0.6,
+                "color": "#34d39933"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 81,
+      "x": 15,
+      "y": 12,
+      "width": 23,
+      "height": 23,
+      "name": "OG_CwThumb_1_Ring",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#34d399aa",
+        "strokeWeight": 3
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 81,
+      "x": 17,
+      "y": 14,
+      "width": 19,
+      "height": 19,
+      "name": "OG_CwThumb_1_Core",
+      "props": {
+        "fill": "#07080ccc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 130,
+      "width": 152,
+      "text": "Viento del Este",
+      "name": "OG_CwT_1",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 12.5,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 150,
+      "width": 152,
+      "text": "T1 · Ep. 05 · 24m",
+      "name": "OG_CwS_1",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Medium",
+        "fontSize": 10,
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 170,
+      "width": 148,
+      "height": 4,
+      "name": "OG_CwBg_1",
+      "props": {
+        "fill": "#ffffff22",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 170,
+      "width": 56,
+      "height": 4,
+      "name": "OG_CwFg_1",
+      "props": {
+        "fill": "#f59e0b",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 68,
+      "x": 240,
+      "y": 138,
+      "width": 30,
+      "height": 30,
+      "name": "OG_CwBtn_1",
+      "props": {
+        "fill": "#f8f5ef22",
+        "stroke": "#ffffff44",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 68,
+      "x": 252,
+      "y": 148,
+      "width": 8,
+      "height": 10,
+      "path": "M0 0 L8 5 L0 10 Z",
+      "closed": true,
+      "name": "OG_CwTri_1",
+      "props": {
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 198,
+      "width": 54,
+      "height": 58,
+      "name": "OG_CwThumb_2",
+      "props": {
+        "cornerRadius": 10,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#38212b"
+              },
+              {
+                "position": 0.52,
+                "color": "#1a1015"
+              },
+              {
+                "position": 1.0,
+                "color": "#0c080a"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 68
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 91,
+      "x": 16,
+      "y": 10,
+      "width": 31,
+      "height": 31,
+      "name": "OG_CwThumb_2_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#fb7185cc"
+              },
+              {
+                "position": 0.6,
+                "color": "#fb718533"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 91,
+      "x": 0,
+      "y": 33,
+      "width": 54,
+      "height": 26,
+      "path": "M0 20 L10 8 L20 15 L33 0 L45 12 L54 5 L54 26 L0 26 Z",
+      "closed": true,
+      "name": "OG_CwThumb_2_Ridge",
+      "props": {
+        "fill": "#06070a88"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 204,
+      "width": 152,
+      "text": "Archivo 1984",
+      "name": "OG_CwT_2",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 12.5,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 224,
+      "width": 152,
+      "text": "✓ VISTO · Película",
+      "name": "OG_CwS_2",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Medium",
+        "fontSize": 10,
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 244,
+      "width": 148,
+      "height": 4,
+      "name": "OG_CwBg_2",
+      "props": {
+        "fill": "#ffffff22",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 68,
+      "x": 82,
+      "y": 244,
+      "width": 148,
+      "height": 4,
+      "name": "OG_CwFg_2",
+      "props": {
+        "fill": "#34d399",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 68,
+      "x": 240,
+      "y": 212,
+      "width": 30,
+      "height": 30,
+      "name": "OG_CwBtn_2",
+      "props": {
+        "fill": "#f8f5ef22",
+        "stroke": "#ffffff44",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 68,
+      "x": 252,
+      "y": 222,
+      "width": 8,
+      "height": 10,
+      "path": "M0 0 L8 5 L0 10 Z",
+      "closed": true,
+      "name": "OG_CwTri_2",
+      "props": {
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 338,
+      "y": 78,
+      "width": 784,
+      "height": 314,
+      "name": "OG_Hero",
+      "props": {
+        "cornerRadius": 24,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#5a2e0e"
+              },
+              {
+                "position": 0.52,
+                "color": "#2b160d"
+              },
+              {
+                "position": 1.0,
+                "color": "#0b0907"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 100,
+      "x": 341,
+      "y": -7,
+      "width": 226,
+      "height": 226,
+      "name": "OG_Hero_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#f59e0bee"
+              },
+              {
+                "position": 0.6,
+                "color": "#f59e0b33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 100,
+      "x": 0,
+      "y": 182,
+      "width": 784,
+      "height": 141,
+      "path": "M0 109 L156 43 L297 81 L486 0 L658 69 L784 28 L784 141 L0 141 Z",
+      "closed": true,
+      "name": "OG_Hero_Ridge",
+      "props": {
+        "fill": "#06070a88"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 100,
+      "x": 0,
+      "y": 0,
+      "width": 784,
+      "height": 314,
+      "name": "OG_HeroScrim",
+      "props": {
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#0a0907f0"
+              },
+              {
+                "position": 0.55,
+                "color": "#0a090788"
+              },
+              {
+                "position": 1,
+                "color": "#0a090718"
+              }
+            ],
+            "from": [
+              0,
+              0.5
+            ],
+            "to": [
+              1,
+              0.5
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 28,
+      "y": 24,
+      "width": 118,
+      "height": 26,
+      "name": "Badge_DESTACADO",
+      "props": {
+        "fill": "#f59e0b",
+        "cornerRadius": 999
+      },
+      "parent": 100
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 104,
+      "x": 0,
+      "y": 6,
+      "width": 118,
+      "text": "DESTACADO",
+      "name": "BadgeTxt_DESTACADO",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 10,
+        "fill": "#141008",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 154,
+      "y": 24,
+      "width": 128,
+      "height": 26,
+      "name": "Badge_CIENCIA FICCIÓN",
+      "props": {
+        "fill": "#ffffff24",
+        "cornerRadius": 999,
+        "stroke": "#ffffff44",
+        "strokeWeight": 1
+      },
+      "parent": 100
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 106,
+      "x": 0,
+      "y": 6,
+      "width": 128,
+      "text": "CIENCIA FICCIÓN",
+      "name": "BadgeTxt_CIENCIA FICCIÓN",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 10,
+        "fill": "#f7f4ef",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 290,
+      "y": 24,
+      "width": 86,
+      "height": 26,
+      "name": "Badge_AUDIO/CC",
+      "props": {
+        "fill": "#60a5fa33",
+        "cornerRadius": 999,
+        "stroke": "#60a5fa88",
+        "strokeWeight": 1
+      },
+      "parent": 100
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 108,
+      "x": 0,
+      "y": 6,
+      "width": 86,
+      "text": "AUDIO/CC",
+      "name": "BadgeTxt_AUDIO/CC",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 10,
+        "fill": "#dbeafe",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 100,
+      "x": 28,
+      "y": 120,
+      "width": 480,
+      "text": "Horizonte Cero",
+      "name": "OG_HeroTitle",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "ExtraBold",
+        "fontSize": 42,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 100,
+      "x": 28,
+      "y": 178,
+      "width": 440,
+      "text": "Una expedición sonora hacia la última estación orbital antes del eclipse total. Dual Audio Latino / VOSE · Subtítulos ES.",
+      "name": "OG_HeroDesc",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Regular",
+        "fontSize": 13,
+        "fill": "#e5ddd0"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 100,
+      "x": 24,
+      "y": 240,
+      "width": 162,
+      "height": 50,
+      "name": "OG_FocusRing",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 25,
+        "stroke": "#f59e0baa",
+        "strokeWeight": 5
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 28,
+      "y": 244,
+      "width": 154,
+      "height": 42,
+      "name": "Btn_▶  Reproducir",
+      "props": {
+        "fill": "#f8f5ef",
+        "cornerRadius": 999,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 100
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 113,
+      "x": 0,
+      "y": 12,
+      "width": 154,
+      "text": "▶  Reproducir",
+      "name": "BtnTxt_▶  Reproducir",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#141210",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 196,
+      "y": 244,
+      "width": 128,
+      "height": 42,
+      "name": "Btn_+ Mi Lista",
+      "props": {
+        "fill": "#ffffff1c",
+        "cornerRadius": 999,
+        "stroke": "#ffffff44",
+        "strokeWeight": 1
+      },
+      "parent": 100
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 115,
+      "x": 0,
+      "y": 12,
+      "width": 128,
+      "text": "+ Mi Lista",
+      "name": "BtnTxt_+ Mi Lista",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#f7f4ef",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 29,
+      "x": 338,
+      "y": 408,
+      "width": 400,
+      "text": "Recomendado para ti",
+      "name": "OG_ShelfHead",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 18,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 1020,
+      "y": 408,
+      "width": 102,
+      "height": 26,
+      "name": "Badge_WCAG AA+",
+      "props": {
+        "fill": "#34d39928",
+        "cornerRadius": 999,
+        "stroke": "#34d39966",
+        "strokeWeight": 1
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 118,
+      "x": 0,
+      "y": 6,
+      "width": 102,
+      "text": "WCAG AA+",
+      "name": "BadgeTxt_WCAG AA+",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 10,
+        "fill": "#bbf7d0",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 338,
+      "y": 444,
+      "width": 184,
+      "height": 212,
+      "name": "OG_Card_0",
+      "props": {
+        "cornerRadius": 18,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#18324c"
+              },
+              {
+                "position": 0.52,
+                "color": "#0c1824"
+              },
+              {
+                "position": 1.0,
+                "color": "#080c12"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 120,
+      "x": 40,
+      "y": 6,
+      "width": 132,
+      "height": 132,
+      "name": "OG_Card_0_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#60a5facc"
+              },
+              {
+                "position": 0.6,
+                "color": "#60a5fa33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 120,
+      "x": 0,
+      "y": 122,
+      "width": 184,
+      "height": 95,
+      "path": "M0 74 L36 29 L69 55 L114 0 L154 46 L184 19 L184 95 L0 95 Z",
+      "closed": true,
+      "name": "OG_Card_0_Ridge",
+      "props": {
+        "fill": "#06070a88"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 120,
+      "x": 0,
+      "y": 108,
+      "width": 184,
+      "height": 104,
+      "name": "OG_CScrim_0",
+      "props": {
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#00000000"
+              },
+              {
+                "position": 1,
+                "color": "#0a0907f2"
+              }
+            ],
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 120,
+      "x": 12,
+      "y": 158,
+      "width": 122,
+      "text": "Cielo de Sal",
+      "name": "OG_CT_0",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 13.5,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 120,
+      "x": 12,
+      "y": 178,
+      "width": 122,
+      "text": "Drama · 2025",
+      "name": "OG_CS_0",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Medium",
+        "fontSize": 10.5,
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 120,
+      "x": 142,
+      "y": 166,
+      "width": 30,
+      "height": 30,
+      "name": "OG_CP_0",
+      "props": {
+        "fill": "#f8f5ef"
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 120,
+      "x": 153,
+      "y": 176,
+      "width": 9,
+      "height": 10,
+      "path": "M0 0 L9 5 L0 10 Z",
+      "closed": true,
+      "name": "OG_CTri_0",
+      "props": {
+        "fill": "#141210"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 538,
+      "y": 444,
+      "width": 184,
+      "height": 212,
+      "name": "OG_Card_1",
+      "props": {
+        "cornerRadius": 18,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#441a4a"
+              },
+              {
+                "position": 0.52,
+                "color": "#1e0d24"
+              },
+              {
+                "position": 1.0,
+                "color": "#0c0710"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 128,
+      "x": -2,
+      "y": 40,
+      "width": 106,
+      "height": 106,
+      "name": "OG_Card_1_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#e879f9cc"
+              },
+              {
+                "position": 0.6,
+                "color": "#e879f933"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 128,
+      "x": 25,
+      "y": 72,
+      "width": 29,
+      "height": 148,
+      "name": "OG_Card_1_B1",
+      "props": {
+        "fill": "#05060880"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 128,
+      "x": 66,
+      "y": 46,
+      "width": 36,
+      "height": 169,
+      "name": "OG_Card_1_B2",
+      "props": {
+        "fill": "#05060899"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 128,
+      "x": 117,
+      "y": 84,
+      "width": 40,
+      "height": 137,
+      "name": "OG_Card_1_B3",
+      "props": {
+        "fill": "#05060870"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 128,
+      "x": 0,
+      "y": 108,
+      "width": 184,
+      "height": 104,
+      "name": "OG_CScrim_1",
+      "props": {
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#00000000"
+              },
+              {
+                "position": 1,
+                "color": "#0a0907f2"
+              }
+            ],
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 128,
+      "x": 12,
+      "y": 158,
+      "width": 122,
+      "text": "Néon 99",
+      "name": "OG_CT_1",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 13.5,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 128,
+      "x": 12,
+      "y": 178,
+      "width": 122,
+      "text": "Cyberpunk",
+      "name": "OG_CS_1",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Medium",
+        "fontSize": 10.5,
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 128,
+      "x": 142,
+      "y": 166,
+      "width": 30,
+      "height": 30,
+      "name": "OG_CP_1",
+      "props": {
+        "fill": "#f8f5ef"
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 128,
+      "x": 153,
+      "y": 176,
+      "width": 9,
+      "height": 10,
+      "path": "M0 0 L9 5 L0 10 Z",
+      "closed": true,
+      "name": "OG_CTri_1",
+      "props": {
+        "fill": "#141210"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 738,
+      "y": 444,
+      "width": 184,
+      "height": 212,
+      "name": "OG_Card_2",
+      "props": {
+        "cornerRadius": 18,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#1c3832"
+              },
+              {
+                "position": 0.52,
+                "color": "#0f1e1b"
+              },
+              {
+                "position": 1.0,
+                "color": "#070e0d"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 138,
+      "x": -15,
+      "y": 6,
+      "width": 132,
+      "height": 132,
+      "name": "OG_Card_2_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#34d399cc"
+              },
+              {
+                "position": 0.6,
+                "color": "#34d39933"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 138,
+      "x": 52,
+      "y": 49,
+      "width": 80,
+      "height": 80,
+      "name": "OG_Card_2_Ring",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#34d399aa",
+        "strokeWeight": 3
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 138,
+      "x": 58,
+      "y": 55,
+      "width": 67,
+      "height": 67,
+      "name": "OG_Card_2_Core",
+      "props": {
+        "fill": "#07080ccc"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 138,
+      "x": 0,
+      "y": 108,
+      "width": 184,
+      "height": 104,
+      "name": "OG_CScrim_2",
+      "props": {
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#00000000"
+              },
+              {
+                "position": 1,
+                "color": "#0a0907f2"
+              }
+            ],
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 138,
+      "x": 12,
+      "y": 158,
+      "width": 122,
+      "text": "Bruma Alta",
+      "name": "OG_CT_2",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 13.5,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 138,
+      "x": 12,
+      "y": 178,
+      "width": 122,
+      "text": "Misterio",
+      "name": "OG_CS_2",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Medium",
+        "fontSize": 10.5,
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 138,
+      "x": 142,
+      "y": 166,
+      "width": 30,
+      "height": 30,
+      "name": "OG_CP_2",
+      "props": {
+        "fill": "#f8f5ef"
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 138,
+      "x": 153,
+      "y": 176,
+      "width": 9,
+      "height": 10,
+      "path": "M0 0 L9 5 L0 10 Z",
+      "closed": true,
+      "name": "OG_CTri_2",
+      "props": {
+        "fill": "#141210"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 938,
+      "y": 444,
+      "width": 184,
+      "height": 212,
+      "name": "OG_Card_3",
+      "props": {
+        "cornerRadius": 18,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#4f2018"
+              },
+              {
+                "position": 0.52,
+                "color": "#24100d"
+              },
+              {
+                "position": 1.0,
+                "color": "#0e0807"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 29
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 147,
+      "x": 53,
+      "y": 40,
+      "width": 106,
+      "height": 106,
+      "name": "OG_Card_3_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#fb923ccc"
+              },
+              {
+                "position": 0.6,
+                "color": "#fb923c33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 147,
+      "x": 0,
+      "y": 122,
+      "width": 184,
+      "height": 95,
+      "path": "M0 74 L36 29 L69 55 L114 0 L154 46 L184 19 L184 95 L0 95 Z",
+      "closed": true,
+      "name": "OG_Card_3_Ridge",
+      "props": {
+        "fill": "#06070a88"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 147,
+      "x": 0,
+      "y": 108,
+      "width": 184,
+      "height": 104,
+      "name": "OG_CScrim_3",
+      "props": {
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#00000000"
+              },
+              {
+                "position": 1,
+                "color": "#0a0907f2"
+              }
+            ],
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 147,
+      "x": 12,
+      "y": 158,
+      "width": 122,
+      "text": "Fuego Frío",
+      "name": "OG_CT_3",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 13.5,
+        "fill": "#f7f4ef"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 147,
+      "x": 12,
+      "y": 178,
+      "width": 122,
+      "text": "Thriller",
+      "name": "OG_CS_3",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Medium",
+        "fontSize": 10.5,
+        "fill": "#c2b9aa"
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 147,
+      "x": 142,
+      "y": 166,
+      "width": 30,
+      "height": 30,
+      "name": "OG_CP_3",
+      "props": {
+        "fill": "#f8f5ef"
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 147,
+      "x": 153,
+      "y": 176,
+      "width": 9,
+      "height": 10,
+      "path": "M0 0 L9 5 L0 10 Z",
+      "closed": true,
+      "name": "OG_CTri_3",
+      "props": {
+        "fill": "#141210"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 2,
+      "x": 112,
+      "y": 704,
+      "width": 1148,
+      "text": "01 · OBSIDIAN GLASS — Dock lateral flotante · Bento 2 columnas · Contraste 18.14:1 · Montserrat",
+      "name": "OG_Meta",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Medium",
+        "fontSize": 10,
+        "fill": "#c2b9aa",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 1380,
+      "y": 0,
+      "width": 1280,
+      "height": 720,
+      "name": "UI_02_CinemaEditorial",
+      "props": {
+        "fill": "#0c0e12",
+        "clip": true
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 72,
+      "name": "CE_TopBar",
+      "props": {
+        "fill": "#0f1218",
+        "stroke": "#ffffff18",
+        "strokeWeight": 1
+      },
+      "parent": 156
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 157,
+      "x": 42,
+      "y": 20,
+      "width": 32,
+      "height": 32,
+      "name": "LogoRing",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#e6c27a",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 157,
+      "x": 49,
+      "y": 21,
+      "width": 24,
+      "height": 24,
+      "name": "LogoCut",
+      "props": {
+        "fill": "#0f1218"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 157,
+      "x": 84,
+      "y": 21,
+      "width": 170,
+      "text": "ECLIPSE",
+      "name": "CE_Brand",
+      "props": {
+        "fontFamily": "Liberation Serif",
+        "fontStyle": "Bold",
+        "fontSize": 24,
+        "fill": "#f5f1e8"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 157,
+      "x": 300,
+      "y": 26,
+      "width": 72,
+      "text": "Inicio",
+      "name": "CE_Nav_Inicio",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 14,
+        "fill": "#b8b3a8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 157,
+      "x": 376,
+      "y": 26,
+      "width": 72,
+      "text": "Cine",
+      "name": "CE_Nav_Cine",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 14,
+        "fill": "#e6c27a",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 157,
+      "x": 392,
+      "y": 52,
+      "width": 40,
+      "height": 2.5,
+      "name": "CE_NavLine",
+      "props": {
+        "fill": "#e6c27a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 157,
+      "x": 452,
+      "y": 26,
+      "width": 72,
+      "text": "Series",
+      "name": "CE_Nav_Series",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 14,
+        "fill": "#b8b3a8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 157,
+      "x": 528,
+      "y": 26,
+      "width": 72,
+      "text": "Doramas",
+      "name": "CE_Nav_Doramas",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 14,
+        "fill": "#b8b3a8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 157,
+      "x": 604,
+      "y": 26,
+      "width": 72,
+      "text": "Live",
+      "name": "CE_Nav_Live",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 14,
+        "fill": "#b8b3a8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 157,
+      "x": 680,
+      "y": 26,
+      "width": 72,
+      "text": "Music",
+      "name": "CE_Nav_Music",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 14,
+        "fill": "#b8b3a8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 157,
+      "x": 756,
+      "y": 26,
+      "width": 72,
+      "text": "Arcade",
+      "name": "CE_Nav_Arcade",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 14,
+        "fill": "#b8b3a8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 157,
+      "x": 832,
+      "y": 26,
+      "width": 72,
+      "text": "Lista",
+      "name": "CE_Nav_Lista",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 14,
+        "fill": "#b8b3a8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 956,
+      "y": 18,
+      "width": 114,
+      "height": 36,
+      "name": "Btn_Buscar",
+      "props": {
+        "fill": "#191e28",
+        "cornerRadius": 6,
+        "stroke": "#ffffff2e",
+        "strokeWeight": 1
+      },
+      "parent": 157
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 170,
+      "x": 0,
+      "y": 9,
+      "width": 114,
+      "text": "Buscar",
+      "name": "BtnTxt_Buscar",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#f5f1e8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 1084,
+      "y": 18,
+      "width": 154,
+      "height": 36,
+      "name": "Btn_Perfil · AAA",
+      "props": {
+        "fill": "#191e28",
+        "cornerRadius": 6,
+        "stroke": "#e6c27a66",
+        "strokeWeight": 1
+      },
+      "parent": 157
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 172,
+      "x": 0,
+      "y": 10,
+      "width": 154,
+      "text": "Perfil · AAA",
+      "name": "BtnTxt_Perfil · AAA",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#e6c27a",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 42,
+      "y": 92,
+      "width": 1196,
+      "height": 294,
+      "name": "CE_HeroWrap",
+      "props": {
+        "fill": "#141820",
+        "cornerRadius": 8,
+        "stroke": "#ffffff1f",
+        "strokeWeight": 1,
+        "clip": true
+      },
+      "parent": 156
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 520,
+      "y": 0,
+      "width": 676,
+      "height": 294,
+      "name": "CE_HeroStill",
+      "props": {
+        "cornerRadius": 0,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#3a2e1f"
+              },
+              {
+                "position": 0.52,
+                "color": "#1d1b1f"
+              },
+              {
+                "position": 1.0,
+                "color": "#0c0e12"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 174
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 175,
+      "x": 84,
+      "y": -6,
+      "width": 211,
+      "height": 211,
+      "name": "CE_HeroStill_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#e6c27acc"
+              },
+              {
+                "position": 0.6,
+                "color": "#e6c27a33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 175,
+      "x": 273,
+      "y": 58,
+      "width": 129,
+      "height": 129,
+      "name": "CE_HeroStill_Ring",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#e6c27aaa",
+        "strokeWeight": 3
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 175,
+      "x": 283,
+      "y": 69,
+      "width": 108,
+      "height": 108,
+      "name": "CE_HeroStill_Core",
+      "props": {
+        "fill": "#07080ccc"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 175,
+      "x": 0,
+      "y": 0,
+      "width": 210,
+      "height": 294,
+      "name": "CE_EdgeFade",
+      "props": {
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#141820ff"
+              },
+              {
+                "position": 1,
+                "color": "#14182000"
+              }
+            ],
+            "from": [
+              0,
+              0.5
+            ],
+            "to": [
+              1,
+              0.5
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 174,
+      "x": 36,
+      "y": 32,
+      "width": 440,
+      "text": "SELECCIÓN CURADA  ·  COREA 2025",
+      "name": "CE_Kicker",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 11,
+        "fill": "#e6c27a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 174,
+      "x": 36,
+      "y": 62,
+      "width": 456,
+      "text": "La casa de la\nmarea silenciosa",
+      "name": "CE_HeroTitle",
+      "props": {
+        "fontFamily": "Liberation Serif",
+        "fontStyle": "Bold",
+        "fontSize": 40,
+        "fill": "#f5f1e8"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 174,
+      "x": 36,
+      "y": 166,
+      "width": 440,
+      "text": "Dirección pausada, fotografía en 35mm y subtítulos en español sincronizados. Audio Dual Latino / Original.",
+      "name": "CE_HeroDesc",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Regular",
+        "fontSize": 14,
+        "fill": "#d4cfc4"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 174,
+      "x": 36,
+      "y": 212,
+      "width": 440,
+      "text": "132 min  ·  Drama  ·  2.39:1  ·  Sub ES / EN",
+      "name": "CE_HeroMeta",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "SemiBold",
+        "fontSize": 12,
+        "fill": "#b8b3a8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 36,
+      "y": 240,
+      "width": 168,
+      "height": 40,
+      "name": "Btn_▶  Reproducir",
+      "props": {
+        "fill": "#e6c27a",
+        "cornerRadius": 6
+      },
+      "parent": 174
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 184,
+      "x": 0,
+      "y": 11,
+      "width": 168,
+      "text": "▶  Reproducir",
+      "name": "BtnTxt_▶  Reproducir",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#12100a",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 216,
+      "y": 240,
+      "width": 134,
+      "height": 40,
+      "name": "Btn_+ Mi Lista",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 6,
+        "stroke": "#f5f1e866",
+        "strokeWeight": 1.5
+      },
+      "parent": 174
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 186,
+      "x": 0,
+      "y": 11,
+      "width": 134,
+      "text": "+ Mi Lista",
+      "name": "BtnTxt_+ Mi Lista",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#f5f1e8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 42,
+      "y": 406,
+      "width": 560,
+      "text": "Catálogo en cartelera",
+      "name": "CE_ShelfH",
+      "props": {
+        "fontFamily": "Liberation Serif",
+        "fontStyle": "Bold",
+        "fontSize": 22,
+        "fill": "#f5f1e8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 1110,
+      "y": 408,
+      "width": 128,
+      "height": 24,
+      "name": "Badge_SIN BLUR · 60FPS",
+      "props": {
+        "fill": "#1d222e",
+        "cornerRadius": 4,
+        "stroke": "#e6c27a55",
+        "strokeWeight": 1
+      },
+      "parent": 156
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 189,
+      "x": 0,
+      "y": 5.0,
+      "width": 128,
+      "text": "SIN BLUR · 60FPS",
+      "name": "BadgeTxt_SIN BLUR · 60FPS",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 9.5,
+        "fill": "#e6c27a",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 156,
+      "x": 38,
+      "y": 438,
+      "width": 224,
+      "height": 202,
+      "name": "CE_CardFocus",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 10,
+        "stroke": "#e6c27a",
+        "strokeWeight": 2.5
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 42,
+      "y": 442,
+      "width": 216,
+      "height": 194,
+      "name": "CE_P_0",
+      "props": {
+        "cornerRadius": 6,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#18362a"
+              },
+              {
+                "position": 0.52,
+                "color": "#0e1c17"
+              },
+              {
+                "position": 1.0,
+                "color": "#080d0b"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 156
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 192,
+      "x": 4,
+      "y": 29,
+      "width": 112,
+      "height": 112,
+      "name": "CE_P_0_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#7ee0a8bb"
+              },
+              {
+                "position": 0.6,
+                "color": "#7ee0a833"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 192,
+      "x": 30,
+      "y": 65,
+      "width": 34,
+      "height": 135,
+      "name": "CE_P_0_B1",
+      "props": {
+        "fill": "#05060880"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 192,
+      "x": 77,
+      "y": 42,
+      "width": 43,
+      "height": 155,
+      "name": "CE_P_0_B2",
+      "props": {
+        "fill": "#05060899"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 192,
+      "x": 138,
+      "y": 77,
+      "width": 47,
+      "height": 126,
+      "name": "CE_P_0_B3",
+      "props": {
+        "fill": "#05060870"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 42,
+      "y": 646,
+      "width": 216,
+      "text": "Ceniza Verde",
+      "name": "CE_PT_0",
+      "props": {
+        "fontFamily": "Liberation Serif",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#e6c27a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 42,
+      "y": 668,
+      "width": 216,
+      "text": "2024 · Drama",
+      "name": "CE_PM_0",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 11.5,
+        "fill": "#b8b3a8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 286,
+      "y": 442,
+      "width": 216,
+      "height": 194,
+      "name": "CE_P_1",
+      "props": {
+        "cornerRadius": 6,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#1e2940"
+              },
+              {
+                "position": 0.52,
+                "color": "#101726"
+              },
+              {
+                "position": 1.0,
+                "color": "#090c14"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 156
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 199,
+      "x": -9,
+      "y": -4,
+      "width": 139,
+      "height": 139,
+      "name": "CE_P_1_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#93c5fdbb"
+              },
+              {
+                "position": 0.6,
+                "color": "#93c5fd33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 199,
+      "x": 65,
+      "y": 38,
+      "width": 85,
+      "height": 85,
+      "name": "CE_P_1_Ring",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#93c5fdaa",
+        "strokeWeight": 3
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 199,
+      "x": 72,
+      "y": 45,
+      "width": 71,
+      "height": 71,
+      "name": "CE_P_1_Core",
+      "props": {
+        "fill": "#07080ccc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 286,
+      "y": 646,
+      "width": 216,
+      "text": "Nieve de Hierro",
+      "name": "CE_PT_1",
+      "props": {
+        "fontFamily": "Liberation Serif",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#f5f1e8"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 286,
+      "y": 668,
+      "width": 216,
+      "text": "2025 · Thriller",
+      "name": "CE_PM_1",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 11.5,
+        "fill": "#b8b3a8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 530,
+      "y": 442,
+      "width": 216,
+      "height": 194,
+      "name": "CE_P_2",
+      "props": {
+        "cornerRadius": 6,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#452126"
+              },
+              {
+                "position": 0.52,
+                "color": "#1e1014"
+              },
+              {
+                "position": 1.0,
+                "color": "#0c0709"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 156
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 205,
+      "x": 69,
+      "y": 29,
+      "width": 112,
+      "height": 112,
+      "name": "CE_P_2_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#fda4afbb"
+              },
+              {
+                "position": 0.6,
+                "color": "#fda4af33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 205,
+      "x": 0,
+      "y": 112,
+      "width": 216,
+      "height": 87,
+      "path": "M0 67 L43 27 L82 50 L133 0 L181 42 L216 17 L216 87 L0 87 Z",
+      "closed": true,
+      "name": "CE_P_2_Ridge",
+      "props": {
+        "fill": "#06070a88"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 530,
+      "y": 646,
+      "width": 216,
+      "text": "Trece Puentes",
+      "name": "CE_PT_2",
+      "props": {
+        "fontFamily": "Liberation Serif",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#f5f1e8"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 530,
+      "y": 668,
+      "width": 216,
+      "text": "2023 · Serie",
+      "name": "CE_PM_2",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 11.5,
+        "fill": "#b8b3a8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 774,
+      "y": 442,
+      "width": 216,
+      "height": 194,
+      "name": "CE_P_3",
+      "props": {
+        "cornerRadius": 6,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#2b2a2f"
+              },
+              {
+                "position": 0.52,
+                "color": "#18181c"
+              },
+              {
+                "position": 1.0,
+                "color": "#0c0c10"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 156
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 210,
+      "x": -9,
+      "y": -4,
+      "width": 139,
+      "height": 139,
+      "name": "CE_P_3_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#e6c27abb"
+              },
+              {
+                "position": 0.6,
+                "color": "#e6c27a33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 210,
+      "x": 30,
+      "y": 65,
+      "width": 34,
+      "height": 135,
+      "name": "CE_P_3_B1",
+      "props": {
+        "fill": "#05060880"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 210,
+      "x": 77,
+      "y": 42,
+      "width": 43,
+      "height": 155,
+      "name": "CE_P_3_B2",
+      "props": {
+        "fill": "#05060899"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 210,
+      "x": 138,
+      "y": 77,
+      "width": 47,
+      "height": 126,
+      "name": "CE_P_3_B3",
+      "props": {
+        "fill": "#05060870"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 774,
+      "y": 646,
+      "width": 216,
+      "text": "Sonata en Gris",
+      "name": "CE_PT_3",
+      "props": {
+        "fontFamily": "Liberation Serif",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#f5f1e8"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 774,
+      "y": 668,
+      "width": 216,
+      "text": "2022 · Autor",
+      "name": "CE_PM_3",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 11.5,
+        "fill": "#b8b3a8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 1018,
+      "y": 442,
+      "width": 216,
+      "height": 194,
+      "name": "CE_P_4",
+      "props": {
+        "cornerRadius": 6,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#3d2c1b"
+              },
+              {
+                "position": 0.52,
+                "color": "#1c150e"
+              },
+              {
+                "position": 1.0,
+                "color": "#0c0907"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 156
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 217,
+      "x": 4,
+      "y": 29,
+      "width": 112,
+      "height": 112,
+      "name": "CE_P_4_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#fdba74bb"
+              },
+              {
+                "position": 0.6,
+                "color": "#fdba7433"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 217,
+      "x": 65,
+      "y": 38,
+      "width": 85,
+      "height": 85,
+      "name": "CE_P_4_Ring",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#fdba74aa",
+        "strokeWeight": 3
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 217,
+      "x": 72,
+      "y": 45,
+      "width": 71,
+      "height": 71,
+      "name": "CE_P_4_Core",
+      "props": {
+        "fill": "#07080ccc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 1018,
+      "y": 646,
+      "width": 216,
+      "text": "Viento Salado",
+      "name": "CE_PT_4",
+      "props": {
+        "fontFamily": "Liberation Serif",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#f5f1e8"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 1018,
+      "y": 668,
+      "width": 216,
+      "text": "2025 · Doc",
+      "name": "CE_PM_4",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 11.5,
+        "fill": "#b8b3a8"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 156,
+      "x": 42,
+      "y": 700,
+      "width": 1196,
+      "text": "02 · CINEMA EDITORIAL — Barra superior · Hero dividido 44/56 · Títulos fuera del póster · Contraste AAA 17.14:1 · Liberation Serif",
+      "name": "CE_Meta",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Medium",
+        "fontSize": 10,
+        "fill": "#b8b3a8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 820,
+      "width": 1280,
+      "height": 720,
+      "name": "UI_03_NordicStudio",
+      "props": {
+        "fill": "#0b1220",
+        "clip": true
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 216,
+      "height": 720,
+      "name": "NS_Sidebar",
+      "props": {
+        "fill": "#0f1a2e",
+        "stroke": "#ffffff14",
+        "strokeWeight": 1
+      },
+      "parent": 224
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 225,
+      "x": 24,
+      "y": 24,
+      "width": 34,
+      "height": 34,
+      "name": "LogoRing",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#38bdf8",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 225,
+      "x": 31,
+      "y": 26,
+      "width": 26,
+      "height": 26,
+      "name": "LogoCut",
+      "props": {
+        "fill": "#0f1a2e"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 225,
+      "x": 68,
+      "y": 28,
+      "width": 130,
+      "text": "EclipseTV",
+      "name": "NS_Brand",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 19,
+        "fill": "#f1f5f9"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 96,
+      "width": 184,
+      "height": 52,
+      "name": "NS_Nav_Inicio",
+      "props": {
+        "fill": "#38bdf822",
+        "cornerRadius": 12,
+        "stroke": "#38bdf8",
+        "strokeWeight": 2.5
+      },
+      "parent": 225
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 229,
+      "x": 14,
+      "y": 17,
+      "width": 18,
+      "height": 18,
+      "name": "NS_Dot_0",
+      "props": {
+        "fill": "#38bdf8"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 229,
+      "x": 42,
+      "y": 16,
+      "width": 102,
+      "text": "Inicio",
+      "name": "NS_NavT_0",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 14,
+        "fill": "#f1f5f9"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 142,
+      "y": 16,
+      "width": 34,
+      "height": 20,
+      "name": "Badge_Hoy",
+      "props": {
+        "fill": "#38bdf8",
+        "cornerRadius": 6
+      },
+      "parent": 229
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 232,
+      "x": 0,
+      "y": 4.0,
+      "width": 34,
+      "text": "Hoy",
+      "name": "BadgeTxt_Hoy",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 8.5,
+        "fill": "#061523",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 160,
+      "width": 184,
+      "height": 52,
+      "name": "NS_Nav_Cine y Series",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 12,
+        "stroke": "#00000000",
+        "strokeWeight": 2.5
+      },
+      "parent": 225
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 234,
+      "x": 14,
+      "y": 17,
+      "width": 18,
+      "height": 18,
+      "name": "NS_Dot_1",
+      "props": {
+        "fill": "#64748b"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 234,
+      "x": 42,
+      "y": 16,
+      "width": 102,
+      "text": "Cine y Series",
+      "name": "NS_NavT_1",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "SemiBold",
+        "fontSize": 14,
+        "fill": "#b6c4d8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 142,
+      "y": 16,
+      "width": 34,
+      "height": 20,
+      "name": "Badge_HD",
+      "props": {
+        "fill": "#1e293b",
+        "cornerRadius": 6
+      },
+      "parent": 234
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 237,
+      "x": 0,
+      "y": 4.0,
+      "width": 34,
+      "text": "HD",
+      "name": "BadgeTxt_HD",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 8.5,
+        "fill": "#b6c4d8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 224,
+      "width": 184,
+      "height": 52,
+      "name": "NS_Nav_TV en Vivo",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 12,
+        "stroke": "#00000000",
+        "strokeWeight": 2.5
+      },
+      "parent": 225
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 239,
+      "x": 14,
+      "y": 17,
+      "width": 18,
+      "height": 18,
+      "name": "NS_Dot_2",
+      "props": {
+        "fill": "#64748b"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 239,
+      "x": 42,
+      "y": 16,
+      "width": 102,
+      "text": "TV en Vivo",
+      "name": "NS_NavT_2",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "SemiBold",
+        "fontSize": 14,
+        "fill": "#b6c4d8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 142,
+      "y": 16,
+      "width": 34,
+      "height": 20,
+      "name": "Badge_LIVE",
+      "props": {
+        "fill": "#1e293b",
+        "cornerRadius": 6
+      },
+      "parent": 239
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 242,
+      "x": 0,
+      "y": 4.0,
+      "width": 34,
+      "text": "LIVE",
+      "name": "BadgeTxt_LIVE",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 8.5,
+        "fill": "#b6c4d8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 288,
+      "width": 184,
+      "height": 52,
+      "name": "NS_Nav_Música",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 12,
+        "stroke": "#00000000",
+        "strokeWeight": 2.5
+      },
+      "parent": 225
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 244,
+      "x": 14,
+      "y": 17,
+      "width": 18,
+      "height": 18,
+      "name": "NS_Dot_3",
+      "props": {
+        "fill": "#64748b"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 244,
+      "x": 42,
+      "y": 16,
+      "width": 102,
+      "text": "Música",
+      "name": "NS_NavT_3",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "SemiBold",
+        "fontSize": 14,
+        "fill": "#b6c4d8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 142,
+      "y": 16,
+      "width": 34,
+      "height": 20,
+      "name": "Badge_MP3",
+      "props": {
+        "fill": "#1e293b",
+        "cornerRadius": 6
+      },
+      "parent": 244
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 247,
+      "x": 0,
+      "y": 4.0,
+      "width": 34,
+      "text": "MP3",
+      "name": "BadgeTxt_MP3",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 8.5,
+        "fill": "#b6c4d8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 352,
+      "width": 184,
+      "height": 52,
+      "name": "NS_Nav_Arcade Retro",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 12,
+        "stroke": "#00000000",
+        "strokeWeight": 2.5
+      },
+      "parent": 225
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 249,
+      "x": 14,
+      "y": 17,
+      "width": 18,
+      "height": 18,
+      "name": "NS_Dot_4",
+      "props": {
+        "fill": "#64748b"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 249,
+      "x": 42,
+      "y": 16,
+      "width": 102,
+      "text": "Arcade Retro",
+      "name": "NS_NavT_4",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "SemiBold",
+        "fontSize": 14,
+        "fill": "#b6c4d8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 142,
+      "y": 16,
+      "width": 34,
+      "height": 20,
+      "name": "Badge_EMU",
+      "props": {
+        "fill": "#1e293b",
+        "cornerRadius": 6
+      },
+      "parent": 249
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 252,
+      "x": 0,
+      "y": 4.0,
+      "width": 34,
+      "text": "EMU",
+      "name": "BadgeTxt_EMU",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 8.5,
+        "fill": "#b6c4d8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 476,
+      "width": 184,
+      "height": 52,
+      "name": "NS_Nav_Mi Lista",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 12,
+        "stroke": "#00000000",
+        "strokeWeight": 2.5
+      },
+      "parent": 225
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 254,
+      "x": 14,
+      "y": 17,
+      "width": 18,
+      "height": 18,
+      "name": "NS_Dot_5",
+      "props": {
+        "fill": "#64748b"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 254,
+      "x": 42,
+      "y": 16,
+      "width": 102,
+      "text": "Mi Lista",
+      "name": "NS_NavT_5",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "SemiBold",
+        "fontSize": 14,
+        "fill": "#b6c4d8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 142,
+      "y": 16,
+      "width": 34,
+      "height": 20,
+      "name": "Badge_12",
+      "props": {
+        "fill": "#1e293b",
+        "cornerRadius": 6
+      },
+      "parent": 254
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 257,
+      "x": 0,
+      "y": 4.0,
+      "width": 34,
+      "text": "12",
+      "name": "BadgeTxt_12",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 8.5,
+        "fill": "#b6c4d8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 16,
+      "y": 540,
+      "width": 184,
+      "height": 52,
+      "name": "NS_Nav_Ajustes y UI",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 12,
+        "stroke": "#00000000",
+        "strokeWeight": 2.5
+      },
+      "parent": 225
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 259,
+      "x": 14,
+      "y": 17,
+      "width": 18,
+      "height": 18,
+      "name": "NS_Dot_6",
+      "props": {
+        "fill": "#64748b"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 259,
+      "x": 42,
+      "y": 16,
+      "width": 102,
+      "text": "Ajustes y UI",
+      "name": "NS_NavT_6",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "SemiBold",
+        "fontSize": 14,
+        "fill": "#b6c4d8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 142,
+      "y": 16,
+      "width": 34,
+      "height": 20,
+      "name": "Badge_5",
+      "props": {
+        "fill": "#1e293b",
+        "cornerRadius": 6
+      },
+      "parent": 259
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 262,
+      "x": 0,
+      "y": 4.0,
+      "width": 34,
+      "text": "5",
+      "name": "BadgeTxt_5",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 8.5,
+        "fill": "#b6c4d8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 224,
+      "x": 248,
+      "y": 28,
+      "width": 300,
+      "text": "Buenas noches",
+      "name": "NS_Greet",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 22,
+        "fill": "#f1f5f9"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 748,
+      "y": 22,
+      "width": 134,
+      "height": 42,
+      "name": "Btn_Buscar",
+      "props": {
+        "fill": "#142033",
+        "cornerRadius": 12,
+        "stroke": "#334155",
+        "strokeWeight": 1.5
+      },
+      "parent": 224
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 265,
+      "x": 0,
+      "y": 12,
+      "width": 134,
+      "text": "Buscar",
+      "name": "BtnTxt_Buscar",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 14,
+        "fill": "#f1f5f9",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 896,
+      "y": 22,
+      "width": 166,
+      "height": 42,
+      "name": "Btn_Filtros  ▾",
+      "props": {
+        "fill": "#142033",
+        "cornerRadius": 12,
+        "stroke": "#334155",
+        "strokeWeight": 1.5
+      },
+      "parent": 224
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 267,
+      "x": 0,
+      "y": 12,
+      "width": 166,
+      "text": "Filtros  ▾",
+      "name": "BtnTxt_Filtros  ▾",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 14,
+        "fill": "#f1f5f9",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 1076,
+      "y": 28,
+      "width": 168,
+      "height": 30,
+      "name": "Badge_10-FT · WCAG AAA",
+      "props": {
+        "fill": "#38bdf824",
+        "cornerRadius": 10,
+        "stroke": "#38bdf866",
+        "strokeWeight": 1.5
+      },
+      "parent": 224
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 269,
+      "x": 0,
+      "y": 8,
+      "width": 168,
+      "text": "10-FT · WCAG AAA",
+      "name": "BadgeTxt_10-FT · WCAG AAA",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 11,
+        "fill": "#7dd3fc",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 248,
+      "y": 84,
+      "width": 996,
+      "height": 276,
+      "name": "NS_Hero",
+      "props": {
+        "cornerRadius": 20,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#143b5c"
+              },
+              {
+                "position": 0.52,
+                "color": "#0f233b"
+              },
+              {
+                "position": 1.0,
+                "color": "#0b1220"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 224
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 271,
+      "x": 478,
+      "y": -6,
+      "width": 198,
+      "height": 198,
+      "name": "NS_Hero_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#38bdf8dd"
+              },
+              {
+                "position": 0.6,
+                "color": "#38bdf833"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 271,
+      "x": 0,
+      "y": 160,
+      "width": 996,
+      "height": 124,
+      "path": "M0 96 L199 38 L378 71 L617 0 L836 60 L996 24 L996 124 L0 124 Z",
+      "closed": true,
+      "name": "NS_Hero_Ridge",
+      "props": {
+        "fill": "#06070a88"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 271,
+      "x": 0,
+      "y": 0,
+      "width": 996,
+      "height": 276,
+      "name": "NS_HScrim",
+      "props": {
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#0b1220ee"
+              },
+              {
+                "position": 0.62,
+                "color": "#0b122070"
+              },
+              {
+                "position": 1,
+                "color": "#0b122010"
+              }
+            ],
+            "from": [
+              0,
+              0.5
+            ],
+            "to": [
+              1,
+              0.5
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 32,
+      "y": 26,
+      "width": 152,
+      "height": 28,
+      "name": "Badge_CONTINUAR T1 · E4",
+      "props": {
+        "fill": "#38bdf8",
+        "cornerRadius": 8
+      },
+      "parent": 271
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 275,
+      "x": 0,
+      "y": 7,
+      "width": 152,
+      "text": "CONTINUAR T1 · E4",
+      "name": "BadgeTxt_CONTINUAR T1 · E4",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 11,
+        "fill": "#061523",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 271,
+      "x": 32,
+      "y": 82,
+      "width": 620,
+      "text": "Corriente del Norte",
+      "name": "NS_HeroT",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 42,
+        "fill": "#f1f5f9"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 271,
+      "x": 32,
+      "y": 144,
+      "width": 560,
+      "text": "Tipografía amplia y botones grandes (52 px) diseñados para verse con claridad total desde el sofá a 3–4 metros.",
+      "name": "NS_HeroD",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Regular",
+        "fontSize": 16,
+        "fill": "#dbeafe"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 32,
+      "y": 200,
+      "width": 204,
+      "height": 52,
+      "name": "Btn_▶  Reanudar ahora",
+      "props": {
+        "fill": "#38bdf8",
+        "cornerRadius": 14
+      },
+      "parent": 271
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 279,
+      "x": 0,
+      "y": 16,
+      "width": 204,
+      "text": "▶  Reanudar ahora",
+      "name": "BtnTxt_▶  Reanudar ahora",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#061523",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 252,
+      "y": 200,
+      "width": 174,
+      "height": 52,
+      "name": "Btn_Episodios",
+      "props": {
+        "fill": "#142033e0",
+        "cornerRadius": 14,
+        "stroke": "#64748b",
+        "strokeWeight": 1.5
+      },
+      "parent": 271
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 281,
+      "x": 0,
+      "y": 16,
+      "width": 174,
+      "text": "Episodios",
+      "name": "BtnTxt_Episodios",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#f1f5f9",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 224,
+      "x": 248,
+      "y": 386,
+      "width": 560,
+      "text": "Para ver hoy en familia",
+      "name": "NS_SH",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 20,
+        "fill": "#f1f5f9"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 224,
+      "x": 243,
+      "y": 421,
+      "width": 326,
+      "height": 252,
+      "name": "NS_CFoc",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 20,
+        "stroke": "#38bdf8",
+        "strokeWeight": 3.5
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 248,
+      "y": 426,
+      "width": 316,
+      "height": 242,
+      "name": "NS_C_0",
+      "props": {
+        "fill": "#142033",
+        "cornerRadius": 16,
+        "stroke": "#334155",
+        "strokeWeight": 1,
+        "clip": true
+      },
+      "parent": 224
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 316,
+      "height": 152,
+      "name": "NS_CA_0",
+      "props": {
+        "cornerRadius": 0,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#164e63"
+              },
+              {
+                "position": 0.52,
+                "color": "#0c2c3d"
+              },
+              {
+                "position": 1.0,
+                "color": "#081726"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 285
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 286,
+      "x": 44,
+      "y": 22,
+      "width": 88,
+      "height": 88,
+      "name": "NS_CA_0_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#38bdf8cc"
+              },
+              {
+                "position": 0.6,
+                "color": "#38bdf833"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 286,
+      "x": 44,
+      "y": 51,
+      "width": 50,
+      "height": 106,
+      "name": "NS_CA_0_B1",
+      "props": {
+        "fill": "#05060880"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 286,
+      "x": 113,
+      "y": 33,
+      "width": 63,
+      "height": 121,
+      "name": "NS_CA_0_B2",
+      "props": {
+        "fill": "#05060899"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 286,
+      "x": 202,
+      "y": 60,
+      "width": 69,
+      "height": 98,
+      "name": "NS_CA_0_B3",
+      "props": {
+        "fill": "#05060870"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 285,
+      "x": 0,
+      "y": 146,
+      "width": 316,
+      "height": 6,
+      "name": "NS_PBg_0",
+      "props": {
+        "fill": "#0b1220aa"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 285,
+      "x": 0,
+      "y": 146,
+      "width": 164,
+      "height": 6,
+      "name": "NS_PFg_0",
+      "props": {
+        "fill": "#38bdf8"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 285,
+      "x": 16,
+      "y": 168,
+      "width": 284,
+      "text": "Costa de Cristal",
+      "name": "NS_CT_0",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 18,
+        "fill": "#f1f5f9"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 285,
+      "x": 16,
+      "y": 198,
+      "width": 284,
+      "text": "▶ VIENDO · Documental · 48m · HD",
+      "name": "NS_CS_0",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 13,
+        "fill": "#b6c4d8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 588,
+      "y": 426,
+      "width": 316,
+      "height": 242,
+      "name": "NS_C_1",
+      "props": {
+        "fill": "#142033",
+        "cornerRadius": 16,
+        "stroke": "#334155",
+        "strokeWeight": 1,
+        "clip": true
+      },
+      "parent": 224
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 316,
+      "height": 152,
+      "name": "NS_CA_1",
+      "props": {
+        "cornerRadius": 0,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#1e3a5f"
+              },
+              {
+                "position": 0.52,
+                "color": "#102138"
+              },
+              {
+                "position": 1.0,
+                "color": "#09111f"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 295
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 296,
+      "x": 34,
+      "y": -3,
+      "width": 109,
+      "height": 109,
+      "name": "NS_CA_1_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#93c5fdcc"
+              },
+              {
+                "position": 0.6,
+                "color": "#93c5fd33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 296,
+      "x": 125,
+      "y": 30,
+      "width": 66,
+      "height": 66,
+      "name": "NS_CA_1_Ring",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#93c5fdaa",
+        "strokeWeight": 3
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 296,
+      "x": 130,
+      "y": 36,
+      "width": 55,
+      "height": 55,
+      "name": "NS_CA_1_Core",
+      "props": {
+        "fill": "#07080ccc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 295,
+      "x": 16,
+      "y": 168,
+      "width": 284,
+      "text": "Talleres del Aire",
+      "name": "NS_CT_1",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 18,
+        "fill": "#f1f5f9"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 295,
+      "x": 16,
+      "y": 198,
+      "width": 284,
+      "text": "Serie · T2 · Español",
+      "name": "NS_CS_1",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 13,
+        "fill": "#b6c4d8"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 928,
+      "y": 426,
+      "width": 316,
+      "height": 242,
+      "name": "NS_C_2",
+      "props": {
+        "fill": "#142033",
+        "cornerRadius": 16,
+        "stroke": "#334155",
+        "strokeWeight": 1,
+        "clip": true
+      },
+      "parent": 224
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 316,
+      "height": 152,
+      "name": "NS_CA_2",
+      "props": {
+        "cornerRadius": 0,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#312e81"
+              },
+              {
+                "position": 0.52,
+                "color": "#1a1945"
+              },
+              {
+                "position": 1.0,
+                "color": "#0c0e24"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 302
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 303,
+      "x": 139,
+      "y": 22,
+      "width": 88,
+      "height": 88,
+      "name": "NS_CA_2_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#a5b4fccc"
+              },
+              {
+                "position": 0.6,
+                "color": "#a5b4fc33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 303,
+      "x": 0,
+      "y": 88,
+      "width": 316,
+      "height": 68,
+      "path": "M0 53 L63 21 L120 39 L195 0 L265 33 L316 13 L316 68 L0 68 Z",
+      "closed": true,
+      "name": "NS_CA_2_Ridge",
+      "props": {
+        "fill": "#06070a88"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 302,
+      "x": 0,
+      "y": 146,
+      "width": 316,
+      "height": 6,
+      "name": "NS_PBg_2",
+      "props": {
+        "fill": "#0b1220aa"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 302,
+      "x": 0,
+      "y": 146,
+      "width": 316,
+      "height": 6,
+      "name": "NS_PFg_2",
+      "props": {
+        "fill": "#34d399"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 302,
+      "x": 16,
+      "y": 168,
+      "width": 284,
+      "text": "Puerto Invierno",
+      "name": "NS_CT_2",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Bold",
+        "fontSize": 18,
+        "fill": "#f1f5f9"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 302,
+      "x": 16,
+      "y": 198,
+      "width": 284,
+      "text": "✓ VISTO · Película · Dual CC",
+      "name": "NS_CS_2",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 13,
+        "fill": "#b6c4d8"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 224,
+      "x": 248,
+      "y": 694,
+      "width": 996,
+      "text": "03 · NORDIC STUDIO — Barra lateral etiquetada · 3-up grandes (52 px) · Contraste AAA 17.09:1 · Noto Sans",
+      "name": "NS_Meta",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Medium",
+        "fontSize": 10,
+        "fill": "#b6c4d8",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 1380,
+      "y": 820,
+      "width": 1280,
+      "height": 720,
+      "name": "UI_04_AccesoTotal",
+      "props": {
+        "fill": "#000000",
+        "clip": true
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 66,
+      "name": "AA_Top",
+      "props": {
+        "fill": "#000000",
+        "stroke": "#ffffff",
+        "strokeWeight": 1
+      },
+      "parent": 311
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 312,
+      "x": 32,
+      "y": 16,
+      "width": 34,
+      "height": 34,
+      "name": "LogoRing",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#ffe600",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 312,
+      "x": 39,
+      "y": 18,
+      "width": 26,
+      "height": 26,
+      "name": "LogoCut",
+      "props": {
+        "fill": "#000000"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 312,
+      "x": 78,
+      "y": 18,
+      "width": 240,
+      "text": "ECLIPSETV",
+      "name": "AA_Brand",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 24,
+        "fill": "#ffffff"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 310,
+      "y": 17,
+      "width": 232,
+      "height": 32,
+      "name": "Badge_WCAG 2.2 AAA · 21:1",
+      "props": {
+        "fill": "#ffe600",
+        "cornerRadius": 4
+      },
+      "parent": 312
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 316,
+      "x": 0,
+      "y": 8,
+      "width": 232,
+      "text": "WCAG 2.2 AAA · 21:1",
+      "name": "BadgeTxt_WCAG 2.2 AAA · 21:1",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#000000",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 886,
+      "y": 12,
+      "width": 152,
+      "height": 42,
+      "name": "Btn_BUSCAR",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 312
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 318,
+      "x": 0,
+      "y": 12,
+      "width": 152,
+      "text": "BUSCAR",
+      "name": "BtnTxt_BUSCAR",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 14,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 1054,
+      "y": 12,
+      "width": 194,
+      "height": 42,
+      "name": "Btn_CC GRANDE: ON",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffe600",
+        "strokeWeight": 2
+      },
+      "parent": 312
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 320,
+      "x": 0,
+      "y": 12,
+      "width": 194,
+      "text": "CC GRANDE: ON",
+      "name": "BtnTxt_CC GRANDE: ON",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#ffe600",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 32,
+      "y": 86,
+      "width": 1216,
+      "height": 238,
+      "name": "AA_Hero",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 8,
+        "stroke": "#ffffff",
+        "strokeWeight": 2.5
+      },
+      "parent": 311
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 28,
+      "y": 24,
+      "width": 186,
+      "height": 30,
+      "name": "Badge_▶ VIENDO · 64%",
+      "props": {
+        "fill": "#ffe600",
+        "cornerRadius": 4
+      },
+      "parent": 322
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 323,
+      "x": 0,
+      "y": 7,
+      "width": 186,
+      "text": "▶ VIENDO · 64%",
+      "name": "BadgeTxt_▶ VIENDO · 64%",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#000000",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 226,
+      "y": 24,
+      "width": 212,
+      "height": 30,
+      "name": "Badge_AUDIO: ESPAÑOL LATINO",
+      "props": {
+        "fill": "#000000",
+        "cornerRadius": 4,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 322
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 325,
+      "x": 0,
+      "y": 8,
+      "width": 212,
+      "text": "AUDIO: ESPAÑOL LATINO",
+      "name": "BadgeTxt_AUDIO: ESPAÑOL LATINO",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 11,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 322,
+      "x": 28,
+      "y": 74,
+      "width": 720,
+      "text": "ÓRBITA DEL SUR",
+      "name": "AA_HT",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 42,
+        "fill": "#ffffff"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 322,
+      "x": 28,
+      "y": 132,
+      "width": 700,
+      "text": "Negro puro OLED sin animaciones ni desenfoque. Foco amarillo sólido y etiquetas con icono + texto aptas para daltonismo.",
+      "name": "AA_HD",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 16,
+        "fill": "#e5e5e5"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 28,
+      "y": 178,
+      "width": 248,
+      "height": 46,
+      "name": "Btn_▶  REANUDAR EP. 04",
+      "props": {
+        "fill": "#ffe600",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 322
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 329,
+      "x": 0,
+      "y": 13,
+      "width": 248,
+      "text": "▶  REANUDAR EP. 04",
+      "name": "BtnTxt_▶  REANUDAR EP. 04",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#000000",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 294,
+      "y": 178,
+      "width": 206,
+      "height": 46,
+      "name": "Btn_≡  AUDIO Y CC",
+      "props": {
+        "fill": "#000000",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 322
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 331,
+      "x": 0,
+      "y": 13,
+      "width": 206,
+      "text": "≡  AUDIO Y CC",
+      "name": "BtnTxt_≡  AUDIO Y CC",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 780,
+      "y": 38,
+      "width": 408,
+      "height": 164,
+      "name": "AA_SubPreview",
+      "props": {
+        "fill": "#000000",
+        "cornerRadius": 6,
+        "stroke": "#ffe600",
+        "strokeWeight": 2
+      },
+      "parent": 322
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 333,
+      "x": 16,
+      "y": 16,
+      "width": 376,
+      "text": "VISTA PREVIA SUBTÍTULOS (CC)",
+      "name": "AA_SubLbl",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#ffe600",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 333,
+      "x": 20,
+      "y": 62,
+      "width": 368,
+      "text": "«Mantendremos la señal\nactiva durante el eclipse.»",
+      "name": "AA_SubTxt",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 22,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 333,
+      "x": 16,
+      "y": 132,
+      "width": 376,
+      "text": "Fondo 100% opaco · 21:1 · Sin parpadeo",
+      "name": "AA_SubInfo",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 11,
+        "fill": "#e5e5e5",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 311,
+      "x": 32,
+      "y": 344,
+      "width": 600,
+      "text": "ACCESO RÁPIDO · BORDES Y ETIQUETAS EXPLÍCITAS",
+      "name": "AA_SH",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 18,
+        "fill": "#ffffff"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 32,
+      "y": 384,
+      "width": 392,
+      "height": 208,
+      "name": "AA_C_0",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffe600",
+        "strokeWeight": 4
+      },
+      "parent": 311
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 20,
+      "y": 20,
+      "width": 140,
+      "height": 32,
+      "name": "Badge_● EN VIVO",
+      "props": {
+        "fill": "#ffe600",
+        "cornerRadius": 4,
+        "stroke": "#ffffff",
+        "strokeWeight": 0
+      },
+      "parent": 338
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 339,
+      "x": 0,
+      "y": 8,
+      "width": 140,
+      "text": "● EN VIVO",
+      "name": "BadgeTxt_● EN VIVO",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#000000",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 338,
+      "x": 20,
+      "y": 68,
+      "width": 352,
+      "text": "CANAL 104 · NOTICIAS",
+      "name": "AA_CC_0",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 14,
+        "fill": "#ffe600"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 338,
+      "x": 20,
+      "y": 96,
+      "width": 352,
+      "text": "Edición nocturna con subtítulos cerrados",
+      "name": "AA_CT_0",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 22,
+        "fill": "#ffffff"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 20,
+      "y": 152,
+      "width": 166,
+      "height": 38,
+      "name": "Btn_▶  ABRIR",
+      "props": {
+        "fill": "#ffe600",
+        "cornerRadius": 4
+      },
+      "parent": 338
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 343,
+      "x": 0,
+      "y": 10,
+      "width": 166,
+      "text": "▶  ABRIR",
+      "name": "BtnTxt_▶  ABRIR",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#000000",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 444,
+      "y": 384,
+      "width": 392,
+      "height": 208,
+      "name": "AA_C_1",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 311
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 20,
+      "y": 20,
+      "width": 140,
+      "height": 32,
+      "name": "Badge_▶ VIENDO",
+      "props": {
+        "fill": "#000000",
+        "cornerRadius": 4,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 345
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 346,
+      "x": 0,
+      "y": 8,
+      "width": 140,
+      "text": "▶ VIENDO",
+      "name": "BadgeTxt_▶ VIENDO",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 345,
+      "x": 20,
+      "y": 68,
+      "width": 352,
+      "text": "SERIE · T2 EP. 03",
+      "name": "AA_CC_1",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 14,
+        "fill": "#ffe600"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 345,
+      "x": 20,
+      "y": 96,
+      "width": 352,
+      "text": "Ruta de la Niebla · Restan 24 min",
+      "name": "AA_CT_1",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 22,
+        "fill": "#ffffff"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 20,
+      "y": 152,
+      "width": 166,
+      "height": 38,
+      "name": "Btn_▶  ABRIR",
+      "props": {
+        "fill": "#ffffff",
+        "cornerRadius": 4
+      },
+      "parent": 345
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 350,
+      "x": 0,
+      "y": 10,
+      "width": 166,
+      "text": "▶  ABRIR",
+      "name": "BtnTxt_▶  ABRIR",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#000000",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 856,
+      "y": 384,
+      "width": 392,
+      "height": 208,
+      "name": "AA_C_2",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 311
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 20,
+      "y": 20,
+      "width": 140,
+      "height": 32,
+      "name": "Badge_✓ VISTO",
+      "props": {
+        "fill": "#000000",
+        "cornerRadius": 4,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 352
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 353,
+      "x": 0,
+      "y": 8,
+      "width": 140,
+      "text": "✓ VISTO",
+      "name": "BadgeTxt_✓ VISTO",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 352,
+      "x": 20,
+      "y": 68,
+      "width": 352,
+      "text": "PELÍCULA · 2024",
+      "name": "AA_CC_2",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 14,
+        "fill": "#ffe600"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 352,
+      "x": 20,
+      "y": 96,
+      "width": 352,
+      "text": "El Último Faro · Audio Dual ES / EN",
+      "name": "AA_CT_2",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 22,
+        "fill": "#ffffff"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 20,
+      "y": 152,
+      "width": 166,
+      "height": 38,
+      "name": "Btn_▶  ABRIR",
+      "props": {
+        "fill": "#ffffff",
+        "cornerRadius": 4
+      },
+      "parent": 352
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 357,
+      "x": 0,
+      "y": 10,
+      "width": 166,
+      "text": "▶  ABRIR",
+      "name": "BtnTxt_▶  ABRIR",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#000000",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 622,
+      "width": 1280,
+      "height": 98,
+      "name": "AA_BottomDock",
+      "props": {
+        "fill": "#000000",
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 311
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 32,
+      "y": 14,
+      "width": 160,
+      "height": 58,
+      "name": "Btn_INICIO",
+      "props": {
+        "fill": "#ffe600",
+        "cornerRadius": 6,
+        "stroke": "#ffe600",
+        "strokeWeight": 3
+      },
+      "parent": 359
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 360,
+      "x": 0,
+      "y": 19,
+      "width": 160,
+      "text": "INICIO",
+      "name": "BtnTxt_INICIO",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#000000",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 208,
+      "y": 14,
+      "width": 160,
+      "height": 58,
+      "name": "Btn_CINE",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 359
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 362,
+      "x": 0,
+      "y": 19,
+      "width": 160,
+      "text": "CINE",
+      "name": "BtnTxt_CINE",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 384,
+      "y": 14,
+      "width": 160,
+      "height": 58,
+      "name": "Btn_LIVE",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 359
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 364,
+      "x": 0,
+      "y": 19,
+      "width": 160,
+      "text": "LIVE",
+      "name": "BtnTxt_LIVE",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 560,
+      "y": 14,
+      "width": 160,
+      "height": 58,
+      "name": "Btn_MUSIC",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 359
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 366,
+      "x": 0,
+      "y": 19,
+      "width": 160,
+      "text": "MUSIC",
+      "name": "BtnTxt_MUSIC",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 736,
+      "y": 14,
+      "width": 160,
+      "height": 58,
+      "name": "Btn_ARCADE",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 359
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 368,
+      "x": 0,
+      "y": 19,
+      "width": 160,
+      "text": "ARCADE",
+      "name": "BtnTxt_ARCADE",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 912,
+      "y": 14,
+      "width": 160,
+      "height": 58,
+      "name": "Btn_LISTA",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 359
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 370,
+      "x": 0,
+      "y": 19,
+      "width": 160,
+      "text": "LISTA",
+      "name": "BtnTxt_LISTA",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 1088,
+      "y": 14,
+      "width": 160,
+      "height": 58,
+      "name": "Btn_AJUSTES",
+      "props": {
+        "fill": "#121212",
+        "cornerRadius": 6,
+        "stroke": "#ffffff",
+        "strokeWeight": 2
+      },
+      "parent": 359
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 372,
+      "x": 0,
+      "y": 19,
+      "width": 160,
+      "text": "AJUSTES",
+      "name": "BtnTxt_AJUSTES",
+      "props": {
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Bold",
+        "fontSize": 15,
+        "fill": "#ffffff",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 359,
+      "x": 32,
+      "y": 78,
+      "width": 1216,
+      "text": "04 · ACCESO TOTAL AAA — Dock inferior fijo · OLED #000 + Amarillo #FFE600 · Sin movimiento · 21:1 WCAG 2.2 AAA",
+      "name": "AA_Meta",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 10,
+        "fill": "#e5e5e5",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 1640,
+      "width": 1280,
+      "height": 720,
+      "name": "UI_05_BroadcastKinetic",
+      "props": {
+        "fill": "#080a14",
+        "clip": true
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 1184,
+      "y": 0,
+      "width": 96,
+      "height": 720,
+      "name": "BK_RightRail",
+      "props": {
+        "fill": "#101426",
+        "stroke": "#2b3358",
+        "strokeWeight": 2
+      },
+      "parent": 375
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 376,
+      "x": 29,
+      "y": 20,
+      "width": 38,
+      "height": 38,
+      "name": "LogoRing",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#d4f542",
+        "strokeWeight": 3
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 376,
+      "x": 37,
+      "y": 22,
+      "width": 29,
+      "height": 29,
+      "name": "LogoCut",
+      "props": {
+        "fill": "#101426"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 376,
+      "x": 14,
+      "y": 100,
+      "width": 72,
+      "height": 58,
+      "name": "BK_RFocSh",
+      "props": {
+        "fill": "#d4f542",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 96,
+      "width": 72,
+      "height": 58,
+      "name": "BK_Nav_HOME",
+      "props": {
+        "fill": "#ff6b4a",
+        "cornerRadius": 2,
+        "stroke": "#d4f542",
+        "strokeWeight": 2
+      },
+      "parent": 376
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 380,
+      "x": 0,
+      "y": 22,
+      "width": 72,
+      "text": "HOME",
+      "name": "BK_NT_HOME",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#080a14",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 174,
+      "width": 72,
+      "height": 58,
+      "name": "BK_Nav_CINE",
+      "props": {
+        "fill": "#080a14",
+        "cornerRadius": 2,
+        "stroke": "#2b3358",
+        "strokeWeight": 2
+      },
+      "parent": 376
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 382,
+      "x": 0,
+      "y": 22,
+      "width": 72,
+      "text": "CINE",
+      "name": "BK_NT_CINE",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f8fafc",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 252,
+      "width": 72,
+      "height": 58,
+      "name": "BK_Nav_LIVE",
+      "props": {
+        "fill": "#080a14",
+        "cornerRadius": 2,
+        "stroke": "#2b3358",
+        "strokeWeight": 2
+      },
+      "parent": 376
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 384,
+      "x": 0,
+      "y": 22,
+      "width": 72,
+      "text": "LIVE",
+      "name": "BK_NT_LIVE",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f8fafc",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 330,
+      "width": 72,
+      "height": 58,
+      "name": "BK_Nav_MÚS",
+      "props": {
+        "fill": "#080a14",
+        "cornerRadius": 2,
+        "stroke": "#2b3358",
+        "strokeWeight": 2
+      },
+      "parent": 376
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 386,
+      "x": 0,
+      "y": 22,
+      "width": 72,
+      "text": "MÚS",
+      "name": "BK_NT_MÚS",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f8fafc",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 408,
+      "width": 72,
+      "height": 58,
+      "name": "BK_Nav_EMU",
+      "props": {
+        "fill": "#080a14",
+        "cornerRadius": 2,
+        "stroke": "#2b3358",
+        "strokeWeight": 2
+      },
+      "parent": 376
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 388,
+      "x": 0,
+      "y": 22,
+      "width": 72,
+      "text": "EMU",
+      "name": "BK_NT_EMU",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f8fafc",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 532,
+      "width": 72,
+      "height": 58,
+      "name": "BK_Nav_LIST",
+      "props": {
+        "fill": "#080a14",
+        "cornerRadius": 2,
+        "stroke": "#2b3358",
+        "strokeWeight": 2
+      },
+      "parent": 376
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 390,
+      "x": 0,
+      "y": 22,
+      "width": 72,
+      "text": "LIST",
+      "name": "BK_NT_LIST",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f8fafc",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 610,
+      "width": 72,
+      "height": 58,
+      "name": "BK_Nav_CFG",
+      "props": {
+        "fill": "#080a14",
+        "cornerRadius": 2,
+        "stroke": "#2b3358",
+        "strokeWeight": 2
+      },
+      "parent": 376
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 392,
+      "x": 0,
+      "y": 22,
+      "width": 72,
+      "text": "CFG",
+      "name": "BK_NT_CFG",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#f8fafc",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 28,
+      "y": 22,
+      "width": 1128,
+      "height": 52,
+      "name": "BK_Strip",
+      "props": {
+        "fill": "#101426",
+        "cornerRadius": 4,
+        "stroke": "#2b3358",
+        "strokeWeight": 2
+      },
+      "parent": 375
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 12,
+      "y": 11,
+      "width": 108,
+      "height": 30,
+      "name": "Badge_● ON AIR",
+      "props": {
+        "fill": "#ff6b4a",
+        "cornerRadius": 2
+      },
+      "parent": 394
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 395,
+      "x": 0,
+      "y": 8,
+      "width": 108,
+      "text": "● ON AIR",
+      "name": "BadgeTxt_● ON AIR",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 11,
+        "fill": "#080a14",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 394,
+      "x": 136,
+      "y": 15,
+      "width": 360,
+      "text": "ECLIPSETV  //  BLOQUE CULTURAL",
+      "name": "BK_LogoT",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "ExtraBold",
+        "fontSize": 17,
+        "fill": "#f8fafc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 394,
+      "x": 560,
+      "y": 17,
+      "width": 360,
+      "text": "CH 01  ·  1080P  ·  ES-LAT  ·  SUB CC",
+      "name": "BK_Mono",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 11.5,
+        "fill": "#d4f542",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 946,
+      "y": 8,
+      "width": 170,
+      "height": 36,
+      "name": "Btn_BUSCAR [ / ]",
+      "props": {
+        "fill": "#080a14",
+        "cornerRadius": 2,
+        "stroke": "#d4f542",
+        "strokeWeight": 1.5
+      },
+      "parent": 394
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 399,
+      "x": 0,
+      "y": 10.0,
+      "width": 170,
+      "text": "BUSCAR [ / ]",
+      "name": "BtnTxt_BUSCAR [ / ]",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 11.5,
+        "fill": "#f8fafc",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 375,
+      "x": 34,
+      "y": 98,
+      "width": 1128,
+      "height": 266,
+      "name": "BK_HeroSh",
+      "props": {
+        "fill": "#d4f542",
+        "cornerRadius": 4
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 28,
+      "y": 92,
+      "width": 1128,
+      "height": 266,
+      "name": "BK_Hero",
+      "props": {
+        "cornerRadius": 4,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#171e42"
+              },
+              {
+                "position": 0.52,
+                "color": "#0f142e"
+              },
+              {
+                "position": 1.0,
+                "color": "#080a14"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 375
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 402,
+      "x": 238,
+      "y": 40,
+      "width": 154,
+      "height": 154,
+      "name": "BK_Hero_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#ff6b4acc"
+              },
+              {
+                "position": 0.6,
+                "color": "#ff6b4a33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 402,
+      "x": 157,
+      "y": 90,
+      "width": 180,
+      "height": 186,
+      "name": "BK_Hero_B1",
+      "props": {
+        "fill": "#05060880"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 402,
+      "x": 406,
+      "y": 58,
+      "width": 225,
+      "height": 212,
+      "name": "BK_Hero_B2",
+      "props": {
+        "fill": "#05060899"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 402,
+      "x": 721,
+      "y": 106,
+      "width": 248,
+      "height": 172,
+      "name": "BK_Hero_B3",
+      "props": {
+        "fill": "#05060870"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 402,
+      "x": 0,
+      "y": 0,
+      "width": 1128,
+      "height": 266,
+      "name": "BK_HScrim",
+      "props": {
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0,
+                "color": "#080a14ee"
+              },
+              {
+                "position": 0.65,
+                "color": "#080a1480"
+              },
+              {
+                "position": 1,
+                "color": "#080a1420"
+              }
+            ],
+            "from": [
+              0,
+              0.5
+            ],
+            "to": [
+              1,
+              0.5
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 402,
+      "x": 0,
+      "y": 0,
+      "width": 1128,
+      "height": 266,
+      "name": "BK_HBorder",
+      "props": {
+        "fill": "#00000000",
+        "cornerRadius": 4,
+        "stroke": "#d4f542",
+        "strokeWeight": 2.5
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 30,
+      "y": 26,
+      "width": 134,
+      "height": 26,
+      "name": "Badge_ESTRENOS 2025",
+      "props": {
+        "fill": "#d4f542",
+        "cornerRadius": 2
+      },
+      "parent": 402
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 409,
+      "x": 0,
+      "y": 6.0,
+      "width": 134,
+      "text": "ESTRENOS 2025",
+      "name": "BadgeTxt_ESTRENOS 2025",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 10.5,
+        "fill": "#080a14",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 174,
+      "y": 26,
+      "width": 118,
+      "height": 26,
+      "name": "Badge_FESTIVAL HD",
+      "props": {
+        "fill": "#ff6b4a",
+        "cornerRadius": 2
+      },
+      "parent": 402
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 411,
+      "x": 0,
+      "y": 6.0,
+      "width": 118,
+      "text": "FESTIVAL HD",
+      "name": "BadgeTxt_FESTIVAL HD",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 10.5,
+        "fill": "#080a14",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 402,
+      "x": 30,
+      "y": 82,
+      "width": 700,
+      "text": "PULSO DE METAL",
+      "name": "BK_HT",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Black",
+        "fontSize": 46,
+        "fill": "#f8fafc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 402,
+      "x": 30,
+      "y": 146,
+      "width": 560,
+      "text": "Ciclo documental y cine independiente en bloques 16:9 con zócalo de lectura limpia y navegación de alta respuesta.",
+      "name": "BK_HD",
+      "props": {
+        "fontFamily": "Noto Sans",
+        "fontStyle": "Medium",
+        "fontSize": 14,
+        "fill": "#cbd5e1"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 30,
+      "y": 198,
+      "width": 192,
+      "height": 44,
+      "name": "Btn_▶  EMITIR AHORA",
+      "props": {
+        "fill": "#ff6b4a",
+        "cornerRadius": 2,
+        "stroke": "#080a14",
+        "strokeWeight": 2
+      },
+      "parent": 402
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 415,
+      "x": 0,
+      "y": 13,
+      "width": 192,
+      "text": "▶  EMITIR AHORA",
+      "name": "BtnTxt_▶  EMITIR AHORA",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "Bold",
+        "fontSize": 13,
+        "fill": "#080a14",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 236,
+      "y": 198,
+      "width": 156,
+      "height": 44,
+      "name": "Btn_+ GUARDAR",
+      "props": {
+        "fill": "#080a14dd",
+        "cornerRadius": 2,
+        "stroke": "#d4f542",
+        "strokeWeight": 2
+      },
+      "parent": 402
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 417,
+      "x": 0,
+      "y": 14,
+      "width": 156,
+      "text": "+ GUARDAR",
+      "name": "BtnTxt_+ GUARDAR",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 12,
+        "fill": "#d4f542",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 375,
+      "x": 28,
+      "y": 386,
+      "width": 520,
+      "text": "PROGRAMACIÓN DESTACADA",
+      "name": "BK_SH",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "ExtraBold",
+        "fontSize": 18,
+        "fill": "#f8fafc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 375,
+      "x": 860,
+      "y": 390,
+      "width": 296,
+      "text": "GRID 4×16:9  //  ZERO BLUR",
+      "name": "BK_SR",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 11,
+        "fill": "#d4f542",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 375,
+      "x": 33,
+      "y": 427,
+      "width": 264,
+      "height": 240,
+      "name": "BK_CFocSh",
+      "props": {
+        "fill": "#d4f542",
+        "cornerRadius": 4
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 28,
+      "y": 422,
+      "width": 264,
+      "height": 240,
+      "name": "BK_C_0",
+      "props": {
+        "fill": "#101426",
+        "cornerRadius": 4,
+        "stroke": "#d4f542",
+        "strokeWeight": 2.5,
+        "clip": true
+      },
+      "parent": 375
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 264,
+      "height": 152,
+      "name": "BK_CA_0",
+      "props": {
+        "cornerRadius": 0,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#38162b"
+              },
+              {
+                "position": 0.52,
+                "color": "#141024"
+              },
+              {
+                "position": 1.0,
+                "color": "#080a14"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 422
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 423,
+      "x": 99,
+      "y": -3,
+      "width": 109,
+      "height": 109,
+      "name": "BK_CA_0_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#ff6b4acc"
+              },
+              {
+                "position": 0.6,
+                "color": "#ff6b4a33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 423,
+      "x": 0,
+      "y": 88,
+      "width": 264,
+      "height": 68,
+      "path": "M0 53 L52 21 L100 39 L163 0 L221 33 L264 13 L264 68 L0 68 Z",
+      "closed": true,
+      "name": "BK_CA_0_Ridge",
+      "props": {
+        "fill": "#06070a88"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 10,
+      "width": 96,
+      "height": 22,
+      "name": "Badge_KINETIC 01",
+      "props": {
+        "fill": "#080a14ee",
+        "cornerRadius": 2,
+        "stroke": "#d4f542",
+        "strokeWeight": 1
+      },
+      "parent": 422
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 426,
+      "x": 0,
+      "y": 4.0,
+      "width": 96,
+      "text": "KINETIC 01",
+      "name": "BadgeTxt_KINETIC 01",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 9.5,
+        "fill": "#d4f542",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 422,
+      "x": 0,
+      "y": 152,
+      "width": 264,
+      "height": 2,
+      "name": "BK_CLine_0",
+      "props": {
+        "fill": "#ff6b4a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 422,
+      "x": 14,
+      "y": 168,
+      "width": 236,
+      "text": "ANTENA SUR",
+      "name": "BK_CT_0",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "ExtraBold",
+        "fontSize": 17,
+        "fill": "#f8fafc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 422,
+      "x": 14,
+      "y": 198,
+      "width": 236,
+      "text": "DOC · 52 MIN · ES",
+      "name": "BK_CM_0",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Medium",
+        "fontSize": 11,
+        "fill": "#b8c1dc"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 316,
+      "y": 422,
+      "width": 264,
+      "height": 240,
+      "name": "BK_C_1",
+      "props": {
+        "fill": "#101426",
+        "cornerRadius": 4,
+        "stroke": "#2b3358",
+        "strokeWeight": 1.5,
+        "clip": true
+      },
+      "parent": 375
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 264,
+      "height": 152,
+      "name": "BK_CA_1",
+      "props": {
+        "cornerRadius": 0,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#182d4d"
+              },
+              {
+                "position": 0.52,
+                "color": "#0e152e"
+              },
+              {
+                "position": 1.0,
+                "color": "#080a14"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 431
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 432,
+      "x": 29,
+      "y": 22,
+      "width": 88,
+      "height": 88,
+      "name": "BK_CA_1_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#38bdf8cc"
+              },
+              {
+                "position": 0.6,
+                "color": "#38bdf833"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 432,
+      "x": 36,
+      "y": 51,
+      "width": 42,
+      "height": 106,
+      "name": "BK_CA_1_B1",
+      "props": {
+        "fill": "#05060880"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 432,
+      "x": 95,
+      "y": 33,
+      "width": 52,
+      "height": 121,
+      "name": "BK_CA_1_B2",
+      "props": {
+        "fill": "#05060899"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 432,
+      "x": 168,
+      "y": 60,
+      "width": 58,
+      "height": 98,
+      "name": "BK_CA_1_B3",
+      "props": {
+        "fill": "#05060870"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 10,
+      "width": 96,
+      "height": 22,
+      "name": "Badge_KINETIC 02",
+      "props": {
+        "fill": "#080a14ee",
+        "cornerRadius": 2,
+        "stroke": "#d4f542",
+        "strokeWeight": 1
+      },
+      "parent": 431
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 437,
+      "x": 0,
+      "y": 4.0,
+      "width": 96,
+      "text": "KINETIC 02",
+      "name": "BadgeTxt_KINETIC 02",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 9.5,
+        "fill": "#d4f542",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 431,
+      "x": 0,
+      "y": 152,
+      "width": 264,
+      "height": 2,
+      "name": "BK_CLine_1",
+      "props": {
+        "fill": "#2b3358"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 431,
+      "x": 14,
+      "y": 168,
+      "width": 236,
+      "text": "HORA CERO",
+      "name": "BK_CT_1",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "ExtraBold",
+        "fontSize": 17,
+        "fill": "#f8fafc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 431,
+      "x": 14,
+      "y": 198,
+      "width": 236,
+      "text": "SERIE · T1 · DUAL",
+      "name": "BK_CM_1",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Medium",
+        "fontSize": 11,
+        "fill": "#b8c1dc"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 604,
+      "y": 422,
+      "width": 264,
+      "height": 240,
+      "name": "BK_C_2",
+      "props": {
+        "fill": "#101426",
+        "cornerRadius": 4,
+        "stroke": "#2b3358",
+        "strokeWeight": 1.5,
+        "clip": true
+      },
+      "parent": 375
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 264,
+      "height": 152,
+      "name": "BK_CA_2",
+      "props": {
+        "cornerRadius": 0,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#203d22"
+              },
+              {
+                "position": 0.52,
+                "color": "#101e1c"
+              },
+              {
+                "position": 1.0,
+                "color": "#080a14"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 442
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 443,
+      "x": 19,
+      "y": -3,
+      "width": 109,
+      "height": 109,
+      "name": "BK_CA_2_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#d4f542cc"
+              },
+              {
+                "position": 0.6,
+                "color": "#d4f54233"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 443,
+      "x": 99,
+      "y": 30,
+      "width": 66,
+      "height": 66,
+      "name": "BK_CA_2_Ring",
+      "props": {
+        "fill": "#00000000",
+        "stroke": "#d4f542aa",
+        "strokeWeight": 3
+      }
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 443,
+      "x": 104,
+      "y": 36,
+      "width": 55,
+      "height": 55,
+      "name": "BK_CA_2_Core",
+      "props": {
+        "fill": "#07080ccc"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 10,
+      "width": 96,
+      "height": 22,
+      "name": "Badge_KINETIC 03",
+      "props": {
+        "fill": "#080a14ee",
+        "cornerRadius": 2,
+        "stroke": "#d4f542",
+        "strokeWeight": 1
+      },
+      "parent": 442
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 447,
+      "x": 0,
+      "y": 4.0,
+      "width": 96,
+      "text": "KINETIC 03",
+      "name": "BadgeTxt_KINETIC 03",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 9.5,
+        "fill": "#d4f542",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 442,
+      "x": 0,
+      "y": 152,
+      "width": 264,
+      "height": 2,
+      "name": "BK_CLine_2",
+      "props": {
+        "fill": "#2b3358"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 442,
+      "x": 14,
+      "y": 168,
+      "width": 236,
+      "text": "SUBSUELO 8",
+      "name": "BK_CT_2",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "ExtraBold",
+        "fontSize": 17,
+        "fill": "#f8fafc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 442,
+      "x": 14,
+      "y": 198,
+      "width": 236,
+      "text": "CINE · 110 MIN · CC",
+      "name": "BK_CM_2",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Medium",
+        "fontSize": 11,
+        "fill": "#b8c1dc"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 892,
+      "y": 422,
+      "width": 264,
+      "height": 240,
+      "name": "BK_C_3",
+      "props": {
+        "fill": "#101426",
+        "cornerRadius": 4,
+        "stroke": "#2b3358",
+        "strokeWeight": 1.5,
+        "clip": true
+      },
+      "parent": 375
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 264,
+      "height": 152,
+      "name": "BK_CA_3",
+      "props": {
+        "cornerRadius": 0,
+        "clip": true,
+        "fills": [
+          {
+            "type": "linearGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#452616"
+              },
+              {
+                "position": 0.52,
+                "color": "#1d1424"
+              },
+              {
+                "position": 1.0,
+                "color": "#080a14"
+              }
+            ],
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      "parent": 452
+    }
+  },
+  {
+    "command": "shape.ellipse",
+    "params": {
+      "parent": 453,
+      "x": 109,
+      "y": 22,
+      "width": 88,
+      "height": 88,
+      "name": "BK_CA_3_Orb",
+      "props": {
+        "fills": [
+          {
+            "type": "radialGradient",
+            "stops": [
+              {
+                "position": 0.0,
+                "color": "#fb923ccc"
+              },
+              {
+                "position": 0.6,
+                "color": "#fb923c33"
+              },
+              {
+                "position": 1.0,
+                "color": "#00000000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vector.create",
+    "params": {
+      "parent": 453,
+      "x": 0,
+      "y": 88,
+      "width": 264,
+      "height": 68,
+      "path": "M0 53 L52 21 L100 39 L163 0 L221 33 L264 13 L264 68 L0 68 Z",
+      "closed": true,
+      "name": "BK_CA_3_Ridge",
+      "props": {
+        "fill": "#06070a88"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 10,
+      "y": 10,
+      "width": 96,
+      "height": 22,
+      "name": "Badge_KINETIC 04",
+      "props": {
+        "fill": "#080a14ee",
+        "cornerRadius": 2,
+        "stroke": "#d4f542",
+        "strokeWeight": 1
+      },
+      "parent": 452
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 456,
+      "x": 0,
+      "y": 4.0,
+      "width": 96,
+      "text": "KINETIC 04",
+      "name": "BadgeTxt_KINETIC 04",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Bold",
+        "fontSize": 9.5,
+        "fill": "#d4f542",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "parent": 452,
+      "x": 0,
+      "y": 152,
+      "width": 264,
+      "height": 2,
+      "name": "BK_CLine_3",
+      "props": {
+        "fill": "#2b3358"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 452,
+      "x": 14,
+      "y": 168,
+      "width": 236,
+      "text": "ONDA BRAVA",
+      "name": "BK_CT_3",
+      "props": {
+        "fontFamily": "Montserrat",
+        "fontStyle": "ExtraBold",
+        "fontSize": 17,
+        "fill": "#f8fafc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 452,
+      "x": 14,
+      "y": 198,
+      "width": 236,
+      "text": "LIVE · 24/7 · LAT",
+      "name": "BK_CM_3",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Medium",
+        "fontSize": 11,
+        "fill": "#b8c1dc"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "parent": 375,
+      "x": 28,
+      "y": 686,
+      "width": 1128,
+      "text": "05 · BROADCAST KINETIC — Rail vertical derecho · Esquinas 4px · Sombra sólida de foco · Contraste AAA 18.87:1 · Montserrat + JetBrains Mono",
+      "name": "BK_Meta",
+      "props": {
+        "fontFamily": "JetBrains Mono",
+        "fontStyle": "Medium",
+        "fontSize": 10,
+        "fill": "#b8c1dc",
+        "textAlign": "center"
+      }
+    }
+  }
+]

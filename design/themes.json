@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "themes": [
+    {
+      "id": "obsidian-glass",
+      "name": "Obsidian Glass",
+      "shortName": "Obsidian",
+      "tagline": "Bento translúcido con dock lateral flotante",
+      "layout": "Dock lateral flotante · Bento 2 columnas",
+      "navPosition": "left-pill",
+      "fontDisplay": "Montserrat",
+      "fontBody": "Montserrat",
+      "radius": "28px",
+      "blur": true,
+      "reducedMotion": false,
+      "colors": {
+        "bg": "#0a0907",
+        "surface": "#181511",
+        "text": "#f7f4ef",
+        "muted": "#c2b9aa",
+        "accent": "#f59e0b",
+        "accentInk": "#110d06",
+        "focus": "#ffffff",
+        "btnBg": "#f8f5ef",
+        "btnInk": "#141210"
+      },
+      "a11yNotes": [
+        "Doble anillo de foco (blanco + halo ámbar) visible a 3 m",
+        "Scrims degradados garantizan lectura sobre arte fotográfico",
+        "Etiquetas de estado con color + texto (VIENDO / VISTO)"
+      ],
+      "contrast": {
+        "textOnBg": 18.14,
+        "textLevel": "AAA",
+        "mutedOnBg": 10.25,
+        "mutedLevel": "AAA",
+        "accentOnBg": 9.27,
+        "accentLevel": "AAA",
+        "buttonInk": 17.17,
+        "buttonLevel": "AAA"
+      }
+    },
+    {
+      "id": "cinema-editorial",
+      "name": "Cinema Editorial",
+      "shortName": "Editorial",
+      "tagline": "Galería de autor con cabecera superior y hero dividido",
+      "layout": "Barra superior horizontal · Hero 44/56 · Pósters 2:3",
+      "navPosition": "top-bar",
+      "fontDisplay": "Liberation Serif",
+      "fontBody": "Noto Sans",
+      "radius": "8px",
+      "blur": false,
+      "reducedMotion": false,
+      "colors": {
+        "bg": "#0c0e12",
+        "surface": "#151922",
+        "text": "#f5f1e8",
+        "muted": "#b8b3a8",
+        "accent": "#e6c27a",
+        "accentInk": "#12100a",
+        "focus": "#e6c27a",
+        "btnBg": "#e6c27a",
+        "btnInk": "#12100a"
+      },
+      "a11yNotes": [
+        "Títulos y años fuera de la imagen (cero ruido sobre pósters)",
+        "Sin desenfoques costosos: 60 fps fluidos en TVs modestos",
+        "Ritmo serif/sans optimizado para lectura pausada de sinopsis"
+      ],
+      "contrast": {
+        "textOnBg": 17.14,
+        "textLevel": "AAA",
+        "mutedOnBg": 9.25,
+        "mutedLevel": "AAA",
+        "accentOnBg": 11.37,
+        "accentLevel": "AAA",
+        "buttonInk": 11.2,
+        "buttonLevel": "AAA"
+      }
+    },
+    {
+      "id": "nordic-studio",
+      "name": "Nordic Studio",
+      "shortName": "Nordic",
+      "tagline": "Sidebar etiquetada y escala amplia para 10-foot UI",
+      "layout": "Barra lateral expandida (216px) · Tarjetas 3 columnas",
+      "navPosition": "left-expanded",
+      "fontDisplay": "Noto Sans",
+      "fontBody": "Noto Sans",
+      "radius": "16px",
+      "blur": false,
+      "reducedMotion": false,
+      "colors": {
+        "bg": "#0b1220",
+        "surface": "#142033",
+        "text": "#f1f5f9",
+        "muted": "#b6c4d8",
+        "accent": "#38bdf8",
+        "accentInk": "#061523",
+        "focus": "#38bdf8",
+        "btnBg": "#38bdf8",
+        "btnInk": "#061523"
+      },
+      "a11yNotes": [
+        "Icono + nombre completo siempre visibles en la barra lateral",
+        "Objetivos de foco grandes (≥ 52 px) pensados para distancia de sofá",
+        "Rejilla 3-up amplia que reduce carga cognitiva y errores de D-Pad"
+      ],
+      "contrast": {
+        "textOnBg": 17.09,
+        "textLevel": "AAA",
+        "mutedOnBg": 10.59,
+        "mutedLevel": "AAA",
+        "accentOnBg": 8.74,
+        "accentLevel": "AAA",
+        "buttonInk": 8.6,
+        "buttonLevel": "AAA"
+      }
+    },
+    {
+      "id": "high-contrast-a11y",
+      "name": "Acceso Total AAA",
+      "shortName": "Acceso AAA",
+      "tagline": "OLED negro puro, foco amarillo seguridad y cero movimiento",
+      "layout": "Dock inferior fijo · Tarjetas con borde sólido · Sin blur",
+      "navPosition": "bottom-dock",
+      "fontDisplay": "DejaVu Sans",
+      "fontBody": "DejaVu Sans",
+      "radius": "6px",
+      "blur": false,
+      "reducedMotion": true,
+      "colors": {
+        "bg": "#000000",
+        "surface": "#121212",
+        "text": "#ffffff",
+        "muted": "#e5e5e5",
+        "accent": "#ffe600",
+        "accentInk": "#000000",
+        "focus": "#ffe600",
+        "btnBg": "#ffe600",
+        "btnInk": "#000000"
+      },
+      "a11yNotes": [
+        "Contraste máximo WCAG 2.2 AAA (21:1 texto / 16.5:1 foco amarillo)",
+        "Cero transparencias y cero animaciones (apto fotosensibilidad)",
+        "Apto daltonismo: bordes + iconos + etiquetas explícitas (▶ / ✓ / ●)"
+      ],
+      "contrast": {
+        "textOnBg": 21.0,
+        "textLevel": "AAA",
+        "mutedOnBg": 16.67,
+        "mutedLevel": "AAA",
+        "accentOnBg": 16.57,
+        "accentLevel": "AAA",
+        "buttonInk": 16.57,
+        "buttonLevel": "AAA"
+      }
+    },
+    {
+      "id": "broadcast-kinetic",
+      "name": "Broadcast Kinetic",
+      "shortName": "Broadcast",
+      "tagline": "Estética festival/canal cultural con rail derecho y tipografía mono",
+      "layout": "Rail vertical derecho · Tarjetas 16:9 con zócalo sólido",
+      "navPosition": "right-rail",
+      "fontDisplay": "Montserrat",
+      "fontBody": "JetBrains Mono",
+      "radius": "4px",
+      "blur": false,
+      "reducedMotion": false,
+      "colors": {
+        "bg": "#080a14",
+        "surface": "#101426",
+        "text": "#f8fafc",
+        "muted": "#b8c1dc",
+        "accent": "#d4f542",
+        "accentInk": "#0a0e02",
+        "secondary": "#ff6b4a",
+        "focus": "#d4f542",
+        "btnBg": "#ff6b4a",
+        "btnInk": "#080a14"
+      },
+      "a11yNotes": [
+        "Bordes geométricos nítidos y sombra sólida de foco instantánea",
+        "Metadatos en fuente monoespaciada (HD · ES · EN VIVO)",
+        "Rail derecho prioriza lectura izquierda-derecha del contenido"
+      ],
+      "contrast": {
+        "textOnBg": 18.87,
+        "textLevel": "AAA",
+        "mutedOnBg": 11.0,
+        "mutedLevel": "AAA",
+        "accentOnBg": 15.92,
+        "accentLevel": "AAA",
+        "buttonInk": 7.01,
+        "buttonLevel": "AAA"
+      }
+    }
+  ]
+}
