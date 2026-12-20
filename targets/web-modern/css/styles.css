@@ -333,7 +333,7 @@ button, input {
 .playerSubOverlay {
   position: absolute;
   left: 50%;
-  bottom: 110px;
+  bottom: 42px;
   transform: translateX(-50%);
   max-width: 84%;
   z-index: 7;
@@ -348,6 +348,11 @@ button, input {
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
   white-space: pre-line;
   pointer-events: none;
+  transition: bottom 200ms ease;
+}
+
+#playerOverlay:has(#playerBottomHud:not(.idle)) .playerSubOverlay {
+  bottom: 148px;
 }
 
 .playerSubOverlay.large {
@@ -1527,8 +1532,11 @@ button, input {
     font-size: 11px;
   }
   .playerSubOverlay {
-    font-size: 15px;
-    bottom: 92px;
+    font-size: 16px;
+    bottom: 34px;
+  }
+  #playerOverlay:has(#playerBottomHud:not(.idle)) .playerSubOverlay {
+    bottom: 136px;
   }
   .playerSubOverlay.large {
     font-size: 20px;
