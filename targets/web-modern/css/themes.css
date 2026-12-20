@@ -433,11 +433,19 @@ html[data-ui-theme="brutalist-func"] .boxHead {
   background: #0d0d0d;
   color: #edeae2;
   margin: -16px -16px 14px;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-bottom: 2px solid #0d0d0d;
+  gap: 8px;
 }
 html[data-ui-theme="brutalist-func"] .boxHead h3,
-html[data-ui-theme="brutalist-func"] .boxHead span { color: #edeae2; text-transform: uppercase; font-size: 11.5px; }
+html[data-ui-theme="brutalist-func"] .boxHead span { color: #edeae2; text-transform: uppercase; font-size: 11px; }
+html[data-ui-theme="brutalist-func"] .boxHead span { text-align: right; font-size: 9.5px; opacity: 0.85; }
+html[data-ui-theme="brutalist-func"] .wideCard { color: #f7f5ef; }
+html[data-ui-theme="brutalist-func"] .wideCardTitle { color: #ffffff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
+html[data-ui-theme="brutalist-func"] .wideCardMeta { color: #edeae2; }
+html[data-ui-theme="brutalist-func"] .wideCard::after {
+  background: linear-gradient(0deg, rgba(10, 10, 10, 0.92) 0%, rgba(10, 10, 10, 0.45) 55%, rgba(10, 10, 10, 0.12) 100%);
+}
 html[data-ui-theme="brutalist-func"] .shelfHeader { border-bottom: 3px solid #0d0d0d; padding-bottom: 6px; margin-bottom: 14px; }
 html[data-ui-theme="brutalist-func"] .shelfHeader h2 { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; color: #0d0d0d; }
 
@@ -662,6 +670,12 @@ html[data-ui-theme="solarpunk-bio"] .mediaCard .cardFooter { position: relative;
 html[data-ui-theme="solarpunk-bio"] .cardSub { color: #3d5e4b; }
 html[data-ui-theme="solarpunk-bio"] .playDot { background: #156a3b; color: #f9fcf7; }
 html[data-ui-theme="solarpunk-bio"] .cwItem { background: #eef6eb; border: 1px solid #b7ceb8; border-radius: 18px 8px 18px 8px; }
+html[data-ui-theme="solarpunk-bio"] .wideCard { color: #f9fcf7; }
+html[data-ui-theme="solarpunk-bio"] .wideCardTitle { color: #ffffff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85); }
+html[data-ui-theme="solarpunk-bio"] .wideCardMeta { color: #e6f4ea; }
+html[data-ui-theme="solarpunk-bio"] .wideCard::after {
+  background: linear-gradient(0deg, rgba(10, 28, 18, 0.9) 0%, rgba(10, 28, 18, 0.42) 55%, rgba(10, 28, 18, 0.08) 100%);
+}
 html[data-ui-theme="solarpunk-bio"] .cwTitle { color: #122b1e; }
 html[data-ui-theme="solarpunk-bio"] .cwSub { color: #3d5e4b; }
 html[data-ui-theme="solarpunk-bio"] .kvRow { border-bottom-color: #cfe0cf; color: #122b1e; }
