@@ -263,7 +263,7 @@ html.hc .badge { background: #000; color: #ffe600; border: 2px solid #ffe600; bo
 /* 5 FigCraft UIs Showcase */
 .themeTabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }

@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "0.2.6-android-tv";
+            return "0.2.7-android-tv";
         }
 
         @JavascriptInterface

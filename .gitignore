@@ -9,6 +9,7 @@ wrangler.toml
 .wrangler/
 
 # Build artifacts & releases
+docs/landing/app/
 dist/
 build/
 *.apk

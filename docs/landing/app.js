@@ -1,74 +1,34 @@
-/* EclipseTV Landing — Galería FigCraft + Sync dinámico con GitHub Releases */
+/* EclipseTV Landing — Galería 6 UIs FigCraft + Sync dinámico GitHub Releases */
 (() => {
   "use strict";
 
   const REPO = "juantomoo/EclipseTV";
   const FALLBACK_RELEASES = [
     {
-      tag_name: "v0.2.6-android-tv",
-      name: "EclipseTV v0.2.6-android-tv (5 UIs FigCraft + APK Público)",
+      tag_name: "v0.2.7-android-tv",
+      name: "EclipseTV v0.2.7-android-tv (6 UIs FigCraft + Multi-res + Web 1-Clic)",
       published_at: "2026-12-20",
-      body: "5 sistemas de UI accesibles diseñados en FigCraft (WCAG 2.2 AAA), selector visual en Ajustes, formulario de servidor opcional y APK público sanitizado.",
-      html_url: `https://github.com/${REPO}/releases/tag/v0.2.6-android-tv`,
+      body: "5 nuevos estilos radicalmente distintos junto a Obsidian Glass (Minimal Pure, Brutalista Funcional, Solarpunk, Cyberpunk 2099, Hi-Fi 80s Fósforo), miniaturas multi-resolución y acceso directo a la app web en /app/.",
+      html_url: `https://github.com/${REPO}/releases/tag/v0.2.7-android-tv`,
       assets: [
-        { name: "EclipseTV-android-tv-v0.2.6-public.apk", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.6-android-tv/EclipseTV-android-tv-v0.2.6-public.apk` },
-        { name: "EclipseTV-web-modern-v0.2.0.zip", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.6-android-tv/EclipseTV-web-modern-v0.2.0.zip` }
+        { name: "EclipseTV-android-tv-v0.2.7-public.apk", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.7-android-tv/EclipseTV-android-tv-v0.2.7-public.apk` },
+        { name: "EclipseTV-web-modern-v0.3.0.zip", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.7-android-tv/EclipseTV-web-modern-v0.3.0.zip` }
       ]
+    },
+    {
+      tag_name: "v0.2.6-android-tv",
+      name: "EclipseTV v0.2.6-android-tv",
+      published_at: "2026-12-20",
+      body: "Primera landing pública en Cloudflare Pages y compilación de APK sanitizado (--public).",
+      html_url: `https://github.com/${REPO}/releases/tag/v0.2.6-android-tv`,
+      assets: []
     },
     {
       tag_name: "v0.2.5-android-tv",
       name: "EclipseTV v0.2.5-android-tv",
       published_at: "2026-12-20",
-      body: "Pestaña Doramas (K-Drama y J-Drama) con DoramasYT, subtítulos automáticos OpenSubtitles v3 + Cinemeta y cajón multi-audio con resume.",
+      body: "Pestaña Doramas (K-Drama y J-Drama), DoramasYT, OpenSubtitles v3 automático y cajón multi-audio.",
       html_url: `https://github.com/${REPO}/releases/tag/v0.2.5-android-tv`,
-      assets: [{ name: "EclipseTV-web-modern-v0.1.0.zip", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.5-android-tv/EclipseTV-web-modern-v0.1.0.zip` }]
-    },
-    {
-      tag_name: "v0.2.4-android-tv",
-      name: "EclipseTV v0.2.4-android-tv",
-      published_at: "2026-12-19",
-      body: "18 filas de géneros musicales en EclipseMusic, impulso de un botón y Auto-Run B en EclipseArcade.",
-      html_url: `https://github.com/${REPO}/releases/tag/v0.2.4-android-tv`,
-      assets: []
-    },
-    {
-      tag_name: "v0.2.3-android-tv",
-      name: "EclipseTV v0.2.3-android-tv",
-      published_at: "2026-12-19",
-      body: "Desplegable único de géneros musicales, carga rápida pista 0 y captura nativa de teclas de control remoto en Arcade.",
-      html_url: `https://github.com/${REPO}/releases/tag/v0.2.3-android-tv`,
-      assets: []
-    },
-    {
-      tag_name: "v0.2.2-android-tv",
-      name: "EclipseTV v0.2.2-android-tv",
-      published_at: "2026-12-19",
-      body: "Filtros TV unificados, prioridad MusicMP3, letras idempotentes, Atari Javatari y MS-DOS embed.",
-      html_url: `https://github.com/${REPO}/releases/tag/v0.2.2-android-tv`,
-      assets: []
-    },
-    {
-      tag_name: "v0.2.1-android-tv",
-      name: "EclipseTV v0.2.1-android-tv",
-      published_at: "2026-12-19",
-      body: "Navegación D-Pad matricial, modal de búsqueda tras nav, stage musical completo y letras en capa superior.",
-      html_url: `https://github.com/${REPO}/releases/tag/v0.2.1-android-tv`,
-      assets: []
-    },
-    {
-      tag_name: "v0.2.0-android-tv",
-      name: "EclipseTV v0.2.0-android-tv",
-      published_at: "2026-12-19",
-      body: "Primera compilación nativa APK sin Gradle (co.eclipsetv.app) con banner Leanback y logs remotos.",
-      html_url: `https://github.com/${REPO}/releases/tag/v0.2.0-android-tv`,
-      assets: []
-    },
-    {
-      tag_name: "v0.1.0-web",
-      name: "EclipseTV v0.1.0-web (Prototipo Obsidian Glass)",
-      published_at: "2026-12-19",
-      body: "Arquitectura multi-target inicial, interfaz Obsidian Glass y plantilla IPTV sanitizada.",
-      html_url: `https://github.com/${REPO}/releases/tag/v0.1.0-web`,
       assets: []
     }
   ];
@@ -79,84 +39,101 @@
       num: "01",
       name: "Obsidian Glass",
       short: "Obsidian",
-      tagline: "Bento translúcido con dock lateral flotante",
-      layout: "Dock lateral flotante · Bento 2 col",
+      tagline: "Bento translúcido obsidiana con dock lateral flotante",
+      layout: "Dock flotante izq · Bento 2 col",
       fonts: "Montserrat",
       img: "assets/themes/obsidian-glass.png",
       contrast: { text: "18.14:1 AAA", muted: "10.25:1 AAA", accent: "9.27:1 AAA", btn: "17.17:1 AAA" },
       colors: ["#0a0907", "#181511", "#f7f4ef", "#f59e0b"],
       notes: [
         "Doble anillo de foco (blanco + halo ámbar) visible a 3 m",
-        "Scrims degradados garantizan lectura sobre arte fotográfico",
-        "Etiquetas de estado con color + texto (VIENDO / VISTO)"
+        "Miniaturas adaptativas: w185 en listas, w342 en tarjetas, w1280 en Hero",
+        "Scrims degradados garantizan lectura sobre arte fotográfico"
       ]
     },
     {
-      id: "cinema-editorial",
+      id: "minimal-media",
       num: "02",
-      name: "Cinema Editorial",
-      short: "Editorial",
-      tagline: "Galería de autor con cabecera superior y hero dividido",
-      layout: "Barra superior horizontal · Hero 44/56 · 2:3",
+      name: "Minimal Pure",
+      short: "Minimal",
+      tagline: "Solo imagen y texto suave, cero cajas con bordes y mucho aire",
+      layout: "Tipográfico sin bordes · Lienzo abierto",
       fonts: "Liberation Serif + Noto Sans",
-      img: "assets/themes/cinema-editorial.png",
-      contrast: { text: "17.14:1 AAA", muted: "9.25:1 AAA", accent: "11.37:1 AAA", btn: "11.20:1 AAA" },
-      colors: ["#0c0e12", "#151922", "#f5f1e8", "#e6c27a"],
+      img: "assets/themes/minimal-media.png",
+      contrast: { text: "16.84:1 AAA", muted: "7.69:1 AAA", accent: "14.44:1 AAA", btn: "16.84:1 AAA" },
+      colors: ["#101012", "#f3f1ec", "#aaa49b", "#e5e0d5"],
       notes: [
-        "Títulos y años fuera de la imagen (cero ruido sobre pósters)",
-        "Sin desenfoques costosos: 60 fps fluidos en TVs modestos",
-        "Ritmo serif/sans optimizado para lectura pausada de sinopsis"
+        "Cero bordes, cero ruido de cajas y amplio espacio negativo",
+        "Tipografía serena de alto contraste fuera de las imágenes",
+        "Foco sutil e inequívoco mediante subrayado luminoso + escala suave"
       ]
     },
     {
-      id: "nordic-studio",
+      id: "brutalist-func",
       num: "03",
-      name: "Nordic Studio",
-      short: "Nordic",
-      tagline: "Sidebar etiquetada y escala amplia para 10-foot UI",
-      layout: "Sidebar expandida (204 px) · 3-up grandes",
-      fonts: "Noto Sans (10-ft)",
-      img: "assets/themes/nordic-studio.png",
-      contrast: { text: "17.09:1 AAA", muted: "10.59:1 AAA", accent: "8.74:1 AAA", btn: "8.60:1 AAA" },
-      colors: ["#0b1220", "#142033", "#f1f5f9", "#38bdf8"],
+      name: "Brutalista Funcional",
+      short: "Brutalista",
+      tagline: "Tema diurno en hormigón/papel, grilla 3px y rojo señal",
+      layout: "Claro papel · Grilla 3px · [01]..[06]",
+      fonts: "Liberation Sans + JetBrains Mono",
+      img: "assets/themes/brutalist-func.png",
+      contrast: { text: "16.17:1 AAA", muted: "8.88:1 AAA", accent: "5.47:1 AA", btn: "16.17:1 AAA" },
+      colors: ["#edeae2", "#f7f5ef", "#0d0d0d", "#d92000"],
       notes: [
-        "Icono + nombre completo siempre visibles en la barra lateral",
-        "Objetivos de foco grandes (≥ 48–52 px) para distancia de sofá",
-        "Rejilla 3-up amplia que reduce carga cognitiva y errores D-Pad"
+        "Polaridad clara (papel/hormigón) ideal para salas muy iluminadas",
+        "Contraste tinta sobre papel 16.17:1 AAA y cero desenfoque",
+        "Jerarquía tabular estricta con esquinas 0px y sombra dura 4px"
       ]
     },
     {
-      id: "high-contrast-a11y",
+      id: "solarpunk-bio",
       num: "04",
-      name: "Acceso Total AAA",
-      short: "Acceso AAA",
-      tagline: "OLED negro puro, foco amarillo seguridad y cero movimiento",
-      layout: "Dock inferior fijo · Bordes sólidos · Sin blur",
-      fonts: "DejaVu Sans Bold",
-      img: "assets/themes/high-contrast-a11y.png",
-      contrast: { text: "21.00:1 AAA", muted: "16.67:1 AAA", accent: "16.57:1 AAA", btn: "16.57:1 AAA" },
-      colors: ["#000000", "#121212", "#ffffff", "#ffe600"],
+      name: "Solarpunk",
+      short: "Solarpunk",
+      tagline: "Invernadero luminoso, arcos botánicos, esmeralda y ámbar solar",
+      layout: "Claro botánico · Arcos/hoja orgánicos",
+      fonts: "Liberation Serif + Noto Sans",
+      img: "assets/themes/solarpunk-bio.png",
+      contrast: { text: "13.56:1 AAA", muted: "6.50:1 AA", accent: "5.97:1 AA", btn: "6.43:1 AA" },
+      colors: ["#edf5ea", "#f9fcf7", "#122b1e", "#156a3b", "#c46d0a"],
       notes: [
-        "Contraste máximo WCAG 2.2 AAA (21:1 texto / 16.57:1 amarillo)",
-        "Cero transparencias y cero animaciones (apto fotosensibilidad)",
-        "Apto daltonismo: bordes + iconos + texto explícito (▶ / ✓ / ●)"
+        "Paleta botánica diurna relajante para lectura prolongada",
+        "Verde bosque #122B1E sobre crema salvia #EDF5EA (13.56:1 AAA)",
+        "Formas orgánicas de hoja con bordes suaves y luz cálida"
       ]
     },
     {
-      id: "broadcast-kinetic",
+      id: "cyberpunk-net",
       num: "05",
-      name: "Broadcast Kinetic",
-      short: "Broadcast",
-      tagline: "Canal cultural con rail derecho y tipografía monoespaciada",
-      layout: "Rail vertical derecho · 16:9 · Sombra sólida",
+      name: "Cyberpunk 2099",
+      short: "Cyberpunk",
+      tagline: "Red neuronal nocturna, cortes 45°, scanlines y neón cian/magenta",
+      layout: "HUD biselado · Scanlines CRT · Rail SYS",
       fonts: "Montserrat + JetBrains Mono",
-      img: "assets/themes/broadcast-kinetic.png",
-      contrast: { text: "18.87:1 AAA", muted: "11.00:1 AAA", accent: "15.92:1 AAA", btn: "7.01:1 AAA" },
-      colors: ["#080a14", "#101426", "#f8fafc", "#ff6b4a", "#d4f542"],
+      img: "assets/themes/cyberpunk-net.png",
+      contrast: { text: "19.96:1 AAA", muted: "14.84:1 AAA", accent: "14.64:1 AAA", btn: "17.06:1 AAA" },
+      colors: ["#04020a", "#0b0618", "#00f0ff", "#ff1f8f", "#fcee0a"],
       notes: [
-        "Bordes geométricos 4 px y sombra sólida de foco instantánea",
-        "Metadatos en fuente monoespaciada (HD · ES · EN VIVO)",
-        "Rail derecho prioriza lectura izquierda-derecha del contenido"
+        "Brillo neón sobre vacío absoluto #04020A (> 14:1 AAA en cian/amarillo)",
+        "Esquinas biseladas con clip-path y sombra cromática magenta/cian",
+        "Textura scanline sutil que conserva legibilidad total"
+      ]
+    },
+    {
+      id: "retro-hifi-80s",
+      num: "06",
+      name: "Hi-Fi 80s Fósforo",
+      short: "Hi-Fi 80s",
+      tagline: "Deck estéreo de los 80 en aluminio cepillado con displays VFD de fósforo",
+      layout: "Chasis nogal/aluminio · VFD · VU Meter",
+      fonts: "JetBrains Mono",
+      img: "assets/themes/retro-hifi-80s.png",
+      contrast: { text: "13.28:1 AAA", muted: "11.98:1 AAA", accent: "9.17:1 AAA", btn: "15.06:1 AAA" },
+      colors: ["#181a1c", "#030b06", "#4dff88", "#ffaa2b", "#5a331c"],
+      notes: [
+        "Displays de vidrio negro con fósforo verde #4DFF88 (13.28:1 AAA)",
+        "Vúmetros estéreo LED y botones físicos biselados con LED ámbar",
+        "Cero blur, máxima nitidez técnica estilo Sony/Pioneer/Technics"
       ]
     }
   ];
@@ -179,6 +156,7 @@
     $("#uiFontsMeta").textContent = `Tipografía: ${u.fonts}`;
     $("#heroPreviewImg").src = u.img;
     $("#heroPreviewLabel").textContent = `${u.num} · ${u.name} — ${u.contrast.text}`;
+    $("#uiTryBtn").href = `app/?ui=${encodeURIComponent(u.id)}`;
 
     $("#uiMetrics").innerHTML = [
       ["Texto / Fondo", u.contrast.text],
@@ -215,7 +193,6 @@
       el.innerHTML = `<div class="card">No se encontraron releases todavía.</div>`;
       return;
     }
-    // Update hero/card links if latest release has APK/ZIP assets
     const latestApkRel = list.find((r) => (r.assets || []).some((a) => a.name.endsWith(".apk")));
     if (latestApkRel) {
       const apkAsset = latestApkRel.assets.find((a) => a.name.endsWith(".apk"));

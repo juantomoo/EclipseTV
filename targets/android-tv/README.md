@@ -1,4 +1,4 @@
-# Target: Android TV / Google TV (`co.eclipsetv.app` — v0.2.6)
+# Target: Android TV / Google TV (`co.eclipsetv.app` — v0.2.7)
 
 APK nativo minimalista compilado en local **sin Gradle y sin sudo** (`aapt2 + javac + d8 + zipalign + apksigner`), validado en **TCL `Smart TV Pro` (`G03_4K_GB` / `BeyondTV4`, Android 11, WebView 159)**.
 
@@ -24,7 +24,7 @@ APK nativo minimalista compilado en local **sin Gradle y sin sudo** (`aapt2 + ja
 # en ~/.local/share/eclipsetv-toolchain/
 python3 scripts/build-android-apk.py
 adb connect 192.168.20.15:5555
-adb install -r dist/EclipseTV-android-tv-v0.2.6.apk
+adb install -r dist/EclipseTV-android-tv-v0.2.7.apk
 adb shell am start -n co.eclipsetv.app/.MainActivity
 ```
 

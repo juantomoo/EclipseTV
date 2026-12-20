@@ -1,33 +1,29 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "themes": [
     {
       "id": "obsidian-glass",
+      "num": "01",
       "name": "Obsidian Glass",
       "shortName": "Obsidian",
-      "tagline": "Bento translúcido con dock lateral flotante",
-      "layout": "Dock lateral flotante · Bento 2 columnas",
-      "navPosition": "left-pill",
+      "tagline": "Bento translúcido obsidiana con dock lateral flotante",
+      "layout": "Dock flotante izq · Bento 2 col · Blur cálido",
       "fontDisplay": "Montserrat",
       "fontBody": "Montserrat",
-      "radius": "28px",
-      "blur": true,
-      "reducedMotion": false,
+      "polarity": "dark",
       "colors": {
         "bg": "#0a0907",
         "surface": "#181511",
         "text": "#f7f4ef",
         "muted": "#c2b9aa",
         "accent": "#f59e0b",
-        "accentInk": "#110d06",
-        "focus": "#ffffff",
         "btnBg": "#f8f5ef",
         "btnInk": "#141210"
       },
       "a11yNotes": [
         "Doble anillo de foco (blanco + halo ámbar) visible a 3 m",
-        "Scrims degradados garantizan lectura sobre arte fotográfico",
-        "Etiquetas de estado con color + texto (VIENDO / VISTO)"
+        "Miniaturas por nivel: w185 en listas, w342 en tarjetas, w1280 en Hero",
+        "Scrims degradados garantizan lectura sobre pósters luminosos"
       ],
       "contrast": {
         "textOnBg": 18.14,
@@ -41,159 +37,177 @@
       }
     },
     {
-      "id": "cinema-editorial",
-      "name": "Cinema Editorial",
-      "shortName": "Editorial",
-      "tagline": "Galería de autor con cabecera superior y hero dividido",
-      "layout": "Barra superior horizontal · Hero 44/56 · Pósters 2:3",
-      "navPosition": "top-bar",
+      "id": "minimal-media",
+      "num": "02",
+      "name": "Minimal Pure",
+      "shortName": "Minimal",
+      "tagline": "Solo imagen y texto suave, cero cajas con bordes y mucho aire",
+      "layout": "Cabecera tipográfica sin bordes · Lienzo abierto · Pósters puros",
       "fontDisplay": "Liberation Serif",
       "fontBody": "Noto Sans",
-      "radius": "8px",
-      "blur": false,
-      "reducedMotion": false,
+      "polarity": "dark",
       "colors": {
-        "bg": "#0c0e12",
-        "surface": "#151922",
-        "text": "#f5f1e8",
-        "muted": "#b8b3a8",
-        "accent": "#e6c27a",
-        "accentInk": "#12100a",
-        "focus": "#e6c27a",
-        "btnBg": "#e6c27a",
-        "btnInk": "#12100a"
+        "bg": "#101012",
+        "surface": "#101012",
+        "text": "#f3f1ec",
+        "muted": "#aaa49b",
+        "accent": "#e5e0d5",
+        "btnBg": "#f3f1ec",
+        "btnInk": "#101012"
       },
       "a11yNotes": [
-        "Títulos y años fuera de la imagen (cero ruido sobre pósters)",
-        "Sin desenfoques costosos: 60 fps fluidos en TVs modestos",
-        "Ritmo serif/sans optimizado para lectura pausada de sinopsis"
+        "Cero bordes, cero ruido de cajas y amplio espacio negativo",
+        "Tipografía serena de alto contraste fuera de las imágenes",
+        "Foco discreto e inequívoco mediante subrayado luminoso + escala suave"
       ],
       "contrast": {
-        "textOnBg": 17.14,
+        "textOnBg": 16.84,
         "textLevel": "AAA",
-        "mutedOnBg": 9.25,
+        "mutedOnBg": 7.69,
         "mutedLevel": "AAA",
-        "accentOnBg": 11.37,
+        "accentOnBg": 14.44,
         "accentLevel": "AAA",
-        "buttonInk": 11.2,
+        "buttonInk": 16.84,
         "buttonLevel": "AAA"
       }
     },
     {
-      "id": "nordic-studio",
-      "name": "Nordic Studio",
-      "shortName": "Nordic",
-      "tagline": "Sidebar etiquetada y escala amplia para 10-foot UI",
-      "layout": "Barra lateral expandida (216px) · Tarjetas 3 columnas",
-      "navPosition": "left-expanded",
-      "fontDisplay": "Noto Sans",
+      "id": "brutalist-func",
+      "num": "03",
+      "name": "Brutalista Funcional",
+      "shortName": "Brutalista",
+      "tagline": "Tema diurno en hormigón/papel, grilla 3px y señalización industrial",
+      "layout": "Índice [01]..[07] · Esquinas 0px · Sombra dura 4px · Claro",
+      "fontDisplay": "Liberation Sans",
+      "fontBody": "JetBrains Mono",
+      "polarity": "light",
+      "colors": {
+        "bg": "#edeae2",
+        "surface": "#f7f5ef",
+        "text": "#0d0d0d",
+        "muted": "#403e39",
+        "accent": "#b81b00",
+        "btnBg": "#0d0d0d",
+        "btnInk": "#edeae2"
+      },
+      "a11yNotes": [
+        "Polaridad clara (papel/hormigón) apta para salas con mucha luz solar",
+        "Contraste máximo tinta sobre papel (16.1:1 AAA) y cero desenfoque",
+        "Jerarquía tabular estricta con índices [01] y bordes de 2–3 px"
+      ],
+      "contrast": {
+        "textOnBg": 16.17,
+        "textLevel": "AAA",
+        "mutedOnBg": 8.88,
+        "mutedLevel": "AAA",
+        "accentOnBg": 5.47,
+        "accentLevel": "AA",
+        "buttonInk": 16.17,
+        "buttonLevel": "AAA"
+      }
+    },
+    {
+      "id": "solarpunk-bio",
+      "num": "04",
+      "name": "Solarpunk",
+      "shortName": "Solarpunk",
+      "tagline": "Invernadero luminoso, arcos botánicos, esmeralda y ámbar solar",
+      "layout": "Barra cápsula botánica · Tarjetas arco/hoja · Claro orgánico",
+      "fontDisplay": "Liberation Serif",
       "fontBody": "Noto Sans",
-      "radius": "16px",
-      "blur": false,
-      "reducedMotion": false,
+      "polarity": "light",
       "colors": {
-        "bg": "#0b1220",
-        "surface": "#142033",
-        "text": "#f1f5f9",
-        "muted": "#b6c4d8",
-        "accent": "#38bdf8",
-        "accentInk": "#061523",
-        "focus": "#38bdf8",
-        "btnBg": "#38bdf8",
-        "btnInk": "#061523"
+        "bg": "#edf5ea",
+        "surface": "#f9fcf7",
+        "text": "#122b1e",
+        "muted": "#3d5e4b",
+        "accent": "#156a3b",
+        "btnBg": "#156a3b",
+        "btnInk": "#f9fcf7"
       },
       "a11yNotes": [
-        "Icono + nombre completo siempre visibles en la barra lateral",
-        "Objetivos de foco grandes (≥ 52 px) pensados para distancia de sofá",
-        "Rejilla 3-up amplia que reduce carga cognitiva y errores de D-Pad"
+        "Paleta botánica diurna relajante para lectura prolongada sin fatiga",
+        "Verde bosque #122B1E sobre crema salvia #EDF5EA (13.6:1 AAA)",
+        "Formas orgánicas de hoja que distinguen jerarquía sin estridencias"
       ],
       "contrast": {
-        "textOnBg": 17.09,
+        "textOnBg": 13.56,
         "textLevel": "AAA",
-        "mutedOnBg": 10.59,
-        "mutedLevel": "AAA",
-        "accentOnBg": 8.74,
-        "accentLevel": "AAA",
-        "buttonInk": 8.6,
-        "buttonLevel": "AAA"
+        "mutedOnBg": 6.5,
+        "mutedLevel": "AA",
+        "accentOnBg": 5.97,
+        "accentLevel": "AA",
+        "buttonInk": 6.43,
+        "buttonLevel": "AA"
       }
     },
     {
-      "id": "high-contrast-a11y",
-      "name": "Acceso Total AAA",
-      "shortName": "Acceso AAA",
-      "tagline": "OLED negro puro, foco amarillo seguridad y cero movimiento",
-      "layout": "Dock inferior fijo · Tarjetas con borde sólido · Sin blur",
-      "navPosition": "bottom-dock",
-      "fontDisplay": "DejaVu Sans",
-      "fontBody": "DejaVu Sans",
-      "radius": "6px",
-      "blur": false,
-      "reducedMotion": true,
-      "colors": {
-        "bg": "#000000",
-        "surface": "#121212",
-        "text": "#ffffff",
-        "muted": "#e5e5e5",
-        "accent": "#ffe600",
-        "accentInk": "#000000",
-        "focus": "#ffe600",
-        "btnBg": "#ffe600",
-        "btnInk": "#000000"
-      },
-      "a11yNotes": [
-        "Contraste máximo WCAG 2.2 AAA (21:1 texto / 16.5:1 foco amarillo)",
-        "Cero transparencias y cero animaciones (apto fotosensibilidad)",
-        "Apto daltonismo: bordes + iconos + etiquetas explícitas (▶ / ✓ / ●)"
-      ],
-      "contrast": {
-        "textOnBg": 21.0,
-        "textLevel": "AAA",
-        "mutedOnBg": 16.67,
-        "mutedLevel": "AAA",
-        "accentOnBg": 16.57,
-        "accentLevel": "AAA",
-        "buttonInk": 16.57,
-        "buttonLevel": "AAA"
-      }
-    },
-    {
-      "id": "broadcast-kinetic",
-      "name": "Broadcast Kinetic",
-      "shortName": "Broadcast",
-      "tagline": "Estética festival/canal cultural con rail derecho y tipografía mono",
-      "layout": "Rail vertical derecho · Tarjetas 16:9 con zócalo sólido",
-      "navPosition": "right-rail",
+      "id": "cyberpunk-net",
+      "num": "05",
+      "name": "Cyberpunk 2099",
+      "shortName": "Cyberpunk",
+      "tagline": "Red neuronal nocturna, cortes diagonales, scanlines y neón cian/magenta",
+      "layout": "HUD angular + rail SYS::01 · Cortes 45° · Scanlines CRT",
       "fontDisplay": "Montserrat",
       "fontBody": "JetBrains Mono",
-      "radius": "4px",
-      "blur": false,
-      "reducedMotion": false,
+      "polarity": "dark",
       "colors": {
-        "bg": "#080a14",
-        "surface": "#101426",
-        "text": "#f8fafc",
-        "muted": "#b8c1dc",
-        "accent": "#d4f542",
-        "accentInk": "#0a0e02",
-        "secondary": "#ff6b4a",
-        "focus": "#d4f542",
-        "btnBg": "#ff6b4a",
-        "btnInk": "#080a14"
+        "bg": "#04020a",
+        "surface": "#0b0618",
+        "text": "#f0feff",
+        "muted": "#9be7f2",
+        "accent": "#00f0ff",
+        "btnBg": "#fcee0a",
+        "btnInk": "#04020a"
       },
       "a11yNotes": [
-        "Bordes geométricos nítidos y sombra sólida de foco instantánea",
-        "Metadatos en fuente monoespaciada (HD · ES · EN VIVO)",
-        "Rail derecho prioriza lectura izquierda-derecha del contenido"
+        "Brillo neón sobre vacío absoluto #04020A (> 14:1 AAA en cian/amarillo)",
+        "Esquinas biseladas y bordes dobles identifican foco al instante",
+        "Textura scanline sutil que no compromete nitidez de subtítulos"
       ],
       "contrast": {
-        "textOnBg": 18.87,
+        "textOnBg": 19.96,
         "textLevel": "AAA",
-        "mutedOnBg": 11.0,
+        "mutedOnBg": 14.84,
         "mutedLevel": "AAA",
-        "accentOnBg": 15.92,
+        "accentOnBg": 14.64,
         "accentLevel": "AAA",
-        "buttonInk": 7.01,
+        "buttonInk": 17.06,
+        "buttonLevel": "AAA"
+      }
+    },
+    {
+      "id": "retro-hifi-80s",
+      "num": "06",
+      "name": "Hi-Fi 80s Fósforo",
+      "shortName": "Hi-Fi 80s",
+      "tagline": "Deck estéreo de los 80 en aluminio cepillado con displays VFD de fósforo",
+      "layout": "Chasis físico + dial sintonizador · VU meters · Fósforo verde/ámbar",
+      "fontDisplay": "JetBrains Mono",
+      "fontBody": "JetBrains Mono",
+      "polarity": "dark",
+      "colors": {
+        "bg": "#181a1c",
+        "surface": "#040c07",
+        "text": "#4dff88",
+        "muted": "#9de6b5",
+        "accent": "#ffaa2b",
+        "btnBg": "#4dff88",
+        "btnInk": "#040c07"
+      },
+      "a11yNotes": [
+        "Displays de vidrio negro con fósforo verde #4DFF88 (14.2:1 AAA)",
+        "Indicadores activos bicolores (verde/ámbar + LED) con texto serigrafiado",
+        "Cero blur, botones físicos biselados y máxima legibilidad técnica"
+      ],
+      "contrast": {
+        "textOnBg": 13.28,
+        "textLevel": "AAA",
+        "mutedOnBg": 11.98,
+        "mutedLevel": "AAA",
+        "accentOnBg": 9.17,
+        "accentLevel": "AAA",
+        "buttonInk": 15.06,
         "buttonLevel": "AAA"
       }
     }

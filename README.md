@@ -14,21 +14,23 @@ No todos los televisores soportan los mismos codecs, TLS, APIs de video ni JavaS
 
 | Target | Estado | Versión | Dispositivos objetivo | Motor / Reproducción |
 |---|---|---|---|---|
-| [`targets/web-modern/`](targets/web-modern/) | Prototipo activo | `v0.2.0-web` | TCL Android TV 11 (`G03_4K_GB`, WebView 159), navegadores modernos | ES6+, 5 UIs FigCraft (WCAG AAA), HTML5 `<video>` + `hls.js` + `<audio>` |
-| [`targets/android-tv/`](targets/android-tv/) | Activo (APK público + local) | `v0.2.6-android-tv` | Android TV / Google TV (`armeabi-v7a`, SDK 26–30+) | APK nativo sin Gradle: WebView + HLS.js + Native KeyBridge + banner Leanback |
+| [`targets/web-modern/`](targets/web-modern/) | Activo (live + ZIP) | `v0.3.0-web` | Navegadores (1 clic en `/app/`), TCL Android TV 11 | ES6+, 6 UIs FigCraft, miniaturas multi-resolución, `<video>` + `hls.js` |
+| [`targets/android-tv/`](targets/android-tv/) | Activo (APK público + local) | `v0.2.7-android-tv` | Android TV / Google TV (`armeabi-v7a`, SDK 26–30+) | APK nativo sin Gradle: WebView + HLS.js + Native KeyBridge + banner Leanback |
 | [`targets/samsung-orsay/`](targets/samsung-orsay/) | Legado (migración) | `2.0.4-legacy` | Samsung Orsay (`UN32J4300`, `Maple2012`) | ES3, ASCII puro, `ZIP_STORED`, `SEF` Player, HTTP vía Cloudflare Worker |
 | [`targets/tizen-webos/`](targets/tizen-webos/) | Futuro | `planned` | Samsung Tizen / LG webOS | Core `web-modern` empaquetado como `.wgt` / `.ipk` |
 
-## 5 Sistemas de UI en FigCraft (WCAG 2.1/2.2 AAA)
-Editables en [`design/eclipsetv-5-ui-systems.figcraft`](design/eclipsetv-5-ui-systems.figcraft) y especificados en [`design/themes.json`](design/themes.json):
+## 6 Sistemas de UI en FigCraft (WCAG 2.1/2.2 AA/AAA)
+Editables en [`design/eclipsetv-ui-systems.figcraft`](design/eclipsetv-ui-systems.figcraft) y especificados en [`design/themes.json`](design/themes.json):
 - **Obsidian Glass** (`18.14:1 AAA`) — Dock lateral flotante, Bento 2 columnas, halo ámbar.
-- **Cinema Editorial** (`17.14:1 AAA`) — Barra superior horizontal, hero dividido 44/56, pósters 2:3 con títulos debajo.
-- **Nordic Studio** (`17.09:1 AAA`) — Sidebar expandida etiquetada, tarjetas grandes 3-up para sofá (10-ft UI).
-- **Acceso Total AAA** (`21.00:1 AAA`) — Dock inferior fijo, OLED negro puro, foco amarillo `#ffe600`, cero movimiento ni blur.
-- **Broadcast Kinetic** (`18.87:1 AAA`) — Rail vertical derecho, esquinas 4px, sombra sólida de foco y metadatos monoespaciados.
+- **Minimal Pure** (`16.84:1 AAA`) — Solo media y texto, cero cajas con bordes, tipografías suaves y mucho aire.
+- **Brutalista Funcional** (`16.17:1 AAA`) — Polaridad clara papel/hormigón, grilla 3px, esquinas 0px y rojo señal.
+- **Solarpunk** (`13.56:1 AAA`) — Invernadero luminoso salvia, arcos/hoja orgánicos, esmeralda y ámbar solar.
+- **Cyberpunk 2099** (`19.96:1 AAA`) — Vacío neón, cortes diagonales 45°, scanlines CRT, cian/magenta/amarillo tóxico.
+- **Hi-Fi 80s Fósforo** (`13.28:1 AAA`) — Aluminio cepillado, nogal, displays VFD fósforo verde/ámbar y VU meter LED.
 
-## Landing Page de Releases
-Publicada en **https://eclipsetv.pages.dev/** (código en [`docs/landing/`](docs/landing/)).
+## Landing Page + App Web (1 clic)
+- **Landing & Releases:** https://eclipsetv.pages.dev/
+- **Abrir App Web directa (1 clic):** https://eclipsetv.pages.dev/app/ (código sanitizado en `docs/landing/app/`, generado automáticamente desde `targets/web-modern/` sin archivos `*.local.*`).
 
 La matriz formal de compatibilidad está en [`releases/manifest.json`](releases/manifest.json) y [`docs/DEVICES.md`](docs/DEVICES.md).
 

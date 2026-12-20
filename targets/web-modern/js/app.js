@@ -8,7 +8,7 @@
   const CFG = Object.assign(
     {
       appName: "EclipseTV",
-      version: "0.2.0-web",
+      version: "0.3.0-web",
       target: "web-modern",
       hubUrl: "",
       iptvRelayUrl: "",
@@ -36,48 +36,127 @@
       id: "obsidian-glass",
       name: "Obsidian Glass",
       ratio: "18.1:1 AAA",
-      layout: "Dock lateral flotante · Bento 2 col",
+      layout: "Dock flotante izq · Bento 2 col",
       font: "Montserrat",
-      desc: "Cristal cálido obsidiana con halo ámbar, scrims degradados y foco doble.",
+      desc: "Cristal cálido obsidiana con halo ámbar, scrims y foco doble.",
       preview: "assets/themes/obsidian-glass.png"
     },
     {
-      id: "cinema-editorial",
-      name: "Cinema Editorial",
-      ratio: "17.1:1 AAA",
-      layout: "Cabecera superior · Hero 44/56 · 2:3",
+      id: "minimal-media",
+      name: "Minimal Pure",
+      ratio: "16.8:1 AAA",
+      layout: "Sin bordes · Solo media y texto · Aire",
       font: "Liberation Serif + Noto Sans",
-      desc: "Galería de autor sin blur (60 fps) y títulos fuera del póster.",
-      preview: "assets/themes/cinema-editorial.png"
+      desc: "Cero cajas con bordes, tipografías suaves y amplio espacio negativo.",
+      preview: "assets/themes/minimal-media.png"
     },
     {
-      id: "nordic-studio",
-      name: "Nordic Studio",
-      ratio: "17.1:1 AAA",
-      layout: "Sidebar etiquetada · 3-up grandes",
-      font: "Noto Sans (10-ft)",
-      desc: "Etiquetas completas siempre visibles y botones amplios para sofá.",
-      preview: "assets/themes/nordic-studio.png"
+      id: "brutalist-func",
+      name: "Brutalista Funcional",
+      ratio: "16.2:1 AAA",
+      layout: "Claro papel · Grilla 3px · Índices [01]",
+      font: "Liberation Sans + JetBrains Mono",
+      desc: "Hormigón/papel diurno, esquinas 0px, sombra dura y rojo señal.",
+      preview: "assets/themes/brutalist-func.png"
     },
     {
-      id: "high-contrast-a11y",
-      name: "Acceso Total AAA",
-      ratio: "21.0:1 AAA",
-      layout: "Dock inferior · OLED · Cero movimiento",
-      font: "DejaVu Sans Bold",
-      desc: "Negro puro, foco amarillo #FFE600, sin blur y apto daltonismo.",
-      preview: "assets/themes/high-contrast-a11y.png"
+      id: "solarpunk-bio",
+      name: "Solarpunk",
+      ratio: "13.6:1 AAA",
+      layout: "Claro botánico · Arcos/hoja · Cápsula",
+      font: "Liberation Serif + Noto Sans",
+      desc: "Invernadero luminoso salvia, esmeralda orgánico y ámbar solar.",
+      preview: "assets/themes/solarpunk-bio.png"
     },
     {
-      id: "broadcast-kinetic",
-      name: "Broadcast Kinetic",
-      ratio: "18.9:1 AAA",
-      layout: "Rail derecho · 16:9 · Sombra sólida",
+      id: "cyberpunk-net",
+      name: "Cyberpunk 2099",
+      ratio: "20.0:1 AAA",
+      layout: "HUD biselado · Scanlines · Rail SYS",
       font: "Montserrat + JetBrains Mono",
-      desc: "Canal cultural con esquinas 4px, zócalos limpios y lectura rápida.",
-      preview: "assets/themes/broadcast-kinetic.png"
+      desc: "Vacío neón, cortes diagonales 45°, cian/magenta/amarillo tóxico.",
+      preview: "assets/themes/cyberpunk-net.png"
+    },
+    {
+      id: "retro-hifi-80s",
+      name: "Hi-Fi 80s Fósforo",
+      ratio: "13.3:1 AAA",
+      layout: "Chasis aluminio · VFD · VU Meter",
+      font: "JetBrains Mono",
+      desc: "Estéreo 80s con nogal, teclas biseladas y fósforo verde/ámbar.",
+      preview: "assets/themes/retro-hifi-80s.png"
     }
   ];
+
+  // Multi-tier thumbnail resolution helper:
+  // "thumb" -> low-res fast load (w185 / 180px)
+  // "card"  -> medium card-res (w342 / 340px)
+  // "hd"    -> high-res detail/wide/music stage (w780 / 600px)
+  // "hero"  -> full-res hero banner (w1280 / 1280x720 / portada)
+  function rewriteImgTier(rawUrl, tier) {
+    if (!rawUrl) return "";
+    let u = String(rawUrl).trim();
+    if (u.startsWith("assets/") || u.startsWith("data:")) return u;
+    if (u.includes("image.tmdb.org/t/p/")) {
+      const sz = tier === "thumb" ? "w185" : tier === "card" ? "w342" : tier === "hd" ? "w780" : "w1280";
+      return u.replace(/\/t\/p\/(?:w\d+|original)\//, `/t/p/${sz}/`);
+    }
+    if (u.includes("images.pluto.tv/")) {
+      const base = u.split("?")[0];
+      if (tier === "thumb") return `${base}?w=180&h=260&fit=fill&fm=jpg&q=70`;
+      if (tier === "card") return `${base}?w=340&h=490&fit=fill&fm=jpg&q=78`;
+      if (tier === "hd") return `${base}?w=720&h=720&fit=fill&fm=jpg&q=85`;
+      return `${base}?w=1280&h=720&fit=fill&fm=jpg&q=86`;
+    }
+    if (u.includes("mzstatic.com/image/thumb/")) {
+      const sz = tier === "thumb" ? "150x150bb" : tier === "card" ? "400x400bb" : tier === "hd" ? "600x600bb" : "1000x1000bb";
+      return u.replace(/\/\d+x\d+bb(\.\w+)$/, `/${sz}$1`);
+    }
+    if (u.includes("doramasyt.com/thumbs/")) {
+      if (tier === "hero" || tier === "hd") return u.replace("/thumbs/imagen/", "/thumbs/portada/");
+      return u.replace("/thumbs/portada/", "/thumbs/imagen/");
+    }
+    return u;
+  }
+
+  function pickImgUrl(item, tier = "card") {
+    if (!item) return "";
+    if (tier === "thumb") return rewriteImgTier(item.thumb || item.poster || item.cover || "", "thumb");
+    if (tier === "hero") return rewriteImgTier(item.backdrop || item.posterHd || item.poster || item.cover || "", "hero");
+    if (tier === "hd") return rewriteImgTier(item.posterHd || item.backdrop || item.poster || item.cover || "", "hd");
+    return rewriteImgTier(item.poster || item.cover || item.backdrop || "", "card");
+  }
+
+  function imgFallbackUrl(item) {
+    return safeUrl((item && (item.poster || item.cover || item.thumb)) || "");
+  }
+
+  function imgFallbackAttr(item) {
+    const fb = imgFallbackUrl(item);
+    if (!fb) return `onerror="this.remove()"`;
+    return `data-fb="${esc(fb)}" onerror="if(this.dataset.fb && this.src!==this.dataset.fb){var f=this.dataset.fb;this.dataset.fb='';this.src=f;}else{this.remove();}"`;
+  }
+
+  function buildDemoHub(tab) {
+    const demoItems = [
+      { id: "demo-1", src: "demo", srcLabel: "Showcase", type: "movie", title: "Horizonte Cero", year: "2026", meta: "Ciencia Ficción · Dual HD · Sub ES", desc: "Modo vista previa web: cambia entre los 6 sistemas de interfaz diseñados en FigCraft. Conecta tu Worker en Perfil → Servidor para streaming en vivo.", poster: "assets/themes/obsidian-glass.png", backdrop: "assets/themes/obsidian-glass.png" },
+      { id: "demo-2", src: "demo", srcLabel: "Showcase", type: "series", title: "La casa de la marea lenta", year: "2026", meta: "Minimal Pure · Drama · 2.39:1", desc: "Sin cajas ni ruido visual: imagen limpia, tipografía serena y espacio para el contenido.", poster: "assets/themes/minimal-media.png", backdrop: "assets/themes/minimal-media.png" },
+      { id: "demo-3", src: "demo", srcLabel: "Showcase", type: "movie", title: "Estación Concreto", year: "2026", meta: "Brutalista · Documental · HD", desc: "Grilla estricta de alto contraste en papel/hormigón y acentos rojo señal.", poster: "assets/themes/brutalist-func.png", backdrop: "assets/themes/brutalist-func.png" },
+      { id: "demo-4", src: "demo", srcLabel: "Showcase", type: "series", title: "Ciudad de los Invernaderos", year: "2026", meta: "Solarpunk · Serie · T1", desc: "Arquitectura botánica, luz solar, arcos orgánicos y lectura descansada.", poster: "assets/themes/solarpunk-bio.png", backdrop: "assets/themes/solarpunk-bio.png" },
+      { id: "demo-5", src: "demo", srcLabel: "Showcase", type: "series", title: "Protocolo Neón 2099", year: "2026", meta: "Cyberpunk · Sci-Fi · Sub CC", desc: "Cortes diagonales, scanlines sutiles y neón cian/magenta de alto contraste.", poster: "assets/themes/cyberpunk-net.png", backdrop: "assets/themes/cyberpunk-net.png" },
+      { id: "demo-6", src: "demo", srcLabel: "Showcase", type: "music", title: "Noche de Fósforo Verde", year: "1984", meta: "Hi-Fi 80s · Stereo Deck", desc: "Displays VFD de vidrio negro, vúmetros LED y controles físicos de aluminio.", poster: "assets/themes/retro-hifi-80s.png", backdrop: "assets/themes/retro-hifi-80s.png" }
+    ];
+    return {
+      ok: true,
+      demo: true,
+      hero: demoItems,
+      shelves: [
+        { title: "Estrenos Showcase (conecta tu servidor en Perfil)", items: demoItems.slice(0, 4) },
+        { title: "Vista previa de los 6 sistemas UI (" + tab + ")", items: demoItems.slice(1, 5) },
+        { title: "Colección destacada", items: demoItems.slice(2, 6) }
+      ]
+    };
+  }
 
   // Apply optional custom backend override saved from Settings (useful for public sanitized APK/web)
   try {
@@ -90,6 +169,11 @@
 
   function getSavedThemeId() {
     try {
+      const qUi = new URLSearchParams(window.location.search).get("ui") || "";
+      if (qUi && UI_THEMES.some((t) => t.id === qUi)) {
+        try { localStorage.setItem(UI_THEME_KEY, qUi); } catch { /* ignore */ }
+        return qUi;
+      }
       const id = localStorage.getItem(UI_THEME_KEY) || "";
       if (UI_THEMES.some((t) => t.id === id)) return id;
     } catch { /* ignore */ }
@@ -104,10 +188,11 @@
     if (tc) {
       tc.setAttribute(
         "content",
-        meta.id === "high-contrast-a11y" ? "#000000"
-          : meta.id === "nordic-studio" ? "#0b1220"
-          : meta.id === "cinema-editorial" ? "#0c0e12"
-          : meta.id === "broadcast-kinetic" ? "#080a14"
+        meta.id === "brutalist-func" ? "#edeae2"
+          : meta.id === "solarpunk-bio" ? "#edf5ea"
+          : meta.id === "minimal-media" ? "#101012"
+          : meta.id === "cyberpunk-net" ? "#04020a"
+          : meta.id === "retro-hifi-80s" ? "#1b1d1f"
           : "#0d0c0a"
       );
     }
@@ -513,7 +598,10 @@
         srcLabel: it.srcLabel || it.src || "",
         title: it.title || "",
         type: it.type || "movie",
+        thumb: it.thumb || "",
         poster: it.poster || "",
+        posterHd: it.posterHd || "",
+        backdrop: it.backdrop || "",
         desc: it.desc || "",
         year: it.year || "",
         resolveUrl: it.resolveUrl || "",
@@ -539,7 +627,10 @@
       type: it.type || "movie",
       title: it.title || "Sin título",
       epTitle: it.epTitle || "",
+      thumb: it.thumb || "",
       poster: it.poster || "",
+      posterHd: it.posterHd || "",
+      backdrop: it.backdrop || "",
       desc: it.desc || "",
       year: it.year || "",
       resolveUrl: it.resolveUrl || "",
@@ -1599,7 +1690,8 @@
   // ---------- Card Builders ----------
   function buildMediaCard(item, opts = {}) {
     const badge = getBadgeInfo(item);
-    const poster = safeUrl(item.poster || item.cover);
+    const tier = opts.large ? "hd" : (opts.tiny ? "thumb" : "card");
+    const poster = pickImgUrl(item, tier);
     const cls = opts.compact ? "mediaCard compact focusable" : opts.square ? "mediaCard square focusable" : "mediaCard focusable";
     const srcTag = item.srcLabel || item.src || (item.badge || "");
     const btn = document.createElement("button");
@@ -1607,7 +1699,7 @@
     btn.type = "button";
     btn.innerHTML = `
       <div class="cardFallback">${esc((item.title || "E").slice(0, 18))}</div>
-      ${poster ? `<img class="poster" src="${esc(poster)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      ${poster ? `<img class="poster" src="${esc(poster)}" alt="" loading="lazy" decoding="async" ${imgFallbackAttr(item)}>` : ""}
       <div class="cardTopBadges">
         ${srcTag ? `<span class="badgeTag source">${esc(srcTag)}</span>` : `<span></span>`}
         ${badge ? `<span class="badgeTag ${badge.cls}">${esc(badge.label)}</span>` : ""}
@@ -1635,6 +1727,9 @@
 
   // ---------- Views: HOME / TV ----------
   async function loadHubTab(tab) {
+    if (!isConfigured()) {
+      return buildDemoHub(tab);
+    }
     if (state.hubCache[tab] && Date.now() - state.hubCache[tab].ts < 120000) {
       return state.hubCache[tab].data;
     }
@@ -1693,7 +1788,7 @@
           b.type = "button";
           b.className = "wideCard focusable";
           b.innerHTML = `
-            ${it.poster ? `<img class="bgArt" src="${esc(it.poster)}" alt="" onerror="this.remove()">` : ""}
+            ${pickImgUrl(it, "hd") ? `<img class="bgArt" src="${esc(pickImgUrl(it, "hd"))}" alt="" loading="lazy" decoding="async" ${imgFallbackAttr(it)}>` : ""}
             <div class="wideCardContent">
               <div>
                 <div class="wideCardTitle">${esc(it.title || "")}</div>
@@ -1722,7 +1817,7 @@
             row.type = "button";
             row.className = "cwItem focusable";
             row.innerHTML = `
-              <img class="cwThumb" src="${esc(h.poster || "assets/bg_obsidian.jpg")}" alt="" onerror="this.src='assets/bg_obsidian.jpg'">
+              <img class="cwThumb" src="${esc(pickImgUrl(h, "thumb") || "assets/bg_obsidian.jpg")}" alt="" loading="lazy" decoding="async" onerror="this.src='assets/bg_obsidian.jpg'">
               <div class="cwMeta">
                 <div class="cwTitle">${esc(h.title || "")}</div>
                 <div class="cwSub">${esc(h.epTitle || fmtTime(h.posSec))} · ${esc(bi.label)}</div>
@@ -1825,7 +1920,7 @@
     const hero = document.createElement("div");
     hero.className = "heroBanner";
     hero.innerHTML = `
-      ${it.poster ? `<img class="heroBg" src="${esc(it.poster)}" alt="" onerror="this.remove()">` : ""}
+      ${pickImgUrl(it, "hero") ? `<img class="heroBg" src="${esc(pickImgUrl(it, "hero"))}" alt="" decoding="async" ${imgFallbackAttr(it)}>` : ""}
       <div class="heroContent">
         <div class="heroTop">
           <span class="badgeTag">Destacado</span>
@@ -1959,6 +2054,11 @@
   // ---------- Open Media Detail / Play ----------
   async function openMediaItem(item) {
     if (!item) return;
+    if (item.src === "demo") {
+      switchModule("settings");
+      showToast("Conecta tu Worker en Perfil → Servidor para reproducir contenido real");
+      return;
+    }
     if (item.type === "playlist") {
       await openPlaylist(item);
       return;
@@ -2132,7 +2232,7 @@
 
     panel.innerHTML = `
       <div class="detailHero">
-        <img class="detailPoster" src="${esc(item.poster || item.cover || "assets/bg_obsidian.jpg")}" alt="" onerror="this.src='assets/bg_obsidian.jpg'">
+        <img class="detailPoster" src="${esc(pickImgUrl(item, "hd") || "assets/bg_obsidian.jpg")}" alt="" decoding="async" onerror="this.src='assets/bg_obsidian.jpg'">
         <div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             ${item.srcLabel || item.src ? `<span class="badgeTag source">${esc(item.srcLabel || item.src)}</span>` : ""}
@@ -2407,6 +2507,17 @@
     }
 
     renderLoading(`Cargando EclipseMusic (${tab})...`);
+    if (!isConfigured()) {
+      const demo = buildDemoHub("music");
+      area.innerHTML = `<div class="emptyState"><strong>EclipseMusic · Vista previa web</strong><span>Conecta tu Worker en Perfil → Servidor para escuchar MusicMP3, radios y letras sincronizadas.</span></div>`;
+      const row = document.createElement("div");
+      row.className = "mediaGrid";
+      row.style.marginTop = "18px";
+      demo.hero.forEach((it) => row.appendChild(buildMediaCard(it, { square: true, onClick: () => switchModule("settings") })));
+      area.appendChild(row);
+      renderFilterBar([]);
+      return;
+    }
     try {
       const data = await apiJson(`/music/hub?tab=${encodeURIComponent(tab)}`, { timeout: 20000 });
       area.innerHTML = "";
@@ -2420,7 +2531,7 @@
         banner.style.height = "215px";
         banner.style.marginBottom = "18px";
         banner.innerHTML = `
-          ${h.poster ? `<img class="heroBg" src="${esc(h.poster)}" alt="" onerror="this.remove()">` : ""}
+          ${pickImgUrl(h, "hero") ? `<img class="heroBg" src="${esc(pickImgUrl(h, "hero"))}" alt="" decoding="async" ${imgFallbackAttr(h)}>` : ""}
           <div class="heroContent">
             <div class="heroTop"><span class="badgeTag source">${esc(h.srcLabel || "MUSICMP3")}</span></div>
             <div>
@@ -2746,15 +2857,16 @@
         }
       });
     }
-    const poster = item.poster || "assets/bg_obsidian.jpg";
-    $("#mmPoster").src = poster;
+    const thumbPoster = pickImgUrl(item, "thumb") || "assets/bg_obsidian.jpg";
+    const hdPoster = pickImgUrl(item, "hd") || "assets/bg_obsidian.jpg";
+    $("#mmPoster").src = thumbPoster;
     $("#mmTitle").textContent = item.title || "Sin título";
     $("#mmArtist").textContent = item.artist || item.srcLabel || "EclipseMusic";
-    $("#msPoster").src = poster;
+    $("#msPoster").src = hdPoster;
     $("#msTitle").textContent = item.title || "Sin título";
     $("#msArtist").textContent = item.artist || item.srcLabel || "EclipseMusic";
     $("#msSourceBadge").textContent = state.musicIsLive ? "RADIO EN VIVO" : (item.srcLabel || "ECLIPSEMUSIC");
-    $("#musicBackdrop").style.backgroundImage = `url("${poster}")`;
+    $("#musicBackdrop").style.backgroundImage = `url("${hdPoster}")`;
     $("#msProgressWrap").classList.toggle("hidden", state.musicIsLive);
     $("#msLiveTag").classList.toggle("hidden", !state.musicIsLive);
     $("#miniMusic").classList.remove("hidden");
@@ -3165,7 +3277,7 @@
       </div>
       <div class="glassBox themePickerSection">
         <div class="boxHead">
-          <h3>Estilos de Interfaz (5 Sistemas FigCraft · WCAG AAA)</h3>
+          <h3>Estilos de Interfaz (6 Sistemas FigCraft · WCAG AA/AAA)</h3>
           <span>Cambio instantáneo · todos los dispositivos</span>
         </div>
         <div class="themePickerGrid">${themeCardsHtml}</div>
