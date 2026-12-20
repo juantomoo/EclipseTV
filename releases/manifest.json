@@ -22,17 +22,17 @@
       "features": ["unified-shell", "dpad-nav", "history-dedup", "resume", "watching-watched", "cloud-profile", "iptv-live", "music", "arcade"]
     },
     "android-tv": {
-      "version": "0.2.4-android-tv",
+      "version": "0.2.5-android-tv",
       "status": "active-local-apk",
       "path": "targets/android-tv",
-      "artifact": "EclipseTV-android-tv-v0.2.4.apk",
+      "artifact": "EclipseTV-android-tv-v0.2.5.apk",
       "minSdk": 26,
       "targetSdk": 30,
       "abis": ["armeabi-v7a", "universal"],
       "player": "WebView (Chromium 159) + HLS.js + Native KeyBridge",
       "supportsHttps": true,
       "supportsLeanbackBanner": true,
-      "features": ["unified-shell", "row-matrix-dpad", "unified-filters", "music-all-18-genres-dropdown", "musicmp3-album-artist-fix", "fast-track0-retry", "idempotent-lyrics", "arcade-single-button-momentum", "arcade-autorun-b", "arcade-minimal-remote-keys", "msdos-embed", "atari-javatari-fix", "live-latam-cable-local", "search-modal-after-nav", "series-seasons-tabs", "instant-music-stage", "synced-lyrics-top-layer", "custom-subs-overlay", "remote-kv-logs", "cloud-profile"]
+      "features": ["unified-shell", "row-matrix-dpad", "unified-filters", "doramas-kr-jp-tab", "doramasyt-source", "opensubtitles-v3-auto", "multi-audio-drawer-resume", "subtitle-sync-size", "music-all-18-genres-dropdown", "musicmp3-album-artist-fix", "fast-track0-retry", "idempotent-lyrics", "arcade-single-button-momentum", "arcade-autorun-b", "arcade-minimal-remote-keys", "msdos-embed", "atari-javatari-fix", "live-latam-cable-local", "search-modal-after-nav", "series-seasons-tabs", "instant-music-stage", "synced-lyrics-top-layer", "custom-subs-overlay", "remote-kv-logs", "cloud-profile"]
     },
     "samsung-orsay": {
       "version": "2.0.4-legacy",

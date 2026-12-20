@@ -34,14 +34,16 @@
       { id: "home", label: "Inicio" },
       { id: "movies", label: "Películas" },
       { id: "series", label: "Series" },
+      { id: "doramas", label: "Doramas" },
       { id: "anime", label: "Anime" },
-      { id: "docs", label: "Documentales" }
+      { id: "docs", label: "Docs" }
     ],
     tv: [
       { id: "movies", label: "Películas" },
       { id: "series", label: "Series" },
+      { id: "doramas", label: "Doramas" },
       { id: "anime", label: "Anime" },
-      { id: "docs", label: "Documentales" },
+      { id: "docs", label: "Docs" },
       { id: "sources", label: "Fuentes" }
     ],
     live: [],
@@ -100,6 +102,10 @@
     playerSubs: [],
     playerSubIdx: -1,
     playerSubCues: [],
+    playerSubOffsetSec: 0,
+    playerSubSize: "normal",
+    playerSubsLoading: false,
+    playerSubMeta: "",
     playerAudioIdx: -1,
     playerAspect: "contain",
     playerSpeed: 1,
@@ -1058,8 +1064,8 @@
   }
 
   const SEARCH_CHIPS = {
-    home: ["Fundación", "Dune", "Silo", "Matrix", "Severance", "Cosmos"],
-    tv: ["Fundación", "Batman", "Interstellar", "Breaking Bad", "Dragon Ball", "Naturaleza"],
+    home: ["Fundación", "El juego del calamar", "Alice in Borderland", "Goblin", "Dune", "Silo"],
+    tv: ["Goblin", "Alice in Borderland", "Moving", "Fundación", "Breaking Bad", "Dragon Ball"],
     live: ["Daria", "CSI", "Caracol", "Noticias", "HBO", "Deportes", "South Park"],
     music: ["Soda Stereo", "Queen", "Daft Punk", "Pink Floyd", "Salsa", "Lo-Fi", "Jazz"],
     arcade: ["Mario", "Pac-Man", "Space Invaders", "Pitfall", "Tetris", "Doom"]
@@ -1252,7 +1258,8 @@
     if (mod === "home" || mod === "tv") {
       return [
         { key: "genre", label: "Género", options: [
-          ["", "Todos"], ["accion", "Acción"], ["drama", "Drama"], ["sci-fi", "Sci-Fi"],
+          ["", "Todos"], ["accion", "Acción"], ["drama", "Drama"], ["k-drama", "K-Drama (Corea)"],
+          ["j-drama", "J-Drama (Japón)"], ["dorama", "Doramas Asia"], ["sci-fi", "Sci-Fi"],
           ["comedia", "Comedia"], ["thriller", "Thriller"], ["terror", "Terror"],
           ["fantasia", "Fantasía"], ["aventura", "Aventura"], ["animacion", "Animación"],
           ["crimen", "Crimen"], ["misterio", "Misterio"], ["documental", "Documental"], ["romance", "Romance"]
@@ -1929,7 +1936,7 @@
       const qList = [];
       if (Array.isArray(res.alts)) {
         res.alts.forEach((a) => {
-          if (a && a.url) qList.push({ url: a.url, q: a.q || "HD" });
+          if (a && a.url) qList.push({ url: a.url, q: a.q || "HD", lang: a.lang || "", kind: a.kind || "" });
         });
       }
       if (res.playUrl && !qList.some((x) => x.url === res.playUrl)) {
@@ -1960,20 +1967,35 @@
       if (Array.isArray(data.seasons) && data.seasons.length) {
         seasons = data.seasons
           .filter((se) => se && Array.isArray(se.episodes) && se.episodes.length)
-          .map((se, sIdx) => ({
-            name: se.name || `Temporada ${sIdx + 1}`,
-            episodes: se.episodes.map((ep, eIdx) => Object.assign({}, merged, ep, {
-              title: merged.title,
-              epTitle: ep.title || `Episodio ${eIdx + 1}`,
-              seasonName: se.name || `Temporada ${sIdx + 1}`,
-              type: "episode",
-              poster: ep.poster || merged.poster || ""
-            }))
-          }));
+          .map((se, sIdx) => {
+            const sNumM = /(\d+)/.exec(String(se.name || ""));
+            const sNum = sNumM && /temp|season/i.test(String(se.name || "")) ? parseInt(sNumM[1], 10) : (sIdx + 1);
+            return {
+              name: se.name || `Temporada ${sIdx + 1}`,
+              episodes: se.episodes.map((ep, eIdx) => {
+                const epT = ep.title || `Episodio ${eIdx + 1}`;
+                const m1 = /(\d{1,2})\s*[xX]\s*(\d{1,3})/.exec(epT);
+                const m2 = /(?:episodio|cap[ií]tulo|ep\.?)\s*(\d{1,4})/i.exec(epT);
+                return Object.assign({}, merged, ep, {
+                  title: merged.title,
+                  seriesTitle: merged.title,
+                  epTitle: epT,
+                  seasonName: se.name || `Temporada ${sIdx + 1}`,
+                  seasonNum: ep.seasonNum || (m1 ? parseInt(m1[1], 10) : sNum),
+                  epNum: typeof ep.epNum === "number" ? ep.epNum : (m1 ? parseInt(m1[2], 10) : (m2 ? parseInt(m2[1], 10) : (eIdx + 1))),
+                  type: "episode",
+                  poster: ep.poster || merged.poster || ""
+                });
+              })
+            };
+          });
       } else if (Array.isArray(data.episodes) && data.episodes.length) {
         const flat = data.episodes.map((ep, eIdx) => Object.assign({}, merged, ep, {
           title: merged.title,
+          seriesTitle: merged.title,
           epTitle: ep.title || `Episodio ${eIdx + 1}`,
+          seasonNum: ep.seasonNum || 1,
+          epNum: typeof ep.epNum === "number" ? ep.epNum : (eIdx + 1),
           type: "episode",
           poster: ep.poster || merged.poster || ""
         }));
@@ -3218,31 +3240,66 @@
         openPlayerDrawer("settings", state.playerDrawerOpenerId, "mute");
       }));
 
-      if (state.playerQueue.length > 1) {
-        d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Fuente / Calidad</div>`);
-        state.playerQueue.forEach((q, i) => {
-          d.appendChild(makeItem(`q_${i}`, `<span>${esc(q.q || `Opción ${i + 1}`)}</span><span>${i === state.playerQIdx ? "✓" : ""}</span>`, i === state.playerQIdx, () => {
-            state.playerQIdx = i;
-            loadVideoSource(q.url, state.playerItem.videoType);
-            openPlayerDrawer("settings", state.playerDrawerOpenerId, `q_${i}`);
-          }));
+      const isAudioOpt = (q) => q && (q.kind === "audio" || /\b(latino|dual|castellano|espa[nñ]ol|sub|vose|ingl|orig|corea|japon|audio)\b/i.test(`${q.lang || ""} ${q.q || ""}`));
+      const audioQueue = state.playerQueue.map((q, i) => ({ q, i })).filter((x) => isAudioOpt(x.q));
+      const mirrorQueue = state.playerQueue.map((q, i) => ({ q, i })).filter((x) => !isAudioOpt(x.q));
+      const switchQueueOpt = (i, fKey) => {
+        const resumeAt = (isFinite(video.currentTime) && video.currentTime > 3) ? video.currentTime : 0;
+        state.playerQIdx = i;
+        state.playerPendingSeek = resumeAt;
+        const chosen = state.playerQueue[i];
+        $("#playerSubtitle").textContent = [state.playerItem.epTitle || "", chosen ? chosen.q : ""].filter(Boolean).join(" · ");
+        loadVideoSource(chosen.url, state.playerItem.videoType);
+        openPlayerDrawer("settings", state.playerDrawerOpenerId, fKey);
+      };
+
+      const hasNativeAud = Boolean(video.audioTracks && video.audioTracks.length > 1);
+      const hasHlsAud = Boolean(state.hls && Array.isArray(state.hls.audioTracks) && state.hls.audioTracks.length > 1);
+      if (hasHlsAud || hasNativeAud || audioQueue.length > 0) {
+        d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Pista de Audio / Idioma</div>`);
+        if (hasHlsAud) {
+          state.hls.audioTracks.forEach((tr, i) => {
+            const active = state.hls.audioTrack === i;
+            d.appendChild(makeItem(`aud_${i}`, `<span>${esc(tr.name || tr.lang || `Audio ${i + 1}`)}</span><span>${active ? "✓" : ""}</span>`, active, () => {
+              state.hls.audioTrack = i;
+              openPlayerDrawer("settings", state.playerDrawerOpenerId, `aud_${i}`);
+            }));
+          });
+        } else if (hasNativeAud) {
+          for (let i = 0; i < video.audioTracks.length; i++) {
+            const tr = video.audioTracks[i];
+            const active = Boolean(tr.enabled);
+            d.appendChild(makeItem(`naud_${i}`, `<span>${esc(tr.label || tr.language || `Audio ${i + 1}`)}</span><span>${active ? "✓" : ""}</span>`, active, () => {
+              for (let j = 0; j < video.audioTracks.length; j++) video.audioTracks[j].enabled = (j === i);
+              openPlayerDrawer("settings", state.playerDrawerOpenerId, `naud_${i}`);
+            }));
+          }
+        }
+        if (audioQueue.length > 0) {
+          audioQueue.forEach(({ q, i }) => {
+            d.appendChild(makeItem(`q_${i}`, `<span>${esc(q.q || q.lang || `Idioma ${i + 1}`)}</span><span>${i === state.playerQIdx ? "✓" : ""}</span>`, i === state.playerQIdx, () => switchQueueOpt(i, `q_${i}`)));
+          });
+        }
+      }
+
+      if (mirrorQueue.length > 1 || (mirrorQueue.length === 1 && state.playerQueue.length > 1)) {
+        d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Calidad / Servidor</div>`);
+        mirrorQueue.forEach(({ q, i }) => {
+          d.appendChild(makeItem(`q_${i}`, `<span>${esc(q.q || `Opción ${i + 1}`)}</span><span>${i === state.playerQIdx ? "✓" : ""}</span>`, i === state.playerQIdx, () => switchQueueOpt(i, `q_${i}`)));
         });
       }
 
-      if (state.hls && Array.isArray(state.hls.audioTracks) && state.hls.audioTracks.length > 1) {
-        d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Pista de Audio</div>`);
-        state.hls.audioTracks.forEach((tr, i) => {
-          const active = state.hls.audioTrack === i;
-          d.appendChild(makeItem(`aud_${i}`, `<span>${esc(tr.name || tr.lang || `Audio ${i + 1}`)}</span><span>${active ? "✓" : ""}</span>`, active, () => {
-            state.hls.audioTrack = i;
-            openPlayerDrawer("settings", state.playerDrawerOpenerId, `aud_${i}`);
-          }));
-        });
-      }
-
-      const extSubs = state.playerSubs || [];
-      if (extSubs.length) {
-        d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">Subtítulos</div>`);
+      if (!state.playerIsLive) {
+        const extSubs = state.playerSubs || [];
+        const subHead = state.playerSubsLoading
+          ? "Subtítulos (CC) · Buscando..."
+          : extSubs.length
+            ? `Subtítulos (CC) · ${extSubs.length} opciones`
+            : "Subtítulos (CC)";
+        d.insertAdjacentHTML("beforeend", `<div class="drawerSectionTitle">${esc(subHead)}</div>`);
+        if (state.playerSubMeta) {
+          d.insertAdjacentHTML("beforeend", `<div style="font-size:11px;color:var(--text-muted);padding:0 4px 6px;">${esc(state.playerSubMeta)}</div>`);
+        }
         d.appendChild(makeItem("sub_off", `<span>Desactivados</span><span>${state.playerSubIdx === -1 ? "✓" : ""}</span>`, state.playerSubIdx === -1, () => {
           state.playerSubIdx = -1;
           state.playerSubCues = [];
@@ -3250,11 +3307,44 @@
           openPlayerDrawer("settings", state.playerDrawerOpenerId, "sub_off");
         }));
         extSubs.forEach((s, i) => {
-          d.appendChild(makeItem(`sub_${i}`, `<span>${esc(s.label || `Sub ${i + 1}`)}</span><span>${state.playerSubIdx === i ? "✓" : ""}</span>`, state.playerSubIdx === i, () => {
+          const srcHint = s.source ? ` <small style="opacity:.6">· ${esc(s.source)}</small>` : "";
+          d.appendChild(makeItem(`sub_${i}`, `<span>${esc(s.label || `Sub ${i + 1}`)}${srcHint}</span><span>${state.playerSubIdx === i ? "✓" : ""}</span>`, state.playerSubIdx === i, () => {
             selectSubtitleTrack(i);
             openPlayerDrawer("settings", state.playerDrawerOpenerId, `sub_${i}`);
           }));
         });
+        d.appendChild(makeItem("sub_search", `<span>${state.playerSubsLoading ? "Buscando en OpenSubtitles..." : "↻ Buscar subtítulos online"}</span><span>CC</span>`, false, () => {
+          autoFetchExternalSubs(state.playerItem, true);
+        }));
+        if (extSubs.length || state.playerSubIdx >= 0) {
+          const offRow = document.createElement("div");
+          offRow.className = "drawerInlineRow";
+          const mkMini = (k, lbl, act, fn) => {
+            const mb = makeItem(k, `<span>${lbl}</span>`, act, fn);
+            offRow.appendChild(mb);
+          };
+          mkMini("sub_m", "Sync -0.5s", false, () => {
+            state.playerSubOffsetSec = Math.round((state.playerSubOffsetSec - 0.5) * 10) / 10;
+            showToast(`Sincronía CC: ${state.playerSubOffsetSec > 0 ? "+" : ""}${state.playerSubOffsetSec}s`);
+            openPlayerDrawer("settings", state.playerDrawerOpenerId, "sub_m");
+          });
+          mkMini("sub_0", `${state.playerSubOffsetSec > 0 ? "+" : ""}${state.playerSubOffsetSec}s`, state.playerSubOffsetSec === 0, () => {
+            state.playerSubOffsetSec = 0;
+            showToast("Sincronía CC: 0s");
+            openPlayerDrawer("settings", state.playerDrawerOpenerId, "sub_0");
+          });
+          mkMini("sub_p", "Sync +0.5s", false, () => {
+            state.playerSubOffsetSec = Math.round((state.playerSubOffsetSec + 0.5) * 10) / 10;
+            showToast(`Sincronía CC: ${state.playerSubOffsetSec > 0 ? "+" : ""}${state.playerSubOffsetSec}s`);
+            openPlayerDrawer("settings", state.playerDrawerOpenerId, "sub_p");
+          });
+          d.appendChild(offRow);
+          d.appendChild(makeItem("sub_sz", `<span>Tamaño de subtítulos</span><strong>${state.playerSubSize === "large" ? "Grande" : "Normal"}</strong>`, state.playerSubSize === "large", () => {
+            state.playerSubSize = state.playerSubSize === "large" ? "normal" : "large";
+            $("#playerSubOverlay").classList.toggle("large", state.playerSubSize === "large");
+            openPlayerDrawer("settings", state.playerDrawerOpenerId, "sub_sz");
+          }));
+        }
       }
 
       if (!state.playerIsLive) {
@@ -3288,6 +3378,62 @@
     }
   }
 
+  function updateSettingsBtnBadge() {
+    const lbl = $("#plSettingsLbl");
+    if (!lbl) return;
+    const n = (state.playerSubs || []).length;
+    lbl.textContent = (!state.playerIsLive && n > 0) ? `Audio / CC (${n})` : "Audio / CC";
+  }
+
+  async function autoFetchExternalSubs(item, manual = false) {
+    if (!item || state.playerIsLive || state.playerSubsLoading) return;
+    const rawTitle = item.seriesTitle || item.title || "";
+    if (!rawTitle) return;
+    const isEp = item.type === "episode" || Boolean(item.epTitle) || (state.playerEps && state.playerEps.length > 0);
+    const tp = isEp ? "series" : "movie";
+    const sNum = Number(item.seasonNum || 0) || 0;
+    const eNum = Number(item.epNum || 0) || 0;
+    const epT = item.epTitle || "";
+    const qs = `/api/subs-search?q=${encodeURIComponent(rawTitle)}&type=${encodeURIComponent(tp)}&epTitle=${encodeURIComponent(epT)}${sNum ? `&season=${sNum}` : ""}${eNum ? `&ep=${eNum}` : ""}${item.imdbId ? `&imdb=${encodeURIComponent(item.imdbId)}` : ""}`;
+    state.playerSubsLoading = true;
+    if (manual && state.playerDrawerOpen && state.playerDrawerMode === "settings") {
+      openPlayerDrawer("settings", state.playerDrawerOpenerId, "sub_search");
+    }
+    try {
+      const data = await apiJson(qs, { timeout: 12000 });
+      // Ignore stale response if player switched or closed
+      if (!state.playerOpen || state.playerItem !== item) return;
+      const incoming = Array.isArray(data && data.subs) ? data.subs : [];
+      let added = 0;
+      incoming.forEach((s) => {
+        if (s && s.url && !state.playerSubs.some((x) => x.url === s.url)) {
+          state.playerSubs.push(s);
+          added++;
+        }
+      });
+      if (data && data.matchedName) {
+        const epTag = data.type === "series" && data.season && data.ep ? ` · T${data.season}E${data.ep}` : "";
+        state.playerSubMeta = `${data.matchedName}${epTag} (${data.imdb || "OS"})`;
+      } else if (manual) {
+        state.playerSubMeta = "Sin coincidencias en OpenSubtitles";
+      }
+      updateSettingsBtnBadge();
+      if (manual) {
+        showToast(added > 0 ? `${added} subtítulos agregados` : incoming.length ? "Subtítulos ya listados" : "No se hallaron subtítulos para este título");
+      }
+    } catch (err) {
+      sendDebugLog("SUB_SEARCH_ERR", `${rawTitle}: ${err.message}`);
+      if (manual) showToast("Error buscando subtítulos");
+    } finally {
+      if (state.playerItem === item || !state.playerOpen) {
+        state.playerSubsLoading = false;
+      }
+      if (state.playerOpen && state.playerDrawerOpen && state.playerDrawerMode === "settings") {
+        openPlayerDrawer("settings", state.playerDrawerOpenerId, "sub_search");
+      }
+    }
+  }
+
   async function selectSubtitleTrack(idx) {
     const s = (state.playerSubs || [])[idx];
     if (!s || !s.url) return;
@@ -3295,9 +3441,13 @@
     state.playerSubCues = [];
     try {
       const data = await fetchJsonDirect(s.url, { timeout: 12000 });
-      if (Array.isArray(data.cues)) {
+      if (Array.isArray(data.cues) && data.cues.length) {
         state.playerSubCues = data.cues;
-        showToast(`Subtítulos: ${s.label || "Activo"} (${data.cues.length} líneas)`);
+        if (s.lang === "es" && data.detectedLang === "pt") {
+          showToast(`Aviso: "${s.label}" parece estar en portugués. Prueba otra opción Español.`, 4500);
+        } else {
+          showToast(`Subtítulos: ${s.label || "Activo"} (${data.cues.length} líneas)`);
+        }
       } else {
         showToast("Subtítulo sin líneas compatibles");
       }
@@ -3315,10 +3465,11 @@
       el.classList.add("hidden");
       return;
     }
-    const ms = curSec * 1000;
+    const ms = (curSec + (state.playerSubOffsetSec || 0)) * 1000;
     const active = cues.find((c) => ms >= c.s && ms <= c.e);
     if (active && active.t) {
       el.textContent = active.t.replace(/\s*\|\s*/g, "\n");
+      el.classList.toggle("large", state.playerSubSize === "large");
       el.classList.remove("hidden");
     } else {
       el.classList.add("hidden");
@@ -3345,10 +3496,14 @@
     state.playerItem = item;
     state.playerQueue = queue;
     state.playerQIdx = 0;
-    state.playerSubs = subs || [];
+    state.playerSubs = Array.isArray(subs) ? subs.slice() : [];
     state.playerSubIdx = -1;
     state.playerSubCues = [];
+    state.playerSubOffsetSec = 0;
+    state.playerSubsLoading = false;
+    state.playerSubMeta = "";
     $("#playerSubOverlay").classList.add("hidden");
+    updateSettingsBtnBadge();
     state.playerEps = epList || [];
     state.playerEpIdx = epIdx;
     state.playerSpeed = 1;
@@ -3384,6 +3539,9 @@
 
     loadVideoSource(queue[0].url, item.videoType);
     showPlayerHud(state.playerIsLive ? "plGuideBtn" : "plPlayBtn");
+    if (!state.playerIsLive) {
+      autoFetchExternalSubs(item, false);
+    }
   }
 
   function loadVideoSource(url, videoType) {
