@@ -31,7 +31,7 @@
   const PROF_MODE_KEY = "eclipsetv_profile_mode";
   const UI_THEME_KEY = "eclipsetv_ui_theme";
   const CUSTOM_CFG_KEY = "eclipsetv_custom_backend";
-  const ART_CACHE_KEY = "eclipsetv_art_cache_v1";
+  const ART_CACHE_KEY = "eclipsetv_art_cache_v2";
 
   // Persistent HD Music Artwork Cache (replaces 70x70px MusicMP3/GoldenMP3 covers with 400px/1000px Apple/Deezer art)
   let artCache = {};
@@ -110,13 +110,19 @@
           if (r.ok) {
             const d = await r.json();
             const list = Array.isArray(d.results) ? d.results : [];
-            const tLow = cleanT.toLowerCase();
-            const aLow = cleanA.toLowerCase();
+            const normArt = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+            const tNorm = normArt(cleanT);
+            const aNorm = normArt(cleanA && cleanA.toLowerCase() !== "musicmp3" ? cleanA : "");
+            const artistOk = (an) => !aNorm || an === aNorm || an.includes(aNorm) || aNorm.includes(an);
+            const titleOk = (cn) => !tNorm || cn === tNorm || cn.includes(tNorm) || tNorm.includes(cn);
             const best = list.find((x) => {
-              const cn = String(x.collectionName || "").toLowerCase();
-              const an = String(x.artistName || "").toLowerCase();
-              return tLow && cn.includes(tLow.split(" ")[0]) && (!aLow || an.includes(aLow.split(" ")[0]));
-            }) || list[0];
+              const cn = normArt(x.collectionName);
+              const an = normArt(x.artistName);
+              return artistOk(an) && titleOk(cn);
+            }) || list.find((x) => {
+              const an = normArt(x.artistName);
+              return aNorm.length >= 2 && artistOk(an);
+            }) || null;
             if (best && best.artworkUrl100) {
               const base = String(best.artworkUrl100);
               out = {
