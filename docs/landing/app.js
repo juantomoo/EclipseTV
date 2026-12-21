@@ -5,6 +5,17 @@
   const REPO = "juantomoo/EclipseTV";
   const FALLBACK_RELEASES = [
     {
+      tag_name: "v0.2.8-android-tv",
+      name: "EclipseTV v0.2.8-android-tv (Perfiles Cifrados + 1 Worker/Perfil + Música HD)",
+      published_at: "2026-12-20",
+      body: "Inicio de sesión por correo cifrado (AES-256-GCM + HMAC-SHA256), 1 Worker dedicado por perfil con cuota diaria justa, ahorro de escrituras KV (throttle 60s) y carátulas de música en HD (iTunes/Deezer 400–1000px).",
+      html_url: `https://github.com/${REPO}/releases/tag/v0.2.8-android-tv`,
+      assets: [
+        { name: "EclipseTV-android-tv-v0.2.8-public.apk", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.8-android-tv/EclipseTV-android-tv-v0.2.8-public.apk` },
+        { name: "EclipseTV-web-modern-v0.3.1.zip", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.8-android-tv/EclipseTV-web-modern-v0.3.1.zip` }
+      ]
+    },
+    {
       tag_name: "v0.2.7-android-tv",
       name: "EclipseTV v0.2.7-android-tv (6 UIs FigCraft + Multi-res + Web 1-Clic)",
       published_at: "2026-12-20",

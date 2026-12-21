@@ -2,8 +2,9 @@
 // Copia este archivo como config.local.js (ignorado en .gitignore).
 window.ECLIPSE_CONFIG = {
   appName: "EclipseTV",
-  version: "0.3.0-web",
+  version: "0.3.1-web",
   target: "web-modern",
+  authUrl: "",
   hubUrl: "https://your-eclipse-hub.example.workers.dev",
   iptvRelayUrl: "https://your-eclipse-iptv-relay.example.workers.dev",
   accessKey: "change-me",

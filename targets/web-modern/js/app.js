@@ -8,8 +8,9 @@
   const CFG = Object.assign(
     {
       appName: "EclipseTV",
-      version: "0.3.0-web",
+      version: "0.3.1-web",
       target: "web-modern",
+      authUrl: "",
       hubUrl: "",
       iptvRelayUrl: "",
       accessKey: "",
@@ -30,6 +31,158 @@
   const PROF_MODE_KEY = "eclipsetv_profile_mode";
   const UI_THEME_KEY = "eclipsetv_ui_theme";
   const CUSTOM_CFG_KEY = "eclipsetv_custom_backend";
+  const ART_CACHE_KEY = "eclipsetv_art_cache_v1";
+
+  // Persistent HD Music Artwork Cache (replaces 70x70px MusicMP3/GoldenMP3 covers with 400px/1000px Apple/Deezer art)
+  let artCache = {};
+  try {
+    const rawArt = localStorage.getItem(ART_CACHE_KEY);
+    if (rawArt) artCache = JSON.parse(rawArt) || {};
+  } catch { artCache = {}; }
+  let artCacheTimer = null;
+  function saveArtCacheSoon() {
+    clearTimeout(artCacheTimer);
+    artCacheTimer = setTimeout(() => {
+      try {
+        const keys = Object.keys(artCache);
+        if (keys.length > 360) {
+          keys.slice(0, keys.length - 300).forEach((k) => delete artCache[k]);
+        }
+        localStorage.setItem(ART_CACHE_KEY, JSON.stringify(artCache));
+      } catch { /* ignore */ }
+    }, 800);
+  }
+
+  function isMusicArtLowRes(item) {
+    if (!item) return false;
+    const src = String(item.src || "").toLowerCase();
+    const p = String(item.poster || item.cover || "").toLowerCase();
+    if (p.includes("mzstatic.com") || p.includes("dzcdn.net") || p.includes("image.tmdb.org")) return false;
+    return src === "musicmp3" || src === "goldenmp3" || p.includes("musicmp3") || p.includes("goldenmp3");
+  }
+
+  function musicArtCacheKey(item) {
+    const a = String(item.artist || "").replace(/\([^)]*\)/g, "").trim().toLowerCase();
+    const t = String(item.album || item.title || "").replace(/\([^)]*\)|\[[^\]]*\]/g, "").trim().toLowerCase();
+    const k = `${a}|${t}`.slice(0, 96);
+    return k === "|" ? "" : k;
+  }
+
+  function pickTierFromArtObj(art, tier) {
+    if (!art || typeof art !== "object") return "";
+    if (tier === "thumb") return art.thumb || art.card || art.hd || "";
+    if (tier === "hero" || tier === "hd") return art.hd || art.card || art.thumb || "";
+    return art.card || art.hd || art.thumb || "";
+  }
+
+  const artInflight = new Map();
+  let artQueue = [];
+  let artActive = 0;
+  function runArtQueue() {
+    while (artActive < 3 && artQueue.length) {
+      const job = artQueue.shift();
+      artActive++;
+      job().finally(() => {
+        artActive--;
+        runArtQueue();
+      });
+    }
+  }
+
+  async function resolveHdMusicArt(item) {
+    const key = musicArtCacheKey(item);
+    if (!key) return null;
+    if (artCache[key] && (artCache[key].hd || artCache[key].miss)) {
+      return artCache[key].miss ? null : artCache[key];
+    }
+    if (artInflight.has(key)) return artInflight.get(key);
+
+    const p = new Promise((resolve) => {
+      artQueue.push(async () => {
+        const cleanA = String(item.artist || "").replace(/\([^)]*\)/g, "").trim();
+        const cleanT = String(item.album || item.title || "").replace(/\([^)]*\)|\[[^\]]*\]/g, "").trim();
+        const term = [cleanA && cleanA.toLowerCase() !== "musicmp3" ? cleanA : "", cleanT].filter(Boolean).join(" ").trim();
+        if (!term) { resolve(null); return; }
+        let out = null;
+        // 1) Direct iTunes Search API (official CORS *, zero Worker quota spent!)
+        try {
+          const r = await fetch(`https://itunes.apple.com/search?entity=album&limit=4&term=${encodeURIComponent(term)}`);
+          if (r.ok) {
+            const d = await r.json();
+            const list = Array.isArray(d.results) ? d.results : [];
+            const tLow = cleanT.toLowerCase();
+            const aLow = cleanA.toLowerCase();
+            const best = list.find((x) => {
+              const cn = String(x.collectionName || "").toLowerCase();
+              const an = String(x.artistName || "").toLowerCase();
+              return tLow && cn.includes(tLow.split(" ")[0]) && (!aLow || an.includes(aLow.split(" ")[0]));
+            }) || list[0];
+            if (best && best.artworkUrl100) {
+              const base = String(best.artworkUrl100);
+              out = {
+                thumb: base.replace(/100x100bb/i, "180x180bb"),
+                card: base.replace(/100x100bb/i, "400x400bb"),
+                hd: base.replace(/100x100bb/i, "1000x1000bb"),
+                source: "itunes"
+              };
+            }
+          }
+        } catch { /* fallback to Worker /music/art */ }
+
+        // 2) Fallback to Worker /music/art (iTunes + Deezer 1000x1000, Edge-cached 7 days)
+        if (!out && isConfigured()) {
+          try {
+            const r2 = await apiJson(`/music/art?artist=${encodeURIComponent(cleanA)}&album=${encodeURIComponent(cleanT)}`, { timeout: 8000 });
+            if (r2 && r2.ok && r2.hd) {
+              out = { thumb: r2.thumb || r2.card, card: r2.card || r2.hd, hd: r2.hd, source: r2.source || "worker" };
+            }
+          } catch { /* ignore */ }
+        }
+
+        if (out && out.hd) {
+          artCache[key] = out;
+          saveArtCacheSoon();
+          resolve(out);
+        } else {
+          artCache[key] = { miss: 1, ts: Date.now() };
+          saveArtCacheSoon();
+          resolve(null);
+        }
+      });
+      runArtQueue();
+    });
+    artInflight.set(key, p);
+    p.finally(() => artInflight.delete(key));
+    return p;
+  }
+
+  function hydrateHdMusicArt(imgEl, item, tier = "card", alsoBgEl = null) {
+    if (!imgEl || !item || !isMusicArtLowRes(item)) return;
+    const key = musicArtCacheKey(item);
+    const cached = key && artCache[key];
+    if (cached && cached.hd) {
+      const url = pickTierFromArtObj(cached, tier);
+      if (url) {
+        imgEl.src = url;
+        if (alsoBgEl) alsoBgEl.style.backgroundImage = `url("${url}")`;
+      }
+      return;
+    }
+    resolveHdMusicArt(item).then((art) => {
+      if (!art) return;
+      const url = pickTierFromArtObj(art, tier);
+      if (!url) return;
+      if (document.contains(imgEl)) imgEl.src = url;
+      if (alsoBgEl && document.contains(alsoBgEl)) alsoBgEl.style.backgroundImage = `url("${url}")`;
+    });
+  }
+
+  function maskEmail(email) {
+    const parts = String(email || "").split("@");
+    if (parts.length !== 2) return "";
+    const local = parts[0];
+    return `${local.slice(0, Math.min(2, local.length))}***@${parts[1]}`;
+  }
 
   const UI_THEMES = [
     {
@@ -158,12 +311,16 @@
     };
   }
 
-  // Apply optional custom backend override saved from Settings (useful for public sanitized APK/web)
+  // Apply optional profile/backend override saved from Settings (encrypted-email login or custom Worker)
   try {
     const savedBackend = JSON.parse(localStorage.getItem(CUSTOM_CFG_KEY) || "null");
     if (savedBackend && typeof savedBackend === "object") {
       if (savedBackend.hubUrl) CFG.hubUrl = String(savedBackend.hubUrl).trim();
       if (savedBackend.accessKey) CFG.accessKey = String(savedBackend.accessKey).trim();
+      if (savedBackend.profileId) CFG.profileId = String(savedBackend.profileId).trim();
+      if (savedBackend.profileLabel) CFG.profileLabel = String(savedBackend.profileLabel).trim();
+      if (savedBackend.emailMasked) CFG.emailMasked = String(savedBackend.emailMasked).trim();
+      if (savedBackend.dailyLimit) CFG.dailyLimit = Number(savedBackend.dailyLimit) || 0;
     }
   } catch { /* ignore */ }
 
@@ -258,6 +415,7 @@
     profileMode: CFG.profileModeDefault || "auto",
     profileIp: "",
     profileScope: "",
+    quotaInfo: null,
     uiTheme: "obsidian-glass",
     syncStatus: "LISTO",
     searchModalOpen: false,
@@ -455,8 +613,8 @@
   }
 
   function updateProfileHeader() {
-    $("#profileName").textContent = CFG.appName;
-    const modeLabel = state.profileMode.toUpperCase();
+    $("#profileName").textContent = CFG.profileLabel || CFG.appName;
+    const modeLabel = CFG.profileId ? `PERFIL` : state.profileMode.toUpperCase();
     $("#profileSub").textContent = `${CFG.version} · ${modeLabel}`;
   }
 
@@ -695,11 +853,16 @@
   }
 
   let pushTimer = null;
-  function pushProfileCloud() {
+  let lastCloudPushTs = 0;
+  function pushProfileCloud(force = false) {
     if (!isConfigured()) return;
+    const now = Date.now();
+    // Throttle automatic background KV writes to max once every 60s (protects 1,000 KV writes/day free tier)
+    if (!force && now - lastCloudPushTs < 60000) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(async () => {
       try {
+        lastCloudPushTs = Date.now();
         const q = `/api/profile?dev=${encodeURIComponent(state.deviceId)}&hasLocal=1&mode=${encodeURIComponent(state.profileMode)}`;
         await apiJson(q, {
           method: "POST",
@@ -714,7 +877,19 @@
       } catch {
         setSyncBadge("PENDIENTE", "busy");
       }
-    }, 900);
+    }, force ? 200 : 1200);
+  }
+
+  async function refreshQuotaInfo() {
+    if (!isConfigured()) return null;
+    try {
+      const r = await apiJson("/api/quota", { timeout: 6000 });
+      if (r && r.ok) {
+        state.quotaInfo = r;
+        return r;
+      }
+    } catch { /* ignore */ }
+    return null;
   }
 
   // ---------- Spatial D-Pad Navigation & Media Mutual Exclusion ----------
@@ -1714,6 +1889,10 @@
       </div>
     `;
     btn.addEventListener("click", () => opts.onClick ? opts.onClick(item) : openMediaItem(item));
+    const posterImg = btn.querySelector("img.poster");
+    if (posterImg && isMusicArtLowRes(item)) {
+      hydrateHdMusicArt(posterImg, item, tier);
+    }
     return btn;
   }
 
@@ -2544,6 +2723,8 @@
           </div>
         `;
         banner.querySelector("#musHeroPlay").addEventListener("click", () => h.type === "playlist" ? openPlaylist(h) : playMusicItem(h, data.hero, 0, true));
+        const mhImg = banner.querySelector("img.heroBg");
+        if (mhImg && isMusicArtLowRes(h)) hydrateHdMusicArt(mhImg, h, "hero");
         area.appendChild(banner);
       }
       let totalShown = 0;
@@ -2867,6 +3048,10 @@
     $("#msArtist").textContent = item.artist || item.srcLabel || "EclipseMusic";
     $("#msSourceBadge").textContent = state.musicIsLive ? "RADIO EN VIVO" : (item.srcLabel || "ECLIPSEMUSIC");
     $("#musicBackdrop").style.backgroundImage = `url("${hdPoster}")`;
+    if (isMusicArtLowRes(item)) {
+      hydrateHdMusicArt($("#mmPoster"), item, "thumb");
+      hydrateHdMusicArt($("#msPoster"), item, "hd", $("#musicBackdrop"));
+    }
     $("#msProgressWrap").classList.toggle("hidden", state.musicIsLive);
     $("#msLiveTag").classList.toggle("hidden", !state.musicIsLive);
     $("#miniMusic").classList.remove("hidden");
@@ -3222,6 +3407,11 @@
     const area = $("#contentArea");
     const hlsOk = Boolean(window.Hls && window.Hls.isSupported());
     const activeTheme = state.uiTheme || getSavedThemeId();
+    const qInfo = state.quotaInfo;
+    const quotaText = qInfo && qInfo.dailyLimit
+      ? `${qInfo.usedToday.toLocaleString()} / ${qInfo.dailyLimit.toLocaleString()} reqs hoy`
+      : (CFG.dailyLimit ? `Límite ${Number(CFG.dailyLimit).toLocaleString()} reqs/día` : "Sin límite por perfil");
+    const hasAuthGateway = Boolean(CFG.authUrl && !CFG.authUrl.includes("example.workers.dev"));
     const themeCardsHtml = UI_THEMES.map((t) => {
       const act = t.id === activeTheme;
       return `
@@ -3242,16 +3432,23 @@
     area.innerHTML = `
       <div class="settingsGrid">
         <div class="glassBox">
-          <div class="boxHead"><h3>Perfil y Sincronización</h3><span>${esc(state.syncStatus)}</span></div>
+          <div class="boxHead"><h3>Acceso por Correo y Perfil</h3><span>${esc(state.syncStatus)}</span></div>
+          <div class="kvRow"><span>Perfil activo</span><strong>${esc(CFG.profileLabel ? `${CFG.profileLabel}${CFG.emailMasked ? ` (${CFG.emailMasked})` : ""}` : "Invitado / Local")}</strong></div>
+          <div class="kvRow"><span>Cuota Worker hoy</span><strong id="stQuotaVal">${esc(quotaText)}</strong></div>
           <div class="kvRow"><span>Modo de perfil</span><strong>${esc(state.profileMode.toUpperCase())}${state.profileScope ? ` (${esc(state.profileScope)})` : ""}</strong></div>
-          <div class="kvRow"><span>ID de dispositivo</span><strong>${esc(state.deviceId)}</strong></div>
-          <div class="kvRow"><span>IP detectada (KV)</span><strong>${esc(state.profileIp || "—")}</strong></div>
           <div class="kvRow"><span>Historial / Favoritos</span><strong>${state.store.history.length} / ${state.store.favorites.length}</strong></div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
-            <button class="pillBtn sm focusable" id="stCycleMode">Cambiar Modo</button>
-            <button class="pillBtn primary sm focusable" id="stSyncNow">Sincronizar Nube</button>
+          <div class="cfgFormRow">
+            <label for="stLoginEmail">Ingresa tu correo autorizado (correos cifrados en AES-256-GCM)</label>
+            <input id="stLoginEmail" class="focusable" type="email" autocomplete="email" placeholder="nombre@gmail.com">
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <button class="pillBtn primary sm focusable" id="stEmailLogin">${CFG.profileId ? "Cambiar Perfil" : "Iniciar Sesión"}</button>
+            ${CFG.profileId ? `<button class="pillBtn sm danger focusable" id="stEmailLogout">Cerrar Sesión</button>` : ""}
+            <button class="pillBtn sm focusable" id="stSyncNow">Sincronizar</button>
+            <button class="pillBtn sm focusable" id="stCycleMode">Modo: ${esc(state.profileMode.toUpperCase())}</button>
             <button class="pillBtn sm danger focusable" id="stClearHist">Limpiar Historial</button>
           </div>
+          ${!hasAuthGateway ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:10px;">Nota: define <code>authUrl</code> en <code>config.local.js</code> o usa tu servidor propio a la derecha.</div>` : ""}
         </div>
         <div class="glassBox">
           <div class="boxHead"><h3>Diagnóstico y Servidor</h3><span>${esc(CFG.target)}</span></div>
@@ -3259,18 +3456,18 @@
           <div class="kvRow"><span>Interfaz activa</span><strong>${esc((UI_THEMES.find((t) => t.id === activeTheme) || UI_THEMES[0]).name)}</strong></div>
           <div class="kvRow"><span>Resolución viewport</span><strong>${window.innerWidth}×${window.innerHeight}</strong></div>
           <div class="kvRow"><span>HLS.js (MSE)</span><strong>${hlsOk ? "Disponible" : "Fallback nativo"}</strong></div>
-          <div class="kvRow"><span>Backend configurado</span><strong>${isConfigured() ? "Activo" : "Pendiente"}</strong></div>
+          <div class="kvRow"><span>Worker dedicado</span><strong>${isConfigured() ? "Conectado" : "Pendiente"}</strong></div>
           <div class="kvRow"><span>Catálogo IPTV</span><strong>${state.iptvCatalog.reduce((a, c) => a + (c.channels?.length || 0), 0)} canales</strong></div>
           <div class="cfgFormRow">
-            <label for="stHubUrl">URL Worker (opcional · se guarda solo en este dispositivo)</label>
+            <label for="stHubUrl">Servidor manual (avanzado / opcional)</label>
             <input id="stHubUrl" class="focusable" type="url" placeholder="https://tu-worker.workers.dev" value="${esc(CFG.hubUrl && !CFG.hubUrl.includes("example.workers.dev") ? CFG.hubUrl : "")}">
           </div>
           <div class="cfgFormRow">
-            <label for="stHubKey">Clave de acceso</label>
+            <label for="stHubKey">Clave manual</label>
             <input id="stHubKey" class="focusable" type="password" placeholder="clave-de-acceso" value="${esc(CFG.accessKey && CFG.accessKey !== "change-me" ? CFG.accessKey : "")}">
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-            <button class="pillBtn primary sm focusable" id="stSaveBackend">Guardar Servidor</button>
+            <button class="pillBtn sm focusable" id="stSaveBackend">Guardar Manual</button>
             <button class="pillBtn sm ghost focusable" id="stResetBackend">Restablecer</button>
           </div>
         </div>
@@ -3292,6 +3489,67 @@
         showToast(`UI aplicada: ${chosen.name} (${chosen.ratio})`);
       });
     });
+    area.querySelector("#stEmailLogin").addEventListener("click", async () => {
+      const email = (area.querySelector("#stLoginEmail").value || "").trim().toLowerCase();
+      if (!email || !email.includes("@")) { showToast("Ingresa un correo electrónico válido"); return; }
+      const authEndpoint = (CFG.authUrl || (isConfigured() ? `${CFG.hubUrl.replace(/\/+$/, "")}/api/auth/login` : "")).trim();
+      if (!authEndpoint) { showToast("Falta configurar authUrl del servidor"); return; }
+      const btn = area.querySelector("#stEmailLogin");
+      btn.textContent = "Verificando...";
+      btn.disabled = true;
+      try {
+        const resp = await fetch(authEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok || !data.profile) {
+          throw new Error(data.error || `HTTP ${resp.status}`);
+        }
+        const prof = data.profile;
+        const masked = maskEmail(email);
+        const saved = {
+          hubUrl: String(prof.workerUrl || "").replace(/\/+$/, ""),
+          accessKey: String(prof.accessKey || ""),
+          profileId: String(prof.id || ""),
+          profileLabel: String(prof.label || prof.id || ""),
+          dailyLimit: Number(prof.dailyLimit) || 0,
+          emailMasked: masked
+        };
+        try { localStorage.setItem(CUSTOM_CFG_KEY, JSON.stringify(saved)); } catch { /* ignore */ }
+        Object.assign(CFG, saved);
+        state.hubCache = {};
+        state.quotaInfo = null;
+        updateProfileHeader();
+        showToast(`Bienvenido/a, ${saved.profileLabel} — Worker dedicado activo`);
+        await pullProfileCloud();
+        await refreshQuotaInfo();
+        renderSettingsView();
+      } catch (err) {
+        showToast(err.message || "No se pudo validar el correo");
+        btn.textContent = "Iniciar Sesión";
+        btn.disabled = false;
+      }
+    });
+    const logoutBtn = area.querySelector("#stEmailLogout");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        try { localStorage.removeItem(CUSTOM_CFG_KEY); } catch { /* ignore */ }
+        const base = window.ECLIPSE_CONFIG || {};
+        CFG.hubUrl = base.hubUrl || "";
+        CFG.accessKey = base.accessKey || "";
+        CFG.profileId = "";
+        CFG.profileLabel = "";
+        CFG.emailMasked = "";
+        CFG.dailyLimit = 0;
+        state.hubCache = {};
+        state.quotaInfo = null;
+        updateProfileHeader();
+        showToast("Sesión cerrada en este dispositivo");
+        renderSettingsView();
+      });
+    }
     area.querySelector("#stSaveBackend").addEventListener("click", () => {
       const u = (area.querySelector("#stHubUrl").value || "").trim().replace(/\/+$/, "");
       const k = (area.querySelector("#stHubKey").value || "").trim();
@@ -3309,7 +3567,13 @@
       const base = window.ECLIPSE_CONFIG || {};
       CFG.hubUrl = base.hubUrl || "";
       CFG.accessKey = base.accessKey || "";
+      CFG.profileId = "";
+      CFG.profileLabel = "";
+      CFG.emailMasked = "";
+      CFG.dailyLimit = 0;
       state.hubCache = {};
+      state.quotaInfo = null;
+      updateProfileHeader();
       showToast("Servidor restablecido a configuración base");
       renderSettingsView();
     });
@@ -3323,16 +3587,25 @@
     });
     area.querySelector("#stSyncNow").addEventListener("click", async () => {
       await pullProfileCloud();
-      pushProfileCloud();
+      pushProfileCloud(true);
+      await refreshQuotaInfo();
       renderSettingsView();
     });
     area.querySelector("#stClearHist").addEventListener("click", () => {
       state.store.history = [];
       saveLocalStore();
-      pushProfileCloud();
+      pushProfileCloud(true);
       renderSettingsView();
       showToast("Historial borrado");
     });
+    if (isConfigured()) {
+      refreshQuotaInfo().then((q) => {
+        const el = area.querySelector("#stQuotaVal");
+        if (el && q && q.dailyLimit) {
+          el.textContent = `${q.usedToday.toLocaleString()} / ${q.dailyLimit.toLocaleString()} reqs hoy`;
+        }
+      });
+    }
   }
 
   function renderCurrentView() {
@@ -3935,6 +4208,10 @@
     });
     video.addEventListener("pause", () => {
       $("#plPlayBtn").textContent = "Reproducir";
+      if (!state.playerIsLive && state.playerItem && video.currentTime > 5) {
+        upsertHistory(state.playerItem, video.currentTime, video.duration || 0, null);
+        pushProfileCloud(true);
+      }
       if (state.playerOpen) showPlayerHud();
     });
     video.addEventListener("waiting", () => showPlayerStatus("Buffering..."));
@@ -3969,7 +4246,7 @@
     video.addEventListener("ended", () => {
       if (!state.playerIsLive && state.playerItem) {
         upsertHistory(state.playerItem, video.duration || 100, video.duration || 100, true);
-        pushProfileCloud();
+        pushProfileCloud(true);
         if (hasNextEp()) {
           showNextEpBanner();
         } else {
