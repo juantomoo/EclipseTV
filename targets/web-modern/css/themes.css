@@ -183,11 +183,12 @@ html[data-ui-theme="minimal-media"] #topBar {
   border-bottom: none;
   background: #101012;
 }
+html[data-ui-theme="minimal-media"] .filterBar { padding: 4px 42px 10px; }
 html[data-ui-theme="minimal-media"] .tabPill,
 html[data-ui-theme="minimal-media"] .searchTrigger,
 html[data-ui-theme="minimal-media"] .profilePill,
 html[data-ui-theme="minimal-media"] .statusPill,
-html[data-ui-theme="minimal-media"] .filterBtn {
+html[data-ui-theme="minimal-media"] .filterPill {
   border: none;
   background: transparent;
   border-radius: 0;
@@ -195,6 +196,8 @@ html[data-ui-theme="minimal-media"] .filterBtn {
   box-shadow: none;
   padding-inline: 8px;
 }
+html[data-ui-theme="minimal-media"] .filterPill.active { color: #f3f1ec; border-bottom: 1.5px solid #f3f1ec; }
+html[data-ui-theme="minimal-media"] .filterPill.clear { color: #fda4af; }
 html[data-ui-theme="minimal-media"] .tabPill.active { color: #f3f1ec; border-bottom: 1.5px solid #f3f1ec; background: transparent; }
 html[data-ui-theme="minimal-media"] .avatarDot { display: none; }
 html[data-ui-theme="minimal-media"] #contentArea { padding: 10px 42px 54px; }
@@ -405,18 +408,24 @@ html[data-ui-theme="brutalist-func"] .dockBtn.active svg { filter: brightness(10
 
 html[data-ui-theme="brutalist-func"] #glassShell { background: #edeae2; border: none; box-shadow: none; }
 html[data-ui-theme="brutalist-func"] #topBar { background: #f7f5ef; border-bottom: 3px solid #0d0d0d; padding: 8px 20px; }
+html[data-ui-theme="brutalist-func"] .filterBar { padding: 8px 20px; background: #edeae2; border-bottom: 2px solid #0d0d0d; }
 html[data-ui-theme="brutalist-func"] .tabPill,
 html[data-ui-theme="brutalist-func"] .searchTrigger,
 html[data-ui-theme="brutalist-func"] .profilePill,
 html[data-ui-theme="brutalist-func"] .statusPill,
-html[data-ui-theme="brutalist-func"] .filterBtn {
+html[data-ui-theme="brutalist-func"] .filterPill {
   border: 2px solid #0d0d0d;
-  background: #edeae2;
+  background: #f7f5ef;
   color: #0d0d0d;
   font-weight: 800;
   text-transform: uppercase;
   font-size: 11px;
 }
+html[data-ui-theme="brutalist-func"] .filterPill strong { color: #d92000; }
+html[data-ui-theme="brutalist-func"] .filterPill.active { background: #0d0d0d; color: #edeae2; }
+html[data-ui-theme="brutalist-func"] .filterPill.active strong { color: #ff6b4a; }
+html[data-ui-theme="brutalist-func"] .filterPill.clear { background: #d92000; color: #edeae2; border-color: #0d0d0d; }
+html[data-ui-theme="brutalist-func"] .filterCount { color: #0d0d0d; font-weight: 800; }
 html[data-ui-theme="brutalist-func"] .searchTrigger img { filter: brightness(0); }
 html[data-ui-theme="brutalist-func"] .tabPill.active { background: #0d0d0d; color: #edeae2; }
 html[data-ui-theme="brutalist-func"] .statusPill { background: #0d0d0d; color: #edeae2; }
@@ -608,14 +617,20 @@ html[data-ui-theme="solarpunk-bio"] #glassShell {
   backdrop-filter: none;
 }
 html[data-ui-theme="solarpunk-bio"] #topBar { border-bottom: 1px solid #c5dcc6; }
+html[data-ui-theme="solarpunk-bio"] .filterBar { padding: 8px 20px; }
 html[data-ui-theme="solarpunk-bio"] .tabPill,
 html[data-ui-theme="solarpunk-bio"] .searchTrigger,
 html[data-ui-theme="solarpunk-bio"] .profilePill,
-html[data-ui-theme="solarpunk-bio"] .filterBtn {
+html[data-ui-theme="solarpunk-bio"] .filterPill {
   background: #f9fcf7;
   border: 1.5px solid #a9c7ad;
   color: #122b1e;
 }
+html[data-ui-theme="solarpunk-bio"] .filterPill strong { color: #156a3b; }
+html[data-ui-theme="solarpunk-bio"] .filterPill.active { background: #156a3b; color: #f9fcf7; border-color: #156a3b; }
+html[data-ui-theme="solarpunk-bio"] .filterPill.active strong { color: #fde68a; }
+html[data-ui-theme="solarpunk-bio"] .filterPill.clear { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
+html[data-ui-theme="solarpunk-bio"] .filterCount { color: #3d5e4b; }
 html[data-ui-theme="solarpunk-bio"] .searchTrigger img { filter: brightness(0.2); }
 html[data-ui-theme="solarpunk-bio"] .tabPill.active { background: #156a3b; color: #f9fcf7; border-color: #156a3b; }
 html[data-ui-theme="solarpunk-bio"] .statusPill { background: #d6efe0; color: #0f4c29; border: 1px solid #72b68b; }
@@ -778,11 +793,14 @@ html[data-ui-theme="cyberpunk-net"] .tabPill,
 html[data-ui-theme="cyberpunk-net"] .searchTrigger,
 html[data-ui-theme="cyberpunk-net"] .pillBtn,
 html[data-ui-theme="cyberpunk-net"] .statusPill,
-html[data-ui-theme="cyberpunk-net"] .badgeTag {
+html[data-ui-theme="cyberpunk-net"] .badgeTag,
+html[data-ui-theme="cyberpunk-net"] .filterPill {
   border-radius: 0;
   font-family: var(--font-mono);
   text-transform: uppercase;
 }
+html[data-ui-theme="cyberpunk-net"] .filterPill { background: #0b0618; border-color: rgba(0, 240, 255, 0.45); color: #9be7f2; }
+html[data-ui-theme="cyberpunk-net"] .filterPill.active { background: #ff1f8f; color: #04020a; border-color: #00f0ff; }
 html[data-ui-theme="cyberpunk-net"] .tabPill.active { background: #00f0ff; color: #04020a; border-color: #00f0ff; font-weight: 800; }
 html[data-ui-theme="cyberpunk-net"] .statusPill { background: #ff1f8f; color: #04020a; border-color: #ff1f8f; font-weight: 800; }
 html[data-ui-theme="cyberpunk-net"] .heroBanner {
@@ -956,7 +974,8 @@ html[data-ui-theme="retro-hifi-80s"] #topBar {
 }
 html[data-ui-theme="retro-hifi-80s"] .tabPill,
 html[data-ui-theme="retro-hifi-80s"] .searchTrigger,
-html[data-ui-theme="retro-hifi-80s"] .profilePill {
+html[data-ui-theme="retro-hifi-80s"] .profilePill,
+html[data-ui-theme="retro-hifi-80s"] .filterPill {
   background: #030b06;
   border: 1.5px solid #2b4433;
   border-radius: 2px;
@@ -964,6 +983,8 @@ html[data-ui-theme="retro-hifi-80s"] .profilePill {
   font-size: 11px;
   text-transform: uppercase;
 }
+html[data-ui-theme="retro-hifi-80s"] .filterPill.active { color: #4dff88; border-color: #4dff88; }
+html[data-ui-theme="retro-hifi-80s"] .filterPill strong { color: #ffaa2b; }
 html[data-ui-theme="retro-hifi-80s"] .tabPill.active {
   color: #4dff88;
   border-color: #4dff88;
