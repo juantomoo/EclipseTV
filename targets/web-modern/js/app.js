@@ -8,9 +8,9 @@
   const CFG = Object.assign(
     {
       appName: "EclipseTV",
-      version: "0.3.1-web",
+      version: "0.3.2-web",
       target: "web-modern",
-      authUrl: "",
+      authUrl: "https://eclipsetv.pages.dev/api/auth/login",
       hubUrl: "",
       iptvRelayUrl: "",
       accessKey: "",
@@ -3498,7 +3498,7 @@
     area.querySelector("#stEmailLogin").addEventListener("click", async () => {
       const email = (area.querySelector("#stLoginEmail").value || "").trim().toLowerCase();
       if (!email || !email.includes("@")) { showToast("Ingresa un correo electrónico válido"); return; }
-      const authEndpoint = (CFG.authUrl || (isConfigured() ? `${CFG.hubUrl.replace(/\/+$/, "")}/api/auth/login` : "")).trim();
+      const authEndpoint = (CFG.authUrl || (isConfigured() ? `${CFG.hubUrl.replace(/\/+$/, "")}/api/auth/login` : "https://eclipsetv.pages.dev/api/auth/login")).trim();
       if (!authEndpoint) { showToast("Falta configurar authUrl del servidor"); return; }
       const btn = area.querySelector("#stEmailLogin");
       btn.textContent = "Verificando...";

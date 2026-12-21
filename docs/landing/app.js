@@ -5,6 +5,17 @@
   const REPO = "juantomoo/EclipseTV";
   const FALLBACK_RELEASES = [
     {
+      tag_name: "v0.2.9-android-tv",
+      name: "EclipseTV v0.2.9-android-tv (Login cifrado listo desde APK público)",
+      published_at: "2026-12-20",
+      body: "Proxy Cloudflare Pages Function en /api/auth/login (secreto AUTH_GATEWAY_URL) y authUrl por defecto en config.example.js para que el APK público y la versión web inicien sesión solo con el correo autorizado, sin exponer URLs de Workers.",
+      html_url: `https://github.com/${REPO}/releases/tag/v0.2.9-android-tv`,
+      assets: [
+        { name: "EclipseTV-android-tv-v0.2.9-public.apk", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.9-android-tv/EclipseTV-android-tv-v0.2.9-public.apk` },
+        { name: "EclipseTV-web-modern-v0.3.2.zip", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.9-android-tv/EclipseTV-web-modern-v0.3.2.zip` }
+      ]
+    },
+    {
       tag_name: "v0.2.8-android-tv",
       name: "EclipseTV v0.2.8-android-tv (Perfiles Cifrados + 1 Worker/Perfil + Música HD)",
       published_at: "2026-12-20",
