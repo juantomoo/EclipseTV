@@ -8,7 +8,7 @@
   const CFG = Object.assign(
     {
       appName: "EclipseTV",
-      version: "0.3.2-web",
+      version: "0.3.3-web",
       target: "web-modern",
       authUrl: "https://eclipsetv.pages.dev/api/auth/login",
       hubUrl: "",
@@ -32,6 +32,34 @@
   const UI_THEME_KEY = "eclipsetv_ui_theme";
   const CUSTOM_CFG_KEY = "eclipsetv_custom_backend";
   const ART_CACHE_KEY = "eclipsetv_art_cache_v2";
+  const IPTV_CACHE_KEY = "eclipsetv_iptv_cache_v1";
+  const IPTV_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+
+  function loadCachedIptvCatalog() {
+    if (Array.isArray(window.ECLIPSE_IPTV_CATALOG) && window.ECLIPSE_IPTV_CATALOG.length) {
+      return window.ECLIPSE_IPTV_CATALOG;
+    }
+    try {
+      const raw = localStorage.getItem(IPTV_CACHE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.categories) && parsed.categories.length) {
+        if (!parsed.ts || (Date.now() - parsed.ts < IPTV_CACHE_TTL_MS)) {
+          return parsed.categories;
+        }
+      }
+    } catch { /* ignore */ }
+    return [];
+  }
+
+  function normalizeStreamUrl(u) {
+    if (!u) return "";
+    let s = String(u).trim();
+    if (CFG.target !== "samsung-orsay" && /^http:\/\/[^/]+\.workers\.dev\//i.test(s)) {
+      s = s.replace(/^http:\/\//i, "https://");
+    }
+    return s;
+  }
 
   // Persistent HD Music Artwork Cache (replaces 70x70px MusicMP3/GoldenMP3 covers with 400px/1000px Apple/Deezer art)
   let artCache = {};
@@ -413,9 +441,15 @@
     heroIdx: 0,
     heroItems: [],
     hubCache: {},
-    iptvCatalog: Array.isArray(window.ECLIPSE_IPTV_CATALOG) ? window.ECLIPSE_IPTV_CATALOG : [],
+    iptvCatalog: loadCachedIptvCatalog(),
     iptvCatIdx: 0,
     iptvFilter: "",
+    iptvLoading: false,
+    iptvLoadPromise: null,
+    iptvLastErr: "",
+    browseState: null,
+    infiniteObserver: null,
+    browseRenderSeq: 0,
     store: { history: [], favorites: [], updatedAt: 0 },
     deviceId: "",
     profileMode: CFG.profileModeDefault || "auto",
@@ -477,6 +511,7 @@
     audioRetryKey: "",
     audioRetryTimer: null,
     audioRetryCount: 0,
+    audioWatchdog: null,
     audioTryTs: 0,
     activeMusicGenre: "",
     musicGenreCache: {},
@@ -1414,6 +1449,8 @@
           state.activeMusicGenre = "";
         }
         state.heroIdx = 0;
+        state.browseState = null;
+        destroyInfiniteScroll();
         renderSubTabs(tid);
         renderCurrentView();
       });
@@ -1495,6 +1532,8 @@
     if (inp) inp.value = "";
     updateSearchTriggerUi();
     state.heroIdx = 0;
+    state.browseState = null;
+    destroyInfiniteScroll();
     $$(".dockBtn").forEach((b) => b.classList.toggle("active", b.dataset.module === mod));
     renderSubTabs();
     renderFilterBar([]);
@@ -1610,7 +1649,137 @@
     else if (mod === "arcade") state.filters.arcade = { system: "", compat: "", decade: "", players: "", sort: "default" };
     else if (mod === "library") state.filters.library = { status: "", type: "", source: "", sort: "recent" };
     else state.filters[mod] = { genre: "", source: "", year: "", quality: "", sort: "default" };
+    state.browseState = null;
+    destroyInfiniteScroll();
     renderCurrentView();
+  }
+
+  const TV_FIXED_SOURCES = [
+    ["pelispedia", "Pelispedia"],
+    ["lamovie", "LaMovie"],
+    ["genteclic", "Genteclic"],
+    ["doramasyt", "DoramasYT"],
+    ["tioanime", "TioAnime"],
+    ["pluto", "Pluto TV"],
+    ["areadoc", "Area Documental"],
+    ["lacartoons", "LaCartoons"],
+    ["archive", "Archive.org"]
+  ];
+
+  const TV_GENRE_TO_BROWSE = {
+    accion: { pelispedia: "category/accion", lamovie: "genre:32", genteclic: "216", doramasyt: "accion", tioanime: "genero=accion" },
+    drama: { pelispedia: "category/drama", lamovie: "genre:17", genteclic: "215" },
+    "k-drama": { doramasyt: "k-drama" },
+    "j-drama": { doramasyt: "j-drama" },
+    dorama: { doramasyt: "emision" },
+    "sci-fi": { pelispedia: "category/ciencia-ficcion", lamovie: "genre:131", genteclic: "218", tioanime: "genero=ciencia-ficcion", archive: "scifi" },
+    comedia: { pelispedia: "category/comedia", lamovie: "genre:18", genteclic: "217", tioanime: "genero=comedia" },
+    thriller: { pelispedia: "category/suspense", lamovie: "genre:33", doramasyt: "thriller" },
+    terror: { pelispedia: "category/terror", lamovie: "genre:96", genteclic: "295" },
+    fantasia: { pelispedia: "category/fantasia", doramasyt: "fantasia", tioanime: "genero=fantasia" },
+    aventura: { pelispedia: "category/aventura", tioanime: "genero=aventura" },
+    animacion: { pelispedia: "category/animacion", lamovie: "genre:520", genteclic: "219", lacartoons: "all", archive: "animation" },
+    crimen: { pelispedia: "category/crimen" },
+    misterio: { pelispedia: "category/suspense", doramasyt: "misterio", tioanime: "genero=misterio" },
+    documental: { areadoc: "recientes", lamovie: "genre:164", genteclic: "50", archive: "docs" },
+    romance: { doramasyt: "romance" }
+  };
+
+  function resolveTvBackendQuery(tab, f) {
+    const srcPick = String(f.source || "").toLowerCase();
+    const genrePick = String(f.genre || "").toLowerCase();
+    if (genrePick && TV_GENRE_TO_BROWSE[genrePick]) {
+      const map = TV_GENRE_TO_BROWSE[genrePick];
+      if (srcPick && map[srcPick]) return { src: srcPick, cat: map[srcPick], title: `${genrePick.toUpperCase()} · ${srcPick}` };
+      const firstSrc = Object.keys(map)[0];
+      return { src: firstSrc, cat: map[firstSrc], title: `Género: ${genrePick.toUpperCase()}` };
+    }
+    if (srcPick) {
+      const defaults = {
+        pelispedia: tab === "movies" ? "cartelera-peliculas" : "cartelera-series",
+        lamovie: tab === "series" ? "tvshows" : tab === "anime" ? "animes" : "movies",
+        genteclic: "all",
+        doramasyt: "k-drama",
+        tioanime: "directorio",
+        pluto: "",
+        areadoc: "recientes",
+        lacartoons: "all",
+        archive: tab === "docs" ? "docs" : "spanish"
+      };
+      if (defaults[srcPick] !== undefined) {
+        return { src: srcPick, cat: defaults[srcPick], title: `Fuente: ${srcPick}` };
+      }
+    }
+    return null;
+  }
+
+  function resolveTabMoreBrowse(tab) {
+    if (tab === "movies") return { src: "pelispedia", cat: "cartelera-peliculas", title: "Más películas" };
+    if (tab === "series") return { src: "pelispedia", cat: "cartelera-series", title: "Más series" };
+    if (tab === "doramas") return { src: "doramasyt", cat: "k-drama", title: "Más K-Dramas y J-Dramas" };
+    if (tab === "anime") return { src: "tioanime", cat: "directorio", title: "Más anime" };
+    if (tab === "docs") return { src: "areadoc", cat: "recientes", title: "Más documentales" };
+    return null;
+  }
+
+  function destroyInfiniteScroll() {
+    if (state.infiniteObserver) {
+      try { state.infiniteObserver.disconnect(); } catch { /* ignore */ }
+      state.infiniteObserver = null;
+    }
+  }
+
+  function dedupeAppendItems(bState, newItems) {
+    const added = [];
+    (newItems || []).forEach((it) => {
+      if (!it) return;
+      const k = `${it.src || ""}|${it.id || ""}|${it.title || ""}`;
+      if (bState.seen.has(k)) return;
+      bState.seen.add(k);
+      bState.items.push(it);
+      added.push(it);
+    });
+    return added;
+  }
+
+  function mountInfiniteFooter(area, bState, onLoadMore) {
+    destroyInfiniteScroll();
+    const old = area.querySelector(".infiniteFooter");
+    if (old) old.remove();
+    if (!bState) return;
+    const footer = document.createElement("div");
+    footer.className = "infiniteFooter";
+    if (!bState.hasNext) {
+      footer.innerHTML = `<span class="infiniteEnd">Fin del catálogo · ${bState.items.length} títulos cargados</span>`;
+      area.appendChild(footer);
+      return;
+    }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pillBtn sm glass focusable";
+    btn.textContent = bState.loading ? "Cargando más..." : "Cargar más resultados";
+    btn.disabled = Boolean(bState.loading);
+    btn.addEventListener("click", () => {
+      if (!bState.loading && bState.hasNext) onLoadMore();
+    });
+    if (bState.loading) {
+      const ld = document.createElement("span");
+      ld.className = "infiniteLoading";
+      ld.innerHTML = `<span class="spinner"></span><span>Cargando página ${bState.page + 1}...</span>`;
+      footer.appendChild(ld);
+    } else {
+      footer.appendChild(btn);
+    }
+    area.appendChild(footer);
+    if (!bState.loading && typeof IntersectionObserver !== "undefined") {
+      const rootEl = $("#contentArea");
+      state.infiniteObserver = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting) && !bState.loading && bState.hasNext) {
+          onLoadMore();
+        }
+      }, { root: rootEl && rootEl.scrollHeight > rootEl.clientHeight ? rootEl : null, rootMargin: "320px 0px" });
+      state.infiniteObserver.observe(footer);
+    }
   }
 
   function getFilterDefs(mod, sampleItems = []) {
@@ -1625,7 +1794,7 @@
           ["fantasia", "Fantasía"], ["aventura", "Aventura"], ["animacion", "Animación"],
           ["crimen", "Crimen"], ["misterio", "Misterio"], ["documental", "Documental"], ["romance", "Romance"]
         ]},
-        { key: "source", label: "Fuente", options: [["", "Todas"], ...dynSources.map((s) => [s.toLowerCase(), s])] },
+        { key: "source", label: "Fuente", options: [["", "Todas"], ...TV_FIXED_SOURCES] },
         { key: "year", label: "Año", options: [
           ["", "Todos"], ["2025+", "2025–2026"], ["2020-2024", "2020–2024"],
           ["2010s", "2010s"], ["2000s", "2000s"], ["classic", "Clásicos (<2000)"]
@@ -1689,13 +1858,13 @@
     return [];
   }
 
-  function filterAndSortItems(items, mod = state.module) {
+  function filterAndSortItems(items, mod = state.module, skipGenreCheck = false) {
     const f = getModFilters(mod);
     let out = (items || []).filter((it) => {
       if (!it) return false;
       const hay = itemHaystack(it);
       if (mod === "home" || mod === "tv") {
-        if (f.genre && !hay.includes(normText(f.genre))) return false;
+        if (f.genre && !skipGenreCheck && !hay.includes(normText(f.genre))) return false;
         if (f.source && !itemSrcLabel(it).toLowerCase().includes(f.source) && String(it.src || "").toLowerCase() !== f.source) return false;
         if (f.year && !matchYearBucket(itemYearNum(it), f.year)) return false;
         if (f.quality) {
@@ -1703,7 +1872,7 @@
           else if (f.quality !== "hd" && !hay.includes(f.quality)) return false;
         }
       } else if (mod === "music") {
-        if (f.genre) {
+        if (f.genre && !skipGenreCheck) {
           const g = normText(f.genre).replace(/-/g, " ");
           if (g === "chillout") {
             if (!/\b(chillout|chill|ambient|downtempo|lo fi|lofi)\b/.test(hay)) return false;
@@ -1850,6 +2019,8 @@
         if (state.module === "music" && def.key === "genre") {
           state.activeMusicGenre = val;
         }
+        state.browseState = null;
+        destroyInfiniteScroll();
         closeFilterModal();
         renderCurrentView();
       });
@@ -1934,7 +2105,118 @@
     throw new Error((data && data.error) || "Respuesta vacía del hub");
   }
 
+  async function ensureIptvCatalog(force = false) {
+    if (!force && Array.isArray(state.iptvCatalog) && state.iptvCatalog.length) {
+      return true;
+    }
+    if (!isConfigured()) return false;
+    if (state.iptvLoadPromise) return state.iptvLoadPromise;
+    state.iptvLoading = true;
+    state.iptvLastErr = "";
+    state.iptvLoadPromise = apiJson("/api/iptv-catalog", { timeout: 22000 })
+      .then((data) => {
+        const cats = data && Array.isArray(data.categories) ? data.categories : [];
+        if (cats.length) {
+          state.iptvCatalog = cats;
+          try {
+            localStorage.setItem(IPTV_CACHE_KEY, JSON.stringify({ ts: Date.now(), categories: cats }));
+          } catch { /* quota full on mobile WebView is safe to ignore; stays in RAM */ }
+          return true;
+        }
+        state.iptvLastErr = (data && data.error) || "Catálogo vacío en el servidor";
+        return false;
+      })
+      .catch((err) => {
+        state.iptvLastErr = (err && err.message) || "No se pudo descargar el catálogo IPTV";
+        return false;
+      })
+      .finally(() => {
+        state.iptvLoading = false;
+        state.iptvLoadPromise = null;
+      });
+    return state.iptvLoadPromise;
+  }
+
+  async function renderTvFilteredBrowse(querySpec) {
+    const seq = ++state.browseRenderSeq;
+    const area = $("#contentArea");
+    destroyInfiniteScroll();
+    renderLoading(`Cargando ${querySpec.title}...`);
+    try {
+      const data = await apiJson(`/api/browse?src=${encodeURIComponent(querySpec.src)}&cat=${encodeURIComponent(querySpec.cat || "")}&page=1`, { timeout: 20000 });
+      if (seq !== state.browseRenderSeq) return;
+      const bState = {
+        kind: "tv",
+        src: querySpec.src,
+        cat: querySpec.cat || "",
+        title: querySpec.title,
+        page: 1,
+        hasNext: Boolean(data.hasNext),
+        loading: false,
+        items: [],
+        seen: new Set()
+      };
+      dedupeAppendItems(bState, data.items || []);
+      state.browseState = bState;
+
+      area.innerHTML = "";
+      const hdr = document.createElement("div");
+      hdr.className = "shelfHeader";
+      const hTitle = document.createElement("h2");
+      hTitle.textContent = `${querySpec.title}`;
+      const hCount = document.createElement("span");
+      hdr.append(hTitle, hCount);
+      area.appendChild(hdr);
+
+      const grid = document.createElement("div");
+      grid.className = "mediaGrid";
+      area.appendChild(grid);
+
+      const skipGenre = Boolean(getModFilters(state.module).genre);
+      const filteredInit = filterAndSortItems(bState.items, state.module, skipGenre);
+      filteredInit.forEach((it) => grid.appendChild(buildMediaCard(it)));
+      hCount.textContent = `${filteredInit.length} títulos · pág ${bState.page}${bState.hasNext ? "+" : ""}`;
+      if (!filteredInit.length) {
+        const em = document.createElement("div");
+        em.className = "emptyState";
+        em.innerHTML = `<strong>Sin coincidencias en ${esc(querySpec.title)}</strong><span>Prueba otro género/fuente o pulsa "Limpiar filtros".</span>`;
+        area.appendChild(em);
+      }
+      renderFilterBar(bState.items, filteredInit.length);
+
+      const loadMoreTv = async () => {
+        if (bState.loading || !bState.hasNext || seq !== state.browseRenderSeq) return;
+        bState.loading = true;
+        mountInfiniteFooter(area, bState, loadMoreTv);
+        try {
+          const nextPg = bState.page + 1;
+          const nd = await apiJson(`/api/browse?src=${encodeURIComponent(bState.src)}&cat=${encodeURIComponent(bState.cat)}&page=${nextPg}`, { timeout: 20000 });
+          if (seq !== state.browseRenderSeq) return;
+          bState.page = nextPg;
+          const addedRaw = dedupeAppendItems(bState, nd.items || []);
+          bState.hasNext = Boolean(nd.hasNext) && addedRaw.length > 0;
+          const addedFiltered = filterAndSortItems(addedRaw, state.module, skipGenre);
+          addedFiltered.forEach((it) => grid.appendChild(buildMediaCard(it)));
+          const totalFiltered = filterAndSortItems(bState.items, state.module, skipGenre).length;
+          hCount.textContent = `${totalFiltered} títulos · pág ${bState.page}${bState.hasNext ? "+" : ""}`;
+          const cntEl = $("#filterBar .filterCount");
+          if (cntEl) cntEl.textContent = `${totalFiltered} resultados`;
+        } catch (err) {
+          showToast("No se pudo cargar más: " + err.message);
+          bState.hasNext = false;
+        } finally {
+          bState.loading = false;
+          if (seq === state.browseRenderSeq) mountInfiniteFooter(area, bState, loadMoreTv);
+        }
+      };
+      mountInfiniteFooter(area, bState, loadMoreTv);
+    } catch (err) {
+      if (seq === state.browseRenderSeq) renderError(err.message);
+    }
+  }
+
   async function renderHomeOrTv() {
+    destroyInfiniteScroll();
     if (state.searchQuery) {
       await renderGlobalSearch(state.searchQuery);
       return;
@@ -1944,9 +2226,19 @@
       return;
     }
     const tab = state.subTab || "home";
+    const f = getModFilters(state.module);
+    if (isConfigured() && (state.module === "tv" || tab !== "home") && (f.genre || f.source)) {
+      const qSpec = resolveTvBackendQuery(tab, f);
+      if (qSpec) {
+        await renderTvFilteredBrowse(qSpec);
+        return;
+      }
+    }
+    const seq = ++state.browseRenderSeq;
     renderLoading(`Cargando ${tab}...`);
     try {
       const data = await loadHubTab(tab);
+      if (seq !== state.browseRenderSeq) return;
       const area = $("#contentArea");
       area.innerHTML = "";
       const heroList = Array.isArray(data.hero) ? data.hero : [];
@@ -2092,6 +2384,58 @@
           area.innerHTML += `<div class="emptyState"><strong>Sin coincidencias con los filtros</strong><span>Pulsa "Limpiar filtros" para volver a ver todo.</span></div>`;
         }
         renderFilterBar(allItems, totalShown);
+
+        // Append infinite catalog loader below curated hub shelves on Movies/Series/Doramas/Anime/Docs
+        const moreSpec = isConfigured() ? resolveTabMoreBrowse(tab) : null;
+        if (moreSpec) {
+          const bState = {
+            kind: "tv-more",
+            src: moreSpec.src,
+            cat: moreSpec.cat,
+            title: moreSpec.title,
+            page: 0,
+            hasNext: true,
+            loading: false,
+            items: [],
+            seen: new Set()
+          };
+          allItems.forEach((it) => { if (it) bState.seen.add(`${it.src || ""}|${it.id || ""}|${it.title || ""}`); });
+          state.browseState = bState;
+
+          const moreSec = document.createElement("section");
+          moreSec.className = "shelfSection";
+          const moreHdr = document.createElement("div");
+          moreHdr.className = "shelfHeader";
+          moreHdr.innerHTML = `<h2>${esc(moreSpec.title)}</h2><span id="moreTvCount">Catálogo completo</span>`;
+          const moreGrid = document.createElement("div");
+          moreGrid.className = "mediaGrid";
+          moreSec.append(moreHdr, moreGrid);
+          area.appendChild(moreSec);
+
+          const loadMoreTab = async () => {
+            if (bState.loading || !bState.hasNext || seq !== state.browseRenderSeq) return;
+            bState.loading = true;
+            mountInfiniteFooter(area, bState, loadMoreTab);
+            try {
+              const nextPg = bState.page + 1;
+              const nd = await apiJson(`/api/browse?src=${encodeURIComponent(bState.src)}&cat=${encodeURIComponent(bState.cat)}&page=${nextPg}`, { timeout: 20000 });
+              if (seq !== state.browseRenderSeq) return;
+              bState.page = nextPg;
+              const addedRaw = dedupeAppendItems(bState, nd.items || []);
+              bState.hasNext = Boolean(nd.hasNext);
+              const addedFiltered = filterAndSortItems(addedRaw, state.module);
+              addedFiltered.forEach((it) => moreGrid.appendChild(buildMediaCard(it)));
+              const mc = moreHdr.querySelector("#moreTvCount");
+              if (mc) mc.textContent = `+${bState.items.length} títulos · pág ${bState.page}`;
+            } catch {
+              bState.hasNext = false;
+            } finally {
+              bState.loading = false;
+              if (seq === state.browseRenderSeq) mountInfiniteFooter(area, bState, loadMoreTab);
+            }
+          };
+          mountInfiniteFooter(area, bState, loadMoreTab);
+        }
       }
     } catch (err) {
       renderError(err.message);
@@ -2186,18 +2530,55 @@
   }
 
   async function renderSourceBrowse(srcObj) {
+    const seq = ++state.browseRenderSeq;
+    destroyInfiniteScroll();
     renderLoading(`Explorando ${srcObj.name}...`);
     try {
-      const data = await apiJson(`/api/browse?src=${encodeURIComponent(srcObj.id)}&cat=&page=1`);
+      const data = await apiJson(`/api/browse?src=${encodeURIComponent(srcObj.id)}&cat=&page=1`, { timeout: 20000 });
+      if (seq !== state.browseRenderSeq) return;
+      const bState = {
+        kind: "source",
+        src: srcObj.id,
+        cat: "",
+        page: 1,
+        hasNext: Boolean(data.hasNext),
+        loading: false,
+        items: [],
+        seen: new Set()
+      };
+      dedupeAppendItems(bState, data.items || []);
+      state.browseState = bState;
+
       const area = $("#contentArea");
       area.innerHTML = `<div class="shelfHeader"><h2>${esc(srcObj.name)}</h2><button class="pillBtn sm focusable" id="backSrc">← Fuentes</button></div>`;
-      area.querySelector("#backSrc").addEventListener("click", () => renderSourcesView());
+      area.querySelector("#backSrc").addEventListener("click", () => { destroyInfiniteScroll(); renderSourcesView(); });
       const grid = document.createElement("div");
       grid.className = "mediaGrid";
-      (data.items || []).forEach((it) => grid.appendChild(buildMediaCard(it)));
+      bState.items.forEach((it) => grid.appendChild(buildMediaCard(it)));
       area.appendChild(grid);
+
+      const loadMoreSrc = async () => {
+        if (bState.loading || !bState.hasNext || seq !== state.browseRenderSeq) return;
+        bState.loading = true;
+        mountInfiniteFooter(area, bState, loadMoreSrc);
+        try {
+          const nextPg = bState.page + 1;
+          const nd = await apiJson(`/api/browse?src=${encodeURIComponent(bState.src)}&cat=&page=${nextPg}`, { timeout: 20000 });
+          if (seq !== state.browseRenderSeq) return;
+          bState.page = nextPg;
+          const added = dedupeAppendItems(bState, nd.items || []);
+          bState.hasNext = Boolean(nd.hasNext) && added.length > 0;
+          added.forEach((it) => grid.appendChild(buildMediaCard(it)));
+        } catch {
+          bState.hasNext = false;
+        } finally {
+          bState.loading = false;
+          if (seq === state.browseRenderSeq) mountInfiniteFooter(area, bState, loadMoreSrc);
+        }
+      };
+      mountInfiniteFooter(area, bState, loadMoreSrc);
     } catch (err) {
-      renderError(err.message);
+      if (seq === state.browseRenderSeq) renderError(err.message);
     }
   }
 
@@ -2527,9 +2908,32 @@
 
   // ---------- EclipseLive (IPTV) ----------
   function renderLiveView(keepCatFocus = false) {
+    destroyInfiniteScroll();
     const area = $("#contentArea");
     if (!state.iptvCatalog.length) {
-      area.innerHTML = `<div class="emptyState"><strong>Sin catálogo IPTV local</strong><span>Coloca <code>targets/web-modern/data/iptv-catalog.local.js</code> para ver los canales en vivo.</span></div>`;
+      if (!isConfigured()) {
+        area.innerHTML = `<div class="emptyState"><strong>Inicia sesión para cargar EclipseLive</strong><span>Ve a Perfil e ingresa tu correo autorizado para descargar el catálogo de canales en vivo.</span><button class="pillBtn primary sm focusable" id="liveGoLogin" type="button">Ir a Perfil</button></div>`;
+        const b = area.querySelector("#liveGoLogin");
+        if (b) b.addEventListener("click", () => switchModule("settings"));
+        return;
+      }
+      if (state.iptvLoading || !state.iptvLastErr) {
+        renderLoading("Cargando catálogo IPTV desde la nube...");
+        ensureIptvCatalog().then((ok) => {
+          if (state.module === "live") {
+            if (ok) renderLiveView(false);
+            else {
+              area.innerHTML = `<div class="emptyState"><strong>No se pudo cargar EclipseLive</strong><span>${esc(state.iptvLastErr || "Error de red")}</span><button class="pillBtn primary sm focusable" id="liveRetryBtn" type="button">Reintentar</button></div>`;
+              const r = area.querySelector("#liveRetryBtn");
+              if (r) r.addEventListener("click", () => { state.iptvLastErr = ""; renderLiveView(false); });
+            }
+          }
+        });
+        return;
+      }
+      area.innerHTML = `<div class="emptyState"><strong>Sin catálogo IPTV disponible</strong><span>${esc(state.iptvLastErr)}</span><button class="pillBtn primary sm focusable" id="liveRetryBtn" type="button">Reintentar</button></div>`;
+      const r = area.querySelector("#liveRetryBtn");
+      if (r) r.addEventListener("click", () => { state.iptvLastErr = ""; renderLiveView(false); });
       return;
     }
     const layout = document.createElement("div");
@@ -2645,50 +3049,130 @@
   }
 
   // ---------- EclipseMusic ----------
+  function resolveMusicBackendQuery(tab, f) {
+    const gSlug = String(f.genre || state.activeMusicGenre || "").trim().toLowerCase();
+    const rawSrc = String(f.source || "").trim().toLowerCase();
+    const srcMap = { soundcloud: "sc", sc: "sc", musicmp3: "musicmp3", goldenmp3: "goldenmp3", charts: "charts", audius: "audius", hearthis: "hearthis", radio: "radio", somafm: "somafm", archaud: "archaud" };
+    const src = srcMap[rawSrc] || "";
+    if (src) {
+      const cat = gSlug || (src === "goldenmp3" ? "new" : src === "charts" ? "singles-chart" : src === "radio" ? "co" : src === "hearthis" ? "popular" : src === "archaud" ? "concerts" : src === "musicmp3" ? "new" : "all");
+      const label = src === "sc" ? "SoundCloud" : src === "musicmp3" ? "MusicMP3" : src === "goldenmp3" ? "GoldenMP3" : src.toUpperCase();
+      return { src, cat, title: gSlug ? `${gSlug.toUpperCase()} · ${label}` : label, skipGenre: Boolean(gSlug && (src === "musicmp3" || src === "audius" || src === "sc")) };
+    }
+    if (gSlug) {
+      const gChip = MUSIC_GENRE_CHIPS.find((c) => c.id === gSlug) || { label: gSlug };
+      return { src: "musicmp3", cat: gSlug, title: `${gChip.label} · MusicMP3`, skipGenre: true };
+    }
+    if (tab === "albums") return { src: "musicmp3", cat: "new", title: "Álbumes recientes · MusicMP3", skipGenre: false };
+    return null;
+  }
+
+  async function renderMusicFilteredBrowse(qSpec) {
+    const seq = ++state.browseRenderSeq;
+    const area = $("#contentArea");
+    destroyInfiniteScroll();
+    renderLoading(`Cargando ${qSpec.title}...`);
+    try {
+      const data = await apiJson(`/music/source?src=${encodeURIComponent(qSpec.src)}&cat=${encodeURIComponent(qSpec.cat)}&page=1`, { timeout: 20000 });
+      if (seq !== state.browseRenderSeq) return;
+      const gChip = MUSIC_GENRE_CHIPS.find((c) => c.id === qSpec.cat);
+      const bState = {
+        kind: "music",
+        src: qSpec.src,
+        cat: qSpec.cat,
+        page: 1,
+        hasNext: Boolean(data.hasNext),
+        loading: false,
+        items: [],
+        seen: new Set()
+      };
+      const tagIt = (arr) => (arr || []).map((it) => Object.assign({}, it, gChip ? { genre: it.genre || gChip.label } : {}));
+      dedupeAppendItems(bState, tagIt(data.items || []));
+      state.browseState = bState;
+
+      area.innerHTML = "";
+      const hdr = document.createElement("div");
+      hdr.className = "shelfHeader";
+      const hTitle = document.createElement("h2");
+      hTitle.textContent = qSpec.title;
+      const hCount = document.createElement("span");
+      hdr.append(hTitle, hCount);
+      area.appendChild(hdr);
+
+      const grid = document.createElement("div");
+      grid.className = "mediaGrid";
+      area.appendChild(grid);
+
+      const filtered = filterAndSortItems(bState.items, "music", qSpec.skipGenre);
+      filtered.forEach((it, idx) => {
+        grid.appendChild(buildMediaCard(it, {
+          square: true,
+          onClick: () => it.type === "playlist" ? openPlaylist(it) : playMusicItem(it, filtered, idx, true)
+        }));
+      });
+      hCount.textContent = `${filtered.length} resultados · pág ${bState.page}${bState.hasNext ? "+" : ""}`;
+      if (!filtered.length) {
+        const em = document.createElement("div");
+        em.className = "emptyState";
+        em.innerHTML = `<strong>Sin resultados en ${esc(qSpec.title)}</strong><span>Prueba otro género o fuente en los filtros.</span>`;
+        area.appendChild(em);
+      }
+      renderFilterBar(bState.items, filtered.length);
+
+      const loadMoreMusic = async () => {
+        if (bState.loading || !bState.hasNext || seq !== state.browseRenderSeq) return;
+        bState.loading = true;
+        mountInfiniteFooter(area, bState, loadMoreMusic);
+        try {
+          const nextPg = bState.page + 1;
+          const nd = await apiJson(`/music/source?src=${encodeURIComponent(bState.src)}&cat=${encodeURIComponent(bState.cat)}&page=${nextPg}`, { timeout: 20000 });
+          if (seq !== state.browseRenderSeq) return;
+          bState.page = nextPg;
+          const addedRaw = dedupeAppendItems(bState, tagIt(nd.items || []));
+          bState.hasNext = Boolean(nd.hasNext) && addedRaw.length > 0;
+          const allFiltered = filterAndSortItems(bState.items, "music", qSpec.skipGenre);
+          const addedFiltered = filterAndSortItems(addedRaw, "music", qSpec.skipGenre);
+          addedFiltered.forEach((it) => {
+            const gi = allFiltered.indexOf(it);
+            grid.appendChild(buildMediaCard(it, {
+              square: true,
+              onClick: () => it.type === "playlist" ? openPlaylist(it) : playMusicItem(it, allFiltered, gi >= 0 ? gi : 0, true)
+            }));
+          });
+          hCount.textContent = `${allFiltered.length} resultados · pág ${bState.page}${bState.hasNext ? "+" : ""}`;
+          const cntEl = $("#filterBar .filterCount");
+          if (cntEl) cntEl.textContent = `${allFiltered.length} resultados`;
+        } catch (err) {
+          showToast("No se pudo cargar más música: " + err.message);
+          bState.hasNext = false;
+        } finally {
+          bState.loading = false;
+          if (seq === state.browseRenderSeq) mountInfiniteFooter(area, bState, loadMoreMusic);
+        }
+      };
+      mountInfiniteFooter(area, bState, loadMoreMusic);
+    } catch (err) {
+      if (seq === state.browseRenderSeq) renderError(err.message);
+    }
+  }
+
   async function renderMusicView() {
+    destroyInfiniteScroll();
     if (state.searchQuery) {
       await renderMusicSearch(state.searchQuery);
       return;
     }
     const tab = state.subTab || "home";
     const area = $("#contentArea");
+    const mf = getModFilters("music");
 
-    // Direct MusicMP3 Genre browsing triggered from the dropdown Género filter pill (no duplicate chip ribbon)
-    if (tab === "genres" && state.activeMusicGenre) {
-      const gSlug = state.activeMusicGenre;
-      const gChip = MUSIC_GENRE_CHIPS.find((c) => c.id === gSlug) || { label: gSlug };
-      renderLoading(`Cargando género ${gChip.label} (MusicMP3)...`);
-      try {
-        let items = state.musicGenreCache[gSlug];
-        if (!items) {
-          const data = await apiJson(`/music/source?src=musicmp3&cat=${encodeURIComponent(gSlug)}`, { timeout: 18000 });
-          items = (data.items || []).map((it) => Object.assign({}, it, { genre: it.genre || gChip.label }));
-          if (items.length) state.musicGenreCache[gSlug] = items;
-        }
-        const filtered = filterAndSortItems(items, "music");
-        area.innerHTML = "";
-        const hdr = document.createElement("div");
-        hdr.className = "shelfHeader";
-        hdr.innerHTML = `<h2>${esc(gChip.label)} · MusicMP3</h2><span>${filtered.length} álbumes</span>`;
-        area.appendChild(hdr);
-        if (!filtered.length) {
-          area.innerHTML += `<div class="emptyState"><strong>Sin álbumes con esos filtros</strong><span>Elige otro género en el desplegable o limpia los filtros.</span></div>`;
-        } else {
-          const grid = document.createElement("div");
-          grid.className = "mediaGrid";
-          filtered.forEach((it, idx) => {
-            grid.appendChild(buildMediaCard(it, {
-              square: true,
-              onClick: () => it.type === "playlist" ? openPlaylist(it) : playMusicItem(it, filtered, idx, true)
-            }));
-          });
-          area.appendChild(grid);
-        }
-        renderFilterBar(items, filtered.length);
-      } catch (err) {
-        renderError(err.message);
+    // Reactive backend fetch whenever genre or source filter is chosen (any Music tab!)
+    if (isConfigured() && (mf.genre || mf.source || state.activeMusicGenre || tab === "albums")) {
+      const mSpec = resolveMusicBackendQuery(tab, mf);
+      if (mSpec && (mf.genre || mf.source || state.activeMusicGenre)) {
+        await renderMusicFilteredBrowse(mSpec);
+        return;
       }
-      return;
     }
 
     renderLoading(`Cargando EclipseMusic (${tab})...`);
@@ -2849,6 +3333,8 @@
     state.musicReqSeq++;
     clearTimeout(state.audioRetryTimer);
     state.audioRetryTimer = null;
+    clearTimeout(state.audioWatchdog);
+    state.audioWatchdog = null;
     state.audioRetryCount = 0;
     const audio = $("#audioEl");
     if (audio) {
@@ -2967,24 +3453,57 @@
     if (wasOpen && state.musicOpen) focusEl($("#msQueueBtn"));
   }
 
+  function setMusicStatusBadge(label) {
+    const sb = $("#msSourceBadge");
+    if (sb) sb.textContent = label;
+  }
+
+  function armAudioWatchdog(reqSeq, url) {
+    clearTimeout(state.audioWatchdog);
+    const ms = state.musicIsLive ? 12000 : 9000;
+    state.audioWatchdog = setTimeout(() => {
+      if (reqSeq !== state.musicReqSeq || !state.musicTrack) return;
+      const audio = $("#audioEl");
+      if (!audio) return;
+      // Still stuck at 00:00 / not buffered enough to play
+      if (audio.readyState < 2 || (audio.currentTime === 0 && !audio.paused && audio.readyState < 3)) {
+        sendDebugLog("AUDIO_STALL", `rs=${audio.readyState} ns=${audio.networkState} idx=${state.musicIdx} title=${state.musicTrack.title || ""}`);
+        if (!scheduleAudioRetry(reqSeq, url, "stall_timeout")) {
+          setMusicStatusBadge("SIN RESPUESTA");
+          showToast("La pista tardó demasiado en responder. Prueba Siguiente.", 4000);
+        }
+      }
+    }, ms);
+  }
+
   function scheduleAudioRetry(reqSeq, baseUrl, reason) {
     if (reqSeq !== state.musicReqSeq || !state.musicTrack || !baseUrl) return false;
     if (state.audioRetryCount >= 2) return false;
     state.audioRetryCount++;
-    const delay = state.audioRetryCount === 1 ? 400 : 900;
-    const cleanBase = baseUrl.replace(/([?&])_rt=\d+/, "").replace(/[?&]$/, "");
+    const delay = state.audioRetryCount === 1 ? 350 : 850;
+    const cleanBase = normalizeStreamUrl(baseUrl).replace(/([?&])_rt=\d+/, "").replace(/[?&]$/, "");
     const sep = cleanBase.includes("?") ? "&" : "?";
     const retryUrl = `${cleanBase}${sep}_rt=${state.audioRetryCount}`;
     clearTimeout(state.audioRetryTimer);
+    clearTimeout(state.audioWatchdog);
+    setMusicStatusBadge(`REINTENTANDO (${state.audioRetryCount}/2)...`);
     sendDebugLog("AUDIO_RETRY", `try=${state.audioRetryCount} reason=${reason} idx=${state.musicIdx} title=${state.musicTrack.title || ""}`);
     state.audioRetryTimer = setTimeout(() => {
       if (reqSeq !== state.musicReqSeq || !state.musicTrack) return;
       const audio = $("#audioEl");
       if (!audio) return;
       audio.src = retryUrl;
+      armAudioWatchdog(reqSeq, retryUrl);
       const p = audio.play();
       if (p && typeof p.catch === "function") {
-        p.catch(() => { /* error event handles further retry */ });
+        p.catch((err) => {
+          if (reqSeq !== state.musicReqSeq) return;
+          if (err && err.name === "NotAllowedError") {
+            clearTimeout(state.audioWatchdog);
+            setMusicStatusBadge("TOCA ▶ PARA INICIAR");
+            showToast("Pulsa OK / ▶ para iniciar el audio");
+          }
+        });
       }
     }, delay);
     return true;
@@ -2996,19 +3515,21 @@
     stopAllMediaExcept("music");
     clearTimeout(state.audioRetryTimer);
     state.audioRetryTimer = null;
+    clearTimeout(state.audioWatchdog);
+    state.audioWatchdog = null;
     state.audioRetryCount = 0;
     const reqSeq = ++state.musicReqSeq;
     state.musicQueue = list.length ? list.filter((x) => x.type !== "playlist") : [item];
     state.musicIdx = idx >= 0 && idx < state.musicQueue.length
       ? idx
       : Math.max(0, state.musicQueue.findIndex((x) => x.id === item.id && x.title === item.title));
-    let url = item.playUrl || "";
+    let url = normalizeStreamUrl(item.playUrl || "");
     if (!url && item.resolveUrl) {
       showToast("Cargando audio...");
       try {
-        const res = await fetchJsonDirect(item.resolveUrl);
+        const res = await fetchJsonDirect(normalizeStreamUrl(item.resolveUrl));
         if (reqSeq !== state.musicReqSeq) return;
-        url = res.playUrl || res.url || "";
+        url = normalizeStreamUrl(res.playUrl || res.url || "");
       } catch (err) {
         if (reqSeq !== state.musicReqSeq) return;
         sendDebugLog("MUSIC_RESOLVE_ERR", `${item.src || ""} ${item.title || ""}: ${err.message}`);
@@ -3028,9 +3549,14 @@
     const audio = $("#audioEl");
     audio.preload = "auto";
     state.audioTryTs = Date.now();
-    // Avoid redundant audio.load() right before audio.play() (prevents Chromium AbortError / NotSupportedError race)
+    $("#msTimeCur").textContent = "00:00";
+    $("#msTimeDur").textContent = item.durSec ? fmtTime(item.durSec) : "--:--";
+    $("#mmBarFill").style.width = "0%";
+    $("#msSeek").value = "0";
+    // Start audio directly with normalized HTTPS URL + stall watchdog so track 0 never hangs silently
     audio.src = url;
     try { audio.currentTime = 0; } catch { /* ignore */ }
+    armAudioWatchdog(reqSeq, url);
     sendDebugLog("AUDIO_PLAY_TRY", `idx=${state.musicIdx}/${state.musicQueue.length} src=${item.src || ""} artist=${item.artist || ""} title=${item.title || ""}`, url);
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === "function") {
@@ -3039,8 +3565,15 @@
         const ename = (err && err.name) || "ERR";
         sendDebugLog("AUDIO_PLAY_CATCH", `${ename} idx=${state.musicIdx} title=${item.title || ""}: ${(err && err.message) || err}`);
         if (ename === "AbortError") return;
+        if (ename === "NotAllowedError") {
+          clearTimeout(state.audioWatchdog);
+          setMusicStatusBadge("TOCA ▶ PARA INICIAR");
+          showToast("Toca ▶ en Reproducir para iniciar el audio");
+          return;
+        }
         if (!scheduleAudioRetry(reqSeq, url, ename)) {
-          showToast("Pulsa OK en Reproducir para iniciar audio");
+          setMusicStatusBadge("ERROR DE AUDIO");
+          showToast("Pulsa OK en Reproducir o prueba Siguiente");
         }
       });
     }
@@ -3052,7 +3585,7 @@
     $("#msPoster").src = hdPoster;
     $("#msTitle").textContent = item.title || "Sin título";
     $("#msArtist").textContent = item.artist || item.srcLabel || "EclipseMusic";
-    $("#msSourceBadge").textContent = state.musicIsLive ? "RADIO EN VIVO" : (item.srcLabel || "ECLIPSEMUSIC");
+    setMusicStatusBadge(state.musicIsLive ? "CONECTANDO RADIO..." : "CARGANDO AUDIO...");
     $("#musicBackdrop").style.backgroundImage = `url("${hdPoster}")`;
     if (isMusicArtLowRes(item)) {
       hydrateHdMusicArt($("#mmPoster"), item, "thumb");
@@ -3527,10 +4060,12 @@
         Object.assign(CFG, saved);
         state.hubCache = {};
         state.quotaInfo = null;
+        state.iptvLastErr = "";
         updateProfileHeader();
         showToast(`Bienvenido/a, ${saved.profileLabel} — Worker dedicado activo`);
         await pullProfileCloud();
         await refreshQuotaInfo();
+        ensureIptvCatalog(true).catch(() => {});
         renderSettingsView();
       } catch (err) {
         showToast(err.message || "No se pudo validar el correo");
@@ -3564,9 +4099,11 @@
       CFG.hubUrl = u;
       CFG.accessKey = k;
       state.hubCache = {};
+      state.iptvLastErr = "";
       showToast("Servidor guardado en este dispositivo");
       renderSettingsView();
       pullProfileCloud();
+      ensureIptvCatalog(true).catch(() => {});
     });
     area.querySelector("#stResetBackend").addEventListener("click", () => {
       try { localStorage.removeItem(CUSTOM_CFG_KEY); } catch { /* ignore */ }
@@ -4091,7 +4628,8 @@
     }
   }
 
-  function loadVideoSource(url, videoType) {
+  function loadVideoSource(rawUrl, videoType) {
+    const url = normalizeStreamUrl(rawUrl);
     const video = $("#videoEl");
     destroyHls();
     showPlayerStatus("Cargando stream...");
@@ -4347,11 +4885,17 @@
     // Mini & Fullscreen EclipseMusic events
     const audio = $("#audioEl");
     audio.addEventListener("play", syncMusicUi);
+    audio.addEventListener("waiting", () => {
+      if (state.musicTrack && !audio.paused) setMusicStatusBadge("BUFFERING...");
+    });
     audio.addEventListener("playing", () => {
       clearTimeout(state.audioRetryTimer);
       state.audioRetryTimer = null;
+      clearTimeout(state.audioWatchdog);
+      state.audioWatchdog = null;
       state.audioRetryCount = 0;
       if (state.musicTrack) {
+        setMusicStatusBadge(state.musicIsLive ? "RADIO EN VIVO" : (state.musicTrack.srcLabel || "ECLIPSEMUSIC"));
         const dt = state.audioTryTs ? `${Date.now() - state.audioTryTs}ms ` : "";
         sendDebugLog("AUDIO_PLAYING", `${dt}idx=${state.musicIdx} title=${state.musicTrack.title || ""}`);
       }
@@ -4442,6 +4986,7 @@
     const firstDock = $(".dockBtn.active");
     if (firstDock) focusEl(firstDock);
     pullProfileCloud();
+    ensureIptvCatalog().catch(() => {});
     sendDebugLog("ECLIPSE_BOOT", `${CFG.target} ${CFG.version} ${navigator.userAgent}`);
     window.addEventListener("error", (ev) => {
       sendDebugLog("JS_ERR", `${ev.message} @ ${ev.lineno}:${ev.colno}`, ev.filename || "");

@@ -5,6 +5,17 @@
   const REPO = "juantomoo/EclipseTV";
   const FALLBACK_RELEASES = [
     {
+      tag_name: "v0.2.10-android-tv",
+      name: "EclipseTV v0.2.10-android-tv (IPTV en la nube + Filtros reactivos + Infinite Scroll + Audio HTTPS)",
+      published_at: "2026-12-20",
+      body: "Catálogo IPTV servido desde KV autenticado (/api/iptv-catalog) para APK público y web sin archivo local, filtros reactivos con backend y carga infinita (IntersectionObserver + botón D-Pad) en Cine y Música, URLs HTTPS para clientes modernos (preservando HTTP para Orsay), watchdog anti-bloqueo en Música y mejor feedback de carga.",
+      html_url: `https://github.com/${REPO}/releases/tag/v0.2.10-android-tv`,
+      assets: [
+        { name: "EclipseTV-android-tv-v0.2.10-public.apk", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.10-android-tv/EclipseTV-android-tv-v0.2.10-public.apk` },
+        { name: "EclipseTV-web-modern-v0.3.3.zip", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.10-android-tv/EclipseTV-web-modern-v0.3.3.zip` }
+      ]
+    },
+    {
       tag_name: "v0.2.9-android-tv",
       name: "EclipseTV v0.2.9-android-tv (Login cifrado listo desde APK público)",
       published_at: "2026-12-20",

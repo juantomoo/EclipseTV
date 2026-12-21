@@ -10,11 +10,11 @@
   ],
   "targets": {
     "web-modern": {
-      "version": "0.3.2-web",
+      "version": "0.3.3-web",
       "status": "active-live-and-zip",
       "path": "targets/web-modern",
       "liveUrl": "https://eclipsetv.pages.dev/app/",
-      "artifact": "EclipseTV-web-modern-v0.3.2.zip",
+      "artifact": "EclipseTV-web-modern-v0.3.3.zip",
       "minWebEngine": "Chromium 90+ / ES2020 / TLS 1.2+",
       "player": "HTML5 <video> + hls.js + <audio>",
       "supportsHttps": true,
@@ -24,11 +24,11 @@
       "features": ["unified-shell", "encrypted-email-profiles", "dedicated-worker-per-profile", "hd-music-artwork", "kv-write-thrift", "6-figcraft-ui-systems", "multi-tier-thumbnails", "web-showcase-mode", "custom-backend-settings", "dpad-nav", "history-dedup", "resume", "watching-watched", "cloud-profile", "doramas-kr-jp-tab", "opensubtitles-v3-auto", "multi-audio-drawer-resume", "iptv-live", "music", "arcade"]
     },
     "android-tv": {
-      "version": "0.2.9-android-tv",
+      "version": "0.2.10-android-tv",
       "status": "active-local-and-public-apk",
       "path": "targets/android-tv",
-      "artifact": "EclipseTV-android-tv-v0.2.9-public.apk",
-      "localArtifact": "EclipseTV-android-tv-v0.2.9.apk",
+      "artifact": "EclipseTV-android-tv-v0.2.10-public.apk",
+      "localArtifact": "EclipseTV-android-tv-v0.2.10.apk",
       "minSdk": 26,
       "targetSdk": 30,
       "abis": ["armeabi-v7a", "universal"],
