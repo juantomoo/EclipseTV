@@ -5,6 +5,17 @@
   const REPO = "juantomoo/EclipseTV";
   const FALLBACK_RELEASES = [
     {
+      tag_name: "v0.2.11-android-tv",
+      name: "EclipseTV v0.2.11-android-tv (Botón Actualizar App in-app + Orsay v2.1.0)",
+      published_at: "2026-12-21",
+      body: "Botón directo 'Actualizar App' en Perfil / Diagnóstico (instalación in-app con PackageInstaller en Android TV/móvil y recarga limpia en Web), endpoint /api/version en los Workers y actualización de Samsung Orsay a AlfaTV v2.1.0 (DoramasYT + 9 fuentes + botón Actualizar App).",
+      html_url: `https://github.com/${REPO}/releases/tag/v0.2.11-android-tv`,
+      assets: [
+        { name: "EclipseTV-android-tv-v0.2.11-public.apk", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.11-android-tv/EclipseTV-android-tv-v0.2.11-public.apk` },
+        { name: "EclipseTV-web-modern-v0.3.4.zip", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.11-android-tv/EclipseTV-web-modern-v0.3.4.zip` }
+      ]
+    },
+    {
       tag_name: "v0.2.10-android-tv",
       name: "EclipseTV v0.2.10-android-tv (IPTV en la nube + Filtros reactivos + Infinite Scroll + Audio HTTPS)",
       published_at: "2026-12-20",

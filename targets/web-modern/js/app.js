@@ -8,7 +8,7 @@
   const CFG = Object.assign(
     {
       appName: "EclipseTV",
-      version: "0.3.3-web",
+      version: "0.3.4-web",
       target: "web-modern",
       authUrl: "https://eclipsetv.pages.dev/api/auth/login",
       hubUrl: "",
@@ -458,6 +458,9 @@
     quotaInfo: null,
     uiTheme: "obsidian-glass",
     syncStatus: "LISTO",
+    updateInfo: null,
+    updateStatus: "",
+    updateBusy: false,
     searchModalOpen: false,
     lastFocusEl: null,
     // Video player
@@ -3941,6 +3944,123 @@
     area.appendChild(grid);
   }
 
+  function compareVersions(a, b) {
+    const pa = String(a || "0").replace(/[^0-9.]/g, "").split(".").map((n) => parseInt(n, 10) || 0);
+    const pb = String(b || "0").replace(/[^0-9.]/g, "").split(".").map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < 3; i++) {
+      const na = pa[i] || 0;
+      const nb = pb[i] || 0;
+      if (na > nb) return 1;
+      if (na < nb) return -1;
+    }
+    return 0;
+  }
+
+  function hasNativeUpdater() {
+    return Boolean(window.EclipseNative && typeof window.EclipseNative.downloadAndInstallUpdate === "function");
+  }
+
+  window.__eclipseUpdateStatus = (pct, msg) => {
+    state.updateBusy = pct >= 0 && pct < 100;
+    state.updateStatus = String(msg || "");
+    const el = $("#stUpdateStatus");
+    if (el) el.textContent = state.updateStatus;
+    const btn = $("#stUpdateAppBtn");
+    if (btn) {
+      btn.disabled = state.updateBusy;
+      if (pct >= 0 && pct < 100) btn.textContent = `Actualizando (${pct}%)...`;
+      else if (pct === 100) btn.textContent = "Listo";
+      else btn.textContent = "Reintentar actualización";
+    }
+    if (pct === -1 && msg) showToast(msg, 4500);
+    else if (pct === 100 && msg) showToast(msg, 3500);
+  };
+
+  async function checkForAppUpdate(autoInstall = false) {
+    const btn = $("#stUpdateAppBtn");
+    const statusEl = $("#stUpdateStatus");
+    const setSt = (t) => {
+      state.updateStatus = t;
+      if (statusEl) statusEl.textContent = t;
+    };
+    if (btn) { btn.disabled = true; btn.textContent = "Buscando..."; }
+    setSt("Consultando última versión...");
+    try {
+      let latestApkVer = "";
+      let latestApkUrl = "";
+      let latestWebVer = "";
+      let releaseTag = "";
+      // 1) Try GitHub Releases latest (public, works even before login)
+      try {
+        const gh = await fetch("https://api.github.com/repos/juantomoo/EclipseTV/releases/latest", { cache: "no-store" });
+        if (gh.ok) {
+          const rel = await gh.json();
+          releaseTag = String(rel.tag_name || "");
+          latestApkVer = releaseTag.replace(/^v/i, "");
+          const assets = Array.isArray(rel.assets) ? rel.assets : [];
+          const apkAsset = assets.find((a) => a && /android-tv.*public\.apk$/i.test(a.name || "")) || assets.find((a) => a && /\.apk$/i.test(a.name || ""));
+          if (apkAsset && apkAsset.browser_download_url) latestApkUrl = String(apkAsset.browser_download_url);
+          const webAsset = assets.find((a) => a && /web-modern.*\.zip$/i.test(a.name || ""));
+          if (webAsset && webAsset.name) {
+            const wm = /v([\d.]+)/i.exec(webAsset.name);
+            if (wm) latestWebVer = `${wm[1]}-web`;
+          }
+        }
+      } catch { /* fallback to Worker /api/version */ }
+
+      // 2) Fallback / supplement with dedicated Worker /api/version
+      if ((!latestApkUrl || !latestWebVer) && isConfigured()) {
+        try {
+          const vRes = await apiJson("/api/version", { timeout: 8000 });
+          if (vRes && vRes.ok) {
+            if (!latestApkVer && vRes.androidTV && vRes.androidTV.version) latestApkVer = vRes.androidTV.version;
+            if (!latestApkUrl && vRes.androidTV && vRes.androidTV.apkUrl) latestApkUrl = vRes.androidTV.apkUrl;
+            if (!latestWebVer && vRes.webModern && vRes.webModern.version) latestWebVer = vRes.webModern.version;
+          }
+        } catch { /* ignore */ }
+      }
+
+      if (hasNativeUpdater()) {
+        const cmp = latestApkVer ? compareVersions(latestApkVer, CFG.version) : 0;
+        if (latestApkUrl && (cmp > 0 || autoInstall)) {
+          state.updateInfo = { version: latestApkVer, apkUrl: latestApkUrl, hasUpdate: cmp > 0 };
+          setSt(cmp > 0 ? `Nueva versión v${latestApkVer} disponible` : `Reinstalando v${latestApkVer}...`);
+          if (autoInstall) {
+            window.EclipseNative.downloadAndInstallUpdate(latestApkUrl);
+            return;
+          }
+          if (btn) { btn.disabled = false; btn.textContent = `Instalar v${latestApkVer}`; }
+          showToast(`Actualización disponible: v${latestApkVer}`);
+        } else {
+          state.updateInfo = { version: latestApkVer || CFG.version, apkUrl: latestApkUrl, hasUpdate: false };
+          setSt(`Al día (${CFG.version})`);
+          if (btn) { btn.disabled = false; btn.textContent = "Buscar / Actualizar App"; }
+          showToast(`Ya tienes la última versión (${CFG.version})`);
+        }
+      } else {
+        // Web version: clear in-memory/cache data and reload fresh bundle
+        const cmp = latestWebVer ? compareVersions(latestWebVer, CFG.version) : 0;
+        if (autoInstall) {
+          state.hubCache = {};
+          setSt("Limpiando caché y recargando última versión...");
+          if (window.caches && typeof window.caches.keys === "function") {
+            const ks = await window.caches.keys().catch(() => []);
+            await Promise.all(ks.map((k) => window.caches.delete(k).catch(() => {})));
+          }
+          const base = location.href.split("?")[0].split("#")[0];
+          location.replace(`${base}?_upd=${Date.now()}`);
+          return;
+        }
+        state.updateInfo = { version: latestWebVer || CFG.version, hasUpdate: cmp > 0 };
+        setSt(cmp > 0 ? `Nueva versión web ${latestWebVer} disponible` : `Al día (${CFG.version})`);
+        if (btn) { btn.disabled = false; btn.textContent = cmp > 0 ? `Actualizar a ${latestWebVer}` : "Recargar última versión"; }
+      }
+    } catch (err) {
+      setSt(`Error al verificar: ${err.message || "red"}`);
+      if (btn) { btn.disabled = false; btn.textContent = "Actualizar App"; }
+    }
+  }
+
   function renderSettingsView() {
     renderFilterBar([]);
     const area = $("#contentArea");
@@ -3992,11 +4112,16 @@
         <div class="glassBox">
           <div class="boxHead"><h3>Diagnóstico y Servidor</h3><span>${esc(CFG.target)}</span></div>
           <div class="kvRow"><span>Versión</span><strong>${esc(CFG.version)}</strong></div>
+          <div class="kvRow"><span>Estado de actualización</span><strong id="stUpdateStatus">${esc(state.updateStatus || "Sin comprobar")}</strong></div>
           <div class="kvRow"><span>Interfaz activa</span><strong>${esc((UI_THEMES.find((t) => t.id === activeTheme) || UI_THEMES[0]).name)}</strong></div>
           <div class="kvRow"><span>Resolución viewport</span><strong>${window.innerWidth}×${window.innerHeight}</strong></div>
           <div class="kvRow"><span>HLS.js (MSE)</span><strong>${hlsOk ? "Disponible" : "Fallback nativo"}</strong></div>
           <div class="kvRow"><span>Worker dedicado</span><strong>${isConfigured() ? "Conectado" : "Pendiente"}</strong></div>
           <div class="kvRow"><span>Catálogo IPTV</span><strong>${state.iptvCatalog.reduce((a, c) => a + (c.channels?.length || 0), 0)} canales</strong></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;margin-bottom:6px;">
+            <button class="pillBtn primary sm focusable" id="stUpdateAppBtn" type="button">${state.updateInfo && state.updateInfo.hasUpdate ? `Instalar v${esc(state.updateInfo.version)}` : "Actualizar App"}</button>
+            <button class="pillBtn sm focusable" id="stCheckUpdateBtn" type="button">Comprobar versión</button>
+          </div>
           <div class="cfgFormRow">
             <label for="stHubUrl">Servidor manual (avanzado / opcional)</label>
             <input id="stHubUrl" class="focusable" type="url" placeholder="https://tu-worker.workers.dev" value="${esc(CFG.hubUrl && !CFG.hubUrl.includes("example.workers.dev") ? CFG.hubUrl : "")}">
@@ -4141,6 +4266,20 @@
       renderSettingsView();
       showToast("Historial borrado");
     });
+    const updBtn = area.querySelector("#stUpdateAppBtn");
+    if (updBtn) {
+      updBtn.addEventListener("click", () => {
+        if (hasNativeUpdater() && state.updateInfo && state.updateInfo.apkUrl) {
+          window.EclipseNative.downloadAndInstallUpdate(state.updateInfo.apkUrl);
+        } else {
+          checkForAppUpdate(true);
+        }
+      });
+    }
+    const chkBtn = area.querySelector("#stCheckUpdateBtn");
+    if (chkBtn) {
+      chkBtn.addEventListener("click", () => checkForAppUpdate(false));
+    }
     if (isConfigured()) {
       refreshQuotaInfo().then((q) => {
         const el = area.querySelector("#stQuotaVal");

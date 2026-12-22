@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "EclipseTV",
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-21",
   "modules": [
     { "id": "tv", "name": "EclipseTV", "legacyName": "AlfaTV", "role": "Cine, Series, Anime, Documentales" },
     { "id": "live", "name": "EclipseLive", "legacyName": "IPTV2", "role": "Canales IPTV en vivo" },
@@ -10,11 +10,11 @@
   ],
   "targets": {
     "web-modern": {
-      "version": "0.3.3-web",
+      "version": "0.3.4-web",
       "status": "active-live-and-zip",
       "path": "targets/web-modern",
       "liveUrl": "https://eclipsetv.pages.dev/app/",
-      "artifact": "EclipseTV-web-modern-v0.3.3.zip",
+      "artifact": "EclipseTV-web-modern-v0.3.4.zip",
       "minWebEngine": "Chromium 90+ / ES2020 / TLS 1.2+",
       "player": "HTML5 <video> + hls.js + <audio>",
       "supportsHttps": true,
@@ -24,11 +24,11 @@
       "features": ["unified-shell", "encrypted-email-profiles", "dedicated-worker-per-profile", "hd-music-artwork", "kv-write-thrift", "6-figcraft-ui-systems", "multi-tier-thumbnails", "web-showcase-mode", "custom-backend-settings", "dpad-nav", "history-dedup", "resume", "watching-watched", "cloud-profile", "doramas-kr-jp-tab", "opensubtitles-v3-auto", "multi-audio-drawer-resume", "iptv-live", "music", "arcade"]
     },
     "android-tv": {
-      "version": "0.2.10-android-tv",
+      "version": "0.2.11-android-tv",
       "status": "active-local-and-public-apk",
       "path": "targets/android-tv",
-      "artifact": "EclipseTV-android-tv-v0.2.10-public.apk",
-      "localArtifact": "EclipseTV-android-tv-v0.2.10.apk",
+      "artifact": "EclipseTV-android-tv-v0.2.11-public.apk",
+      "localArtifact": "EclipseTV-android-tv-v0.2.11.apk",
       "minSdk": 26,
       "targetSdk": 30,
       "abis": ["armeabi-v7a", "universal"],
@@ -39,10 +39,10 @@
       "features": ["unified-shell", "encrypted-email-profiles", "dedicated-worker-per-profile", "hd-music-artwork", "kv-write-thrift", "6-figcraft-ui-systems", "multi-tier-thumbnails", "custom-backend-settings", "row-matrix-dpad", "unified-filters", "doramas-kr-jp-tab", "doramasyt-source", "opensubtitles-v3-auto", "multi-audio-drawer-resume", "subtitle-sync-size", "music-all-18-genres-dropdown", "musicmp3-album-artist-fix", "fast-track0-retry", "idempotent-lyrics", "arcade-single-button-momentum", "arcade-autorun-b", "arcade-minimal-remote-keys", "msdos-embed", "atari-javatari-fix", "live-latam-cable-local", "search-modal-after-nav", "series-seasons-tabs", "instant-music-stage", "synced-lyrics-top-layer", "custom-subs-overlay", "remote-kv-logs", "cloud-profile"]
     },
     "samsung-orsay": {
-      "version": "2.0.4-legacy",
+      "version": "2.1.0-legacy",
       "status": "legacy-bridge",
       "path": "targets/samsung-orsay",
-      "artifact": "EclipseTV-orsay-v2.0.4.zip",
+      "artifact": "EclipseTV-orsay-v2.1.0.zip",
       "jsEngine": "Maple2012 (ES3 strict, pure ASCII)",
       "packaging": "ZIP_STORED",
       "player": "Samsung SEF / AVPlay",

@@ -1,11 +1,18 @@
 package co.eclipsetv.app;
 
 import android.app.Activity;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageInstaller;
 import android.graphics.Color;
 import android.media.AudioManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -20,12 +27,20 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 public class MainActivity extends Activity {
     private static final String TAG = "EclipseTV";
+    private static final String ACTION_INSTALL_RESULT = "co.eclipsetv.app.INSTALL_RESULT";
     private WebView webView;
     private long lastBackExitMs = 0L;
     private volatile boolean arcadeCaptureActive = false;
     private volatile boolean arcadeDirectMode = false;
+    private volatile boolean updateInProgress = false;
+    private BroadcastReceiver installReceiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,9 +88,174 @@ public class MainActivity extends Activity {
         });
 
         setContentView(webView);
+        registerInstallReceiver();
         webView.requestFocus();
         webView.loadUrl("file:///android_asset/www/index.html");
         Log.i(TAG, "Booting EclipseTV APK on " + Build.MANUFACTURER + " " + Build.MODEL + " SDK=" + Build.VERSION.SDK_INT);
+    }
+
+    private void registerInstallReceiver() {
+        installReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+                String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+                updateInProgress = false;
+                if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                    Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+                    if (confirm != null) {
+                        confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        try {
+                            startActivity(confirm);
+                            emitUpdateStatus(100, "Confirma la instalación en pantalla");
+                        } catch (Exception ex) {
+                            emitUpdateStatus(-1, "No se pudo abrir el instalador: " + ex.getMessage());
+                        }
+                    }
+                } else if (status == PackageInstaller.STATUS_SUCCESS) {
+                    emitUpdateStatus(100, "Actualización instalada");
+                    Toast.makeText(MainActivity.this, "EclipseTV actualizado", Toast.LENGTH_LONG).show();
+                } else {
+                    String errMsg = msg != null && !msg.isEmpty() ? msg : ("Estado " + status);
+                    emitUpdateStatus(-1, "Instalación cancelada/fallida: " + errMsg);
+                }
+            }
+        };
+        IntentFilter filter = new IntentFilter(ACTION_INSTALL_RESULT);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(installReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(installReceiver, filter);
+        }
+    }
+
+    private void emitUpdateStatus(final int pct, final String msg) {
+        final String safeMsg = (msg == null ? "" : msg)
+                .replace("\\", "\\\\")
+                .replace("'", "\\'")
+                .replace("\n", " ")
+                .replace("\r", " ");
+        final String js = "try{if(window.__eclipseUpdateStatus)window.__eclipseUpdateStatus(" + pct + ",'" + safeMsg + "');}catch(e){}";
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) webView.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private void startSelfUpdate(final String apkUrl) {
+        if (apkUrl == null || !apkUrl.startsWith("https://github.com/juantomoo/EclipseTV/releases/")) {
+            emitUpdateStatus(-1, "URL de actualización no permitida");
+            return;
+        }
+        if (updateInProgress) {
+            emitUpdateStatus(0, "Ya hay una descarga en curso...");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+            emitUpdateStatus(-1, "Permite 'Instalar apps desconocidas' para EclipseTV y reintenta");
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                    } catch (Exception ex) {
+                        Toast.makeText(MainActivity.this, "Habilita instalación de fuentes desconocidas en Ajustes", Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+            return;
+        }
+
+        updateInProgress = true;
+        emitUpdateStatus(1, "Conectando con GitHub Releases...");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection conn = null;
+                PackageInstaller.Session session = null;
+                try {
+                    String currentUrl = apkUrl;
+                    for (int hop = 0; hop < 6; hop++) {
+                        conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(30000);
+                        conn.setRequestProperty("User-Agent", "EclipseTV-Updater/0.2.11");
+                        int code = conn.getResponseCode();
+                        if (code >= 300 && code < 400) {
+                            String loc = conn.getHeaderField("Location");
+                            conn.disconnect();
+                            if (loc == null || loc.isEmpty()) throw new Exception("Redirección sin destino");
+                            currentUrl = loc;
+                            continue;
+                        }
+                        if (code != 200) throw new Exception("HTTP " + code);
+                        break;
+                    }
+                    if (conn == null || conn.getResponseCode() != 200) {
+                        throw new Exception("No se pudo descargar el APK");
+                    }
+
+                    long total = conn.getContentLengthLong();
+                    PackageInstaller pi = getPackageManager().getPackageInstaller();
+                    PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
+                            PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                    if (total > 0) params.setSize(total);
+                    int sessionId = pi.createSession(params);
+                    session = pi.openSession(sessionId);
+
+                    OutputStream out = session.openWrite("eclipsetv_update.apk", 0, total > 0 ? total : -1);
+                    InputStream in = conn.getInputStream();
+                    byte[] buf = new byte[16384];
+                    long done = 0;
+                    int lastPct = -1;
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        out.write(buf, 0, n);
+                        done += n;
+                        if (total > 0) {
+                            int pct = (int) Math.min(99, (done * 100L) / total);
+                            if (pct != lastPct && (pct % 5 == 0 || pct >= 95)) {
+                                lastPct = pct;
+                                emitUpdateStatus(pct, "Descargando actualización (" + pct + "%)...");
+                            }
+                        } else if (done % (256 * 1024) < 16384) {
+                            emitUpdateStatus(50, "Descargando (" + (done / 1024) + " KB)...");
+                        }
+                    }
+                    session.fsync(out);
+                    out.close();
+                    in.close();
+                    conn.disconnect();
+                    conn = null;
+
+                    emitUpdateStatus(99, "Preparando instalador...");
+                    Intent resultIntent = new Intent(ACTION_INSTALL_RESULT);
+                    resultIntent.setPackage(getPackageName());
+                    int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                    PendingIntent pending = PendingIntent.getBroadcast(
+                            MainActivity.this, sessionId, resultIntent, flags);
+                    session.commit(pending.getIntentSender());
+                    session.close();
+                    session = null;
+                } catch (Exception ex) {
+                    updateInProgress = false;
+                    if (session != null) {
+                        try { session.abandon(); } catch (Exception ignore) {}
+                        try { session.close(); } catch (Exception ignore) {}
+                    }
+                    if (conn != null) {
+                        try { conn.disconnect(); } catch (Exception ignore) {}
+                    }
+                    Log.e(TAG, "Self-update error", ex);
+                    emitUpdateStatus(-1, "Error al actualizar: " + ex.getMessage());
+                }
+            }
+        }).start();
     }
 
     private void hideSystemUi() {
@@ -260,6 +440,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (installReceiver != null) {
+            try { unregisterReceiver(installReceiver); } catch (Exception ignore) {}
+            installReceiver = null;
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;
@@ -280,7 +464,34 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "0.2.10-android-tv";
+            return "0.2.11-android-tv";
+        }
+
+        @JavascriptInterface
+        public boolean canSelfUpdate() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallUpdate(String apkUrl) {
+            startSelfUpdate(apkUrl);
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(final String url) {
+            if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                    } catch (Exception ex) {
+                        Toast.makeText(MainActivity.this, "No se pudo abrir el enlace", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
         }
 
         @JavascriptInterface
