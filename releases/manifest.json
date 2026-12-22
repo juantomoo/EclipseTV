@@ -10,11 +10,11 @@
   ],
   "targets": {
     "web-modern": {
-      "version": "0.3.5-web",
+      "version": "0.3.6-web",
       "status": "active-live-and-zip",
       "path": "targets/web-modern",
       "liveUrl": "https://eclipsetv.pages.dev/app/",
-      "artifact": "EclipseTV-web-modern-v0.3.5.zip",
+      "artifact": "EclipseTV-web-modern-v0.3.6.zip",
       "minWebEngine": "Chromium 90+ / ES2020 / TLS 1.2+",
       "player": "HTML5 <video> + hls.js + <audio>",
       "supportsHttps": true,

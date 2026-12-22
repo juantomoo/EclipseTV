@@ -8,7 +8,7 @@
   const CFG = Object.assign(
     {
       appName: "EclipseTV",
-      version: "0.3.5-web",
+      version: "0.3.6-web",
       target: "web-modern",
       authUrl: "https://eclipsetv.pages.dev/api/auth/login",
       hubUrl: "",
@@ -2668,6 +2668,30 @@
     }
   }
 
+  function showExternalEmbedModal(title, embedUrl, reason) {
+    const modal = $("#detailModal");
+    const panel = $("#detailPanel");
+    state.lastFocusEl = document.activeElement;
+    panel.innerHTML = `
+      <div class="drawerHead">
+        <h3>${esc(title)}</h3>
+        <button class="pillBtn sm glass focusable" id="extCloseBtn" type="button">Cerrar</button>
+      </div>
+      <div style="padding:18px 4px;line-height:1.55;color:var(--text-muted);font-size:14px;">
+        <p style="margin:0 0 12px;color:var(--text-main);"><strong>Este estreno requiere IP residencial en navegador web.</strong></p>
+        <p style="margin:0 0 16px;">${esc(reason || "El CDN de video bloquea el proxy en la nube (CORS / decoy por ASN).")} Puedes abrir el reproductor directamente en una pestaña nueva o usar el APK de Android TV / móvil (reproducción interna directa en HD).</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a class="pillBtn primary focusable" href="${esc(embedUrl)}" target="_blank" rel="noopener noreferrer">▶ Abrir reproductor en pestaña</a>
+          <a class="pillBtn glass focusable" href="https://github.com/juantomoo/EclipseTV/releases/latest" target="_blank" rel="noopener noreferrer">↓ Descargar APK Android TV/Móvil</a>
+        </div>
+      </div>
+    `;
+    panel.querySelector("#extCloseBtn").addEventListener("click", closeDetailModal);
+    modal.classList.remove("hidden");
+    const f = panel.querySelector("a.pillBtn.primary");
+    if (f) focusEl(f);
+  }
+
   function unpackDeanClient(html) {
     const m = /eval\(function\(p,a,c,k,e,[dr]\)\{[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([^']*)'\.split\('\|'\)/.exec(String(html || ""));
     if (!m) return String(html || "");
@@ -2705,11 +2729,16 @@
     try {
       const res = await fetchJsonDirect(item.resolveUrl, { timeout: 18000 });
       // Prefer residential-IP extraction on Android TV/mobile APK because StreamWish binds HLS tokens to requester ASN
-      if (res && res.clientExtract && res.clientExtract.embedUrl && window.EclipseNative && typeof window.EclipseNative.fetchEmbedHtml === "function") {
-        const direct = extractStreamWishNative(res.clientExtract.embedUrl);
-        if (direct) {
-          const clone = Object.assign({}, item, { videoType: "hls" });
-          openVideoPlayer(clone, [{ url: direct, q: `${res.clientExtract.lang || "HD"} Directo`, lang: res.clientExtract.lang || "" }], [], epList, epIdx);
+      if (res && res.clientExtract && res.clientExtract.embedUrl) {
+        if (window.EclipseNative && typeof window.EclipseNative.fetchEmbedHtml === "function") {
+          const direct = extractStreamWishNative(res.clientExtract.embedUrl);
+          if (direct) {
+            const clone = Object.assign({}, item, { videoType: "hls" });
+            openVideoPlayer(clone, [{ url: direct, q: `${res.clientExtract.lang || "HD"} Directo`, lang: res.clientExtract.lang || "" }], [], epList, epIdx);
+            return;
+          }
+        } else if (!res.ok) {
+          showExternalEmbedModal(item.title || "Reproducir estreno", res.clientExtract.embedUrl, res.error || "");
           return;
         }
       }

@@ -73,7 +73,7 @@
             <span class="avatarDot">E</span>
             <span class="profileMeta">
               <strong id="profileName">EclipseTV</strong>
-              <small id="profileSub">v0.3.5-web</small>
+              <small id="profileSub">v0.3.6-web</small>
             </span>
           </button>
         </div>
@@ -355,10 +355,18 @@
   <!-- Toast notifications -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- Config: tracked example -> gitignored local override -> optional local IPTV catalog -->
+  <!-- Config: tracked example -> optional local overrides only on file:///LAN dev (avoids MIME errors on HTTPS Pages) -->
   <script src="config.example.js"></script>
-  <script src="config.local.js" onerror="window.__NO_LOCAL_CFG=true"></script>
-  <script src="data/iptv-catalog.local.js" onerror="window.__NO_LOCAL_IPTV=true"></script>
+  <script>
+    (function () {
+      var h = location.hostname || "";
+      var isLocalDev = location.protocol === "file:" || h === "localhost" || h === "127.0.0.1" || /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
+      if (isLocalDev) {
+        document.write('<script src="config.local.js"><\/script>');
+        document.write('<script src="data/iptv-catalog.local.js"><\/script>');
+      }
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
