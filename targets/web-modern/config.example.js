@@ -2,7 +2,7 @@
 // Copia este archivo como config.local.js (ignorado en .gitignore).
 window.ECLIPSE_CONFIG = {
   appName: "EclipseTV",
-  version: "0.3.4-web",
+  version: "0.3.5-web",
   target: "web-modern",
   authUrl: "https://eclipsetv.pages.dev/api/auth/login",
   hubUrl: "https://your-eclipse-hub.example.workers.dev",

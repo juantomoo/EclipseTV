@@ -464,12 +464,50 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "0.2.11-android-tv";
+            return "0.2.12-android-tv";
         }
 
         @JavascriptInterface
         public boolean canSelfUpdate() {
             return true;
+        }
+
+        @JavascriptInterface
+        public String fetchEmbedHtml(String urlStr, String referer) {
+            if (urlStr == null || !urlStr.startsWith("https://")) return "";
+            try {
+                URL u = new URL(urlStr);
+                String h = u.getHost() == null ? "" : u.getHost().toLowerCase();
+                boolean allowed = h.equals("cdnwish.com") || h.endsWith(".cdnwish.com")
+                        || h.equals("swdyu.com") || h.endsWith(".swdyu.com")
+                        || h.equals("streamwish.to") || h.endsWith(".streamwish.to")
+                        || h.equals("hlswish.com") || h.endsWith(".hlswish.com")
+                        || h.equals("ghbrisk.com") || h.endsWith(".ghbrisk.com")
+                        || h.equals("hglink.to") || h.endsWith(".hglink.to");
+                if (!allowed) return "";
+                HttpURLConnection conn = (HttpURLConnection) u.openConnection();
+                conn.setInstanceFollowRedirects(true);
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(12000);
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36");
+                if (referer != null && !referer.isEmpty()) conn.setRequestProperty("Referer", referer);
+                conn.setRequestProperty("Accept-Language", "es-419,es;q=0.9,en;q=0.8");
+                InputStream in = conn.getInputStream();
+                byte[] buf = new byte[8192];
+                StringBuilder sb = new StringBuilder();
+                int n;
+                int total = 0;
+                while ((n = in.read(buf)) != -1 && total < 262144) {
+                    sb.append(new String(buf, 0, n, "UTF-8"));
+                    total += n;
+                }
+                in.close();
+                conn.disconnect();
+                return sb.toString();
+            } catch (Exception ex) {
+                Log.w(TAG, "fetchEmbedHtml error: " + ex.getMessage());
+                return "";
+            }
         }
 
         @JavascriptInterface

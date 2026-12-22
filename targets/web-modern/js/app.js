@@ -8,7 +8,7 @@
   const CFG = Object.assign(
     {
       appName: "EclipseTV",
-      version: "0.3.4-web",
+      version: "0.3.5-web",
       target: "web-modern",
       authUrl: "https://eclipsetv.pages.dev/api/auth/login",
       hubUrl: "",
@@ -1465,8 +1465,8 @@
   }
 
   const SEARCH_CHIPS = {
-    home: ["Fundación", "El juego del calamar", "Alice in Borderland", "Goblin", "Dune", "Silo"],
-    tv: ["Goblin", "Alice in Borderland", "Moving", "Fundación", "Breaking Bad", "Dragon Ball"],
+    home: ["Strong Woman Do Bong Soon", "Primetime", "Fundación", "El juego del calamar", "Alice in Borderland", "Goblin"],
+    tv: ["Strong Woman Do Bong Soon", "Primetime", "Goblin", "Moving", "Fundación", "Breaking Bad"],
     live: ["Daria", "CSI", "Caracol", "Noticias", "HBO", "Deportes", "South Park"],
     music: ["Soda Stereo", "Queen", "Daft Punk", "Pink Floyd", "Salsa", "Lo-Fi", "Jazz"],
     arcade: ["Mario", "Pac-Man", "Space Invaders", "Pitfall", "Tetris", "Doom"]
@@ -1658,6 +1658,7 @@
   }
 
   const TV_FIXED_SOURCES = [
+    ["poseidonhd", "PoseidonHD 2 (2026)"],
     ["pelispedia", "Pelispedia"],
     ["lamovie", "LaMovie"],
     ["genteclic", "Genteclic"],
@@ -1666,24 +1667,24 @@
     ["pluto", "Pluto TV"],
     ["areadoc", "Area Documental"],
     ["lacartoons", "LaCartoons"],
-    ["archive", "Archive.org"]
+    ["archive", "Archive.org (K-Dramas)"]
   ];
 
   const TV_GENRE_TO_BROWSE = {
-    accion: { pelispedia: "category/accion", lamovie: "genre:32", genteclic: "216", doramasyt: "accion", tioanime: "genero=accion" },
-    drama: { pelispedia: "category/drama", lamovie: "genre:17", genteclic: "215" },
-    "k-drama": { doramasyt: "k-drama" },
+    accion: { poseidonhd: "genero/accion", pelispedia: "category/accion", lamovie: "genre:32", genteclic: "216", doramasyt: "accion", tioanime: "genero=accion" },
+    drama: { poseidonhd: "genero/drama", pelispedia: "category/drama", lamovie: "genre:17", genteclic: "215" },
+    "k-drama": { archive: "kdrama", doramasyt: "k-drama" },
     "j-drama": { doramasyt: "j-drama" },
-    dorama: { doramasyt: "emision" },
-    "sci-fi": { pelispedia: "category/ciencia-ficcion", lamovie: "genre:131", genteclic: "218", tioanime: "genero=ciencia-ficcion", archive: "scifi" },
-    comedia: { pelispedia: "category/comedia", lamovie: "genre:18", genteclic: "217", tioanime: "genero=comedia" },
-    thriller: { pelispedia: "category/suspense", lamovie: "genre:33", doramasyt: "thriller" },
-    terror: { pelispedia: "category/terror", lamovie: "genre:96", genteclic: "295" },
-    fantasia: { pelispedia: "category/fantasia", doramasyt: "fantasia", tioanime: "genero=fantasia" },
+    dorama: { archive: "kdrama", doramasyt: "emision" },
+    "sci-fi": { poseidonhd: "genero/ciencia-ficcion", pelispedia: "category/ciencia-ficcion", lamovie: "genre:131", genteclic: "218", tioanime: "genero=ciencia-ficcion", archive: "scifi" },
+    comedia: { poseidonhd: "genero/comedia", pelispedia: "category/comedia", lamovie: "genre:18", genteclic: "217", tioanime: "genero=comedia" },
+    thriller: { poseidonhd: "genero/suspense", pelispedia: "category/suspense", lamovie: "genre:33", doramasyt: "thriller" },
+    terror: { poseidonhd: "genero/terror", pelispedia: "category/terror", lamovie: "genre:96", genteclic: "295" },
+    fantasia: { poseidonhd: "genero/fantasia", pelispedia: "category/fantasia", doramasyt: "fantasia", tioanime: "genero=fantasia" },
     aventura: { pelispedia: "category/aventura", tioanime: "genero=aventura" },
-    animacion: { pelispedia: "category/animacion", lamovie: "genre:520", genteclic: "219", lacartoons: "all", archive: "animation" },
+    animacion: { poseidonhd: "genero/animacion", pelispedia: "category/animacion", lamovie: "genre:520", genteclic: "219", lacartoons: "all", archive: "animation" },
     crimen: { pelispedia: "category/crimen" },
-    misterio: { pelispedia: "category/suspense", doramasyt: "misterio", tioanime: "genero=misterio" },
+    misterio: { poseidonhd: "genero/suspense", pelispedia: "category/suspense", doramasyt: "misterio", tioanime: "genero=misterio" },
     documental: { areadoc: "recientes", lamovie: "genre:164", genteclic: "50", archive: "docs" },
     romance: { doramasyt: "romance" }
   };
@@ -1699,6 +1700,7 @@
     }
     if (srcPick) {
       const defaults = {
+        poseidonhd: tab === "series" ? "series/estrenos" : "peliculas/estrenos",
         pelispedia: tab === "movies" ? "cartelera-peliculas" : "cartelera-series",
         lamovie: tab === "series" ? "tvshows" : tab === "anime" ? "animes" : "movies",
         genteclic: "all",
@@ -1707,7 +1709,7 @@
         pluto: "",
         areadoc: "recientes",
         lacartoons: "all",
-        archive: tab === "docs" ? "docs" : "spanish"
+        archive: tab === "docs" ? "docs" : (tab === "doramas" ? "kdrama" : "spanish")
       };
       if (defaults[srcPick] !== undefined) {
         return { src: srcPick, cat: defaults[srcPick], title: `Fuente: ${srcPick}` };
@@ -1717,9 +1719,9 @@
   }
 
   function resolveTabMoreBrowse(tab) {
-    if (tab === "movies") return { src: "pelispedia", cat: "cartelera-peliculas", title: "Más películas" };
+    if (tab === "movies") return { src: "poseidonhd", cat: "peliculas/estrenos", title: "Más estrenos 2026 (PoseidonHD 2)" };
     if (tab === "series") return { src: "pelispedia", cat: "cartelera-series", title: "Más series" };
-    if (tab === "doramas") return { src: "doramasyt", cat: "k-drama", title: "Más K-Dramas y J-Dramas" };
+    if (tab === "doramas") return { src: "archive", cat: "kdrama", title: "Más K-Dramas completos (Archive.org MP4)" };
     if (tab === "anime") return { src: "tioanime", cat: "directorio", title: "Más anime" };
     if (tab === "docs") return { src: "areadoc", cat: "recientes", title: "Más documentales" };
     return null;
@@ -2666,11 +2668,51 @@
     }
   }
 
+  function unpackDeanClient(html) {
+    const m = /eval\(function\(p,a,c,k,e,[dr]\)\{[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([^']*)'\.split\('\|'\)/.exec(String(html || ""));
+    if (!m) return String(html || "");
+    const p = m[1];
+    const a = parseInt(m[2], 10);
+    const c = parseInt(m[3], 10);
+    const k = m[4].split("|");
+    const digits = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const baseN = (num) => (num < a ? digits[num] : baseN(Math.floor(num / a)) + digits[num % a]);
+    const dict = {};
+    for (let i = 0; i < c; i++) {
+      const key = baseN(i);
+      dict[key] = k[i] ? k[i] : key;
+    }
+    return p.replace(/\b\w+\b/g, (tok) => (dict[tok] !== undefined ? dict[tok] : tok));
+  }
+
+  function extractStreamWishNative(embedUrl) {
+    if (!window.EclipseNative || typeof window.EclipseNative.fetchEmbedHtml !== "function") return "";
+    try {
+      const html = window.EclipseNative.fetchEmbedHtml(embedUrl, "https://poseidonhd2.co/");
+      if (!html) return "";
+      const unp = unpackDeanClient(html);
+      const m2 = /"hls2"\s*:\s*"(https?:[^"]+)"/i.exec(unp);
+      if (m2 && m2[1]) return m2[1].replace(/\\\//g, "/");
+      const mAny = /"(?:hls\d+|file)"\s*:\s*"(https?:[^"]+\.(?:m3u8|txt)[^"]*)"/i.exec(unp);
+      if (mAny && mAny[1]) return mAny[1].replace(/\\\//g, "/");
+    } catch { /* ignore */ }
+    return "";
+  }
+
   async function resolveAndPlay(item, epList = [], epIdx = -1) {
     stopAllMediaExcept("video");
     showToast("Resolviendo stream...", 4000);
     try {
       const res = await fetchJsonDirect(item.resolveUrl, { timeout: 18000 });
+      // Prefer residential-IP extraction on Android TV/mobile APK because StreamWish binds HLS tokens to requester ASN
+      if (res && res.clientExtract && res.clientExtract.embedUrl && window.EclipseNative && typeof window.EclipseNative.fetchEmbedHtml === "function") {
+        const direct = extractStreamWishNative(res.clientExtract.embedUrl);
+        if (direct) {
+          const clone = Object.assign({}, item, { videoType: "hls" });
+          openVideoPlayer(clone, [{ url: direct, q: `${res.clientExtract.lang || "HD"} Directo`, lang: res.clientExtract.lang || "" }], [], epList, epIdx);
+          return;
+        }
+      }
       if (!res || res.ok === false) {
         throw new Error((res && res.error) || "No se pudo resolver el enlace");
       }

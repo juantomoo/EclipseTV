@@ -5,6 +5,17 @@
   const REPO = "juantomoo/EclipseTV";
   const FALLBACK_RELEASES = [
     {
+      tag_name: "v0.2.12-android-tv",
+      name: "EclipseTV v0.2.12-android-tv (PoseidonHD 2 Estrenos 2026 + Archive K-Dramas + StreamWish HLS)",
+      published_at: "2026-12-21",
+      body: "Nueva fuente PoseidonHD 2 (estrenos 2025/2026 como Primetime vía StreamWish HLS sin CAPTCHA), categoría K-Dramas Completos en Archive.org (3,181+ dramas H.264 incluyendo Strong Woman Do Bong Soon completo), búsqueda mejorada en DoramasYT y extractor StreamWish integrado en DoramasYT.",
+      html_url: `https://github.com/${REPO}/releases/tag/v0.2.12-android-tv`,
+      assets: [
+        { name: "EclipseTV-android-tv-v0.2.12-public.apk", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.12-android-tv/EclipseTV-android-tv-v0.2.12-public.apk` },
+        { name: "EclipseTV-web-modern-v0.3.5.zip", browser_download_url: `https://github.com/${REPO}/releases/download/v0.2.12-android-tv/EclipseTV-web-modern-v0.3.5.zip` }
+      ]
+    },
+    {
       tag_name: "v0.2.11-android-tv",
       name: "EclipseTV v0.2.11-android-tv (Botón Actualizar App in-app + Orsay v2.1.0)",
       published_at: "2026-12-21",
